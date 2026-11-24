@@ -26,7 +26,7 @@ export default function ResourceEditorPage<T>({
     const savable = !saving && (canSave ? canSave(value) : true);
 
     return (
-        <main className="page-wide">
+        <main className="editor-page">
             <div className="editor-header">
                 <h1>{title}</h1>
                 <button

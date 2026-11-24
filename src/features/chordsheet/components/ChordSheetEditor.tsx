@@ -6,6 +6,7 @@ import { getSectionRepeat, setSectionRepeat } from '@/domain/chordsheet/section-
 import { normalizeChord } from '@/domain/music/notation/engine';
 import { DEFAULT_SONG_INPUT } from '@/domain/song/constants';
 import type { SongInput } from '@/domain/song/types';
+import { countSections } from '@/domain/chordsheet/section-text';
 import EditorLayout from '@/shared/editor/EditorLayout';
 import ChordSheetToolbar from '@/features/chordsheet/components/ChordSheetToolbar';
 import ChordSheetViewer from '@/features/chordsheet/components/ChordSheetViewer';
@@ -60,61 +61,62 @@ export default function ChordSheetEditor({ initial = {}, onChange }: ChordSheetE
         });
     }
 
-    function addSection(type: SectionType) {
-        const { body } = data;
-        const count = (body.match(new RegExp(`\\{start_of_${type}\\b`, 'gi')) || []).length;
-        const open = `{start_of_${type}: ${nextLabel(type, count)}}\n`;
-        const snippet = `${open}\n{end_of_${type}}\n`;
-        const prefix = body.trim() ? `${body.replace(/\s*$/, '')}\n\n` : '';
-        commit({ body: prefix + snippet });
+    function addSections(types: SectionType[]) {
+        if (!types.length) return;
+        const counts = countSections(data.body);
+        const blocks = types.map((type) => {
+            const count = counts[type] ?? 0;
+            counts[type] = count + 1; // las que se añaden juntas también se numeran entre sí
+            const open = `{start_of_${type}: ${nextLabel(type, count)}}\n`;
+            return { open, text: `${open}\n{end_of_${type}}\n` };
+        });
+
+        const prefix = data.body.trim() ? `${data.body.replace(/\s*$/, '')}\n\n` : '';
+        commit({ body: prefix + blocks.map((b) => b.text).join('\n') });
         requestAnimationFrame(() => {
             const el = ref.current;
             if (!el) return;
             el.focus();
-            const pos = prefix.length + open.length;
+            // el cursor queda dentro de la primera sección añadida
+            const pos = prefix.length + blocks[0].open.length;
             el.setSelectionRange(pos, pos);
         });
     }
 
     const tools = (
-        <>
-            <ChordSheetToolbar
-                data={data}
-                onFieldChange={(field, value) => commit({ [field]: value } as Partial<ChordSheetData>)}
-                onAddSection={addSection}
-                onInsertChord={(c) => insertAtCursor(`[${normalizeChord(c)}]`)}
-                onInsertNote={() => insertAtCursor('{comment: }', '{comment: '.length)}
-                repeat={repeat}
-                onRepeatChange={changeRepeat}
+        <ChordSheetToolbar
+            data={data}
+            onFieldChange={(field, value) => commit({ [field]: value } as Partial<ChordSheetData>)}
+            onAddSections={addSections}
+            onInsertChord={(c) => insertAtCursor(`[${normalizeChord(c)}]`)}
+            onInsertNote={() => insertAtCursor('{comment: }', '{comment: '.length)}
+            repeat={repeat}
+            onRepeatChange={changeRepeat}
+        />
+    );
+
+    const main = (
+        <div className="tool-group grow">
+            <h3>Texto del cifrado</h3>
+            <textarea
+                ref={ref}
+                className="chordpro-input"
+                value={data.body}
+                onChange={(e) => commit({ body: e.target.value })}
+                spellCheck={false}
+                placeholder={'Agrega una sección y escribe la letra.\nPon el acorde antes de la sílaba: [Am]Primera [C]línea'}
+                onSelect={syncCaret}
+                onKeyUp={syncCaret}
+                onClick={syncCaret}
             />
-            <div className="tool-group grow">
-                <h3>Texto del cifrado</h3>
-                <textarea
-                    ref={ref}
-                    className="chordpro-input"
-                    value={data.body}
-                    onChange={(e) => commit({ body: e.target.value })}
-                    spellCheck={false}
-                    placeholder={'Agrega una sección y escribe la letra.\nPon el acorde antes de la sílaba: [Am]Primera [C]línea'}
-                    onSelect={syncCaret}
-                    onKeyUp={syncCaret}
-                    onClick={syncCaret}
-                />
-            </div>
-        </>
+        </div>
     );
 
     return (
         <EditorLayout
             tools={tools}
-            preview={
-                <ChordSheetViewer
-                    chordProText={data.body}
-                    originalKey={data.key}
-                    title={data.title}
-                    meta={data}
-                />
-            }
+            main={main}
+            preview={<ChordSheetViewer chordProText={data.body} originalKey={data.key} title={data.title} meta={data} />}
         />
     );
 }

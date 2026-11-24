@@ -1,18 +1,20 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { LuPlus } from 'react-icons/lu';
 import { SONG_KEYS } from '@/domain/music/core/key';
 import { diatonicChords } from '@/domain/music/notation/engine';
 import { COMPAS_OPTIONS, TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
 import type { SectionType } from '@/domain/sections/section-types';
 import { REPEAT_MAX, REPEAT_MIN, type SectionRepeatInfo } from '@/domain/chordsheet/section-text';
 import type { ChordSheetData } from '@/features/chordsheet/components/ChordSheetEditor';
-import SectionTypeButtons from '@/shared/editor/SectionTypeButtons';
+import AddSectionsDialog from '@/shared/editor/AddSectionsDialog';
+import { countSections } from '@/domain/chordsheet/section-text';
 
 interface ChordSheetToolbarProps {
     data: ChordSheetData;
     onFieldChange: <K extends keyof ChordSheetData>(field: K, value: ChordSheetData[K]) => void;
-    onAddSection: (type: SectionType) => void;
+    onAddSections: (types: SectionType[]) => void;
     onInsertChord: (chord: string) => void;
     onInsertNote: () => void;
     repeat: SectionRepeatInfo | null;
@@ -20,10 +22,12 @@ interface ChordSheetToolbarProps {
 }
 
 export default function ChordSheetToolbar({
-    data, onFieldChange, onAddSection, onInsertChord, onInsertNote, repeat, onRepeatChange
+    data, onFieldChange, onAddSections, onInsertChord, onInsertNote, repeat, onRepeatChange
 }: ChordSheetToolbarProps) {
     const [chord, setChord] = useState<string>('');
     const palette = useMemo(() => diatonicChords(data.key), [data.key]);
+    const [addOpen, setAddOpen] = useState(false);
+    const sectionCounts = useMemo(() => countSections(data.body), [data.body]);
 
     function submitChord() {
         if (!chord.trim()) return;
@@ -96,8 +100,9 @@ export default function ChordSheetToolbar({
             </details>
 
             <div className="tool-group">
-                <h3>Agregar sección</h3>
-                <SectionTypeButtons onAdd={onAddSection} />
+                <button type="button" className="primary-btn add-sections-btn" onClick={() => setAddOpen(true)}>
+                    <LuPlus size={16} aria-hidden="true" /> Agregar sección
+                </button>
             </div>
             <div className="tool-group">
                 <h3>Repeticiones</h3>
@@ -138,6 +143,12 @@ export default function ChordSheetToolbar({
                     Agregar anotación a la sección
                 </button>
             </div>
+            <AddSectionsDialog
+                open={addOpen}
+                counts={sectionCounts}
+                onClose={() => setAddOpen(false)}
+                onAdd={onAddSections}
+            />
         </>
     );
 }
