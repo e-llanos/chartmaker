@@ -294,19 +294,6 @@
 }
 
 /* Cuadrícula de botones por tipo (la usa ChartEditor en su variante clásica) */
-.section-buttons {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.4rem;
-}
-
-.section-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.55rem;
-    text-align: left;
-}
 
 .chord-palette {
     display: flex;
@@ -655,43 +642,6 @@
     gap: 6px;
 }
 
-.add-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 7px;
-    padding: 9px 12px;
-    border: 1px solid var(--cm-border);
-    border-radius: 10px;
-    background: var(--cm-bg);
-}
-
-.section-add {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.section-add .badge {
-    width: 30px;
-    height: 30px;
-}
-
-.section-add-btn {
-    all: unset;
-    display: inline-flex;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.section-add-btn:hover .badge {
-    background: color-mix(in srgb, var(--c) 18%, transparent);
-}
-
-.section-add-btn:focus-visible {
-    outline: 2px solid var(--cm-focus);
-    outline-offset: 2px;
-}
 
 /* ---------- Sección plegable ---------- */
 .acc-list {
