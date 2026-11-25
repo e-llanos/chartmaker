@@ -219,6 +219,32 @@
     font-weight: 400;
 }
 
+/* Con marcadores: cada tiempo mide lo que ocupa y el conjunto queda junto y centrado */
+.score[data-markers='compact'] .sm-beats {
+    display: flex;
+    justify-content: center;
+    gap: 0.15rem;
+}
+
+.score[data-markers='compact'] .sm-beat {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0 0.2rem;
+}
+
+.score[data-markers='compact'] .sm-beat.empty {
+    padding: 0 0.1rem;
+}
+
+.score[data-markers='compact'] .sm-simile {
+    flex: 1;
+}
+
+/* Sin marcadores: tiempos iguales y sin marca */
+.score[data-markers='off'] .sm-beat.empty>span {
+    visibility: hidden;
+}
+
 .sm-simile {
     display: grid;
     place-items: center;
@@ -303,6 +329,50 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
+}
+
+/* ---------- Secciones continuas ---------- */
+.score-flow {
+    position: relative;
+}
+
+/* Mide 1em: al cambiar el tamaño del texto, el flujo recalcula cuántos compases caben */
+.flow-probe {
+    position: absolute;
+    width: 1em;
+    height: 1em;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Las filas que abren una sección dejan sitio encima para su insignia */
+.score-row.has-tag {
+    padding-top: 14px;
+}
+
+.sm-tag {
+    position: absolute;
+    top: -14px;
+    left: 0.2rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 16px;
+    padding: 0 0.45rem;
+    border: 1.5px solid var(--c);
+    border-radius: 2px;
+    background: var(--cm-bg);
+    color: var(--c);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    scroll-margin-top: calc(var(--navbar-h, 57px) + 96px);
+}
+
+.sm-tag small {
+    font-size: inherit;
 }
 
 .chip-toggle {

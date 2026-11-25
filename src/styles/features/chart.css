@@ -32,7 +32,13 @@
 }
 
 .beat-empty {
+    display: inline-flex;
+    gap: 0.15em;
     color: var(--cm-border);
+}
+
+.measures-grid[data-markers='off'] .beat-empty {
+    visibility: hidden;
 }
 
 .repeat-badge {

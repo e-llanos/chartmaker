@@ -1,4 +1,3 @@
-
 import type { jsPDF } from 'jspdf';
 import { MEASURE_MARKS, type ChartMeasure, type MeasureMark } from '@/domain/chart/types';
 import { barBetween, chunk, segments, type BarKind } from '@/domain/chart/utils';
@@ -10,13 +9,21 @@ const LINE = '#444444';
 const FAINT = '#bbbbbb';
 const BOX_GAP = 6;
 const GUTTER = 22; // margen izquierdo del estilo avanzado (compás)
+const BEAT_INSET = 8; // margen lateral de los tiempos dentro de un compás avanzado
 const LEFT_MARKS: MeasureMark[] = ['segno', 'coda'];
 const CENTER_MARKS: MeasureMark[] = ['fermata'];
+
+interface FlowItem {
+    m: ChartMeasure;
+    /** Si abre una sección: su insignia se dibuja sobre el compás. */
+    tag?: { text: string; color: string };
+}
 
 export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<jsPDF> {
     const sh = await createSheet(chart, o);
     const { pdf, colW, innerW, useText, chordWidth, drawChord } = sh;
     const size = o.chordSize * 1.15;
+    const markers = chart.markers;
 
     /* ---------- Primitivas ---------- */
 
@@ -35,13 +42,16 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
         pdf.circle(x, y, r, 'F');
     };
 
-    /** Acorde centrado en una casilla; se encoge si no cabe. Vacío = marca tenue. */
-    const centered = (chord: string, x: number, w: number, midY: number, fs: number, empty: string) => {
-        if (!chord) {
-            useText(fs, 'normal', MUTED);
-            pdf.text(empty, x + w / 2, midY + fs * 0.3, { align: 'center' });
-            return;
-        }
+    /** Marcador tenue de un tiempo sin acorde ('·' en el simple, '/' en el avanzado). */
+    const placeholder = (ch: string, cx: number, midY: number) => {
+        const fs = size * 0.9;
+        useText(fs, 'normal', MUTED);
+        pdf.text(ch, cx, midY + fs * 0.3, { align: 'center' });
+    };
+
+    /** Acorde centrado en su casilla; se encoge si no cabe. */
+    const centered = (chord: string, x: number, w: number, midY: number, fs: number) => {
+        if (!chord) return;
         const k = Math.min(1, Math.max(0.55, (w - 6) / chordWidth(chord, fs)));
         const s2 = fs * k;
         drawChord(chord, x + (w - chordWidth(chord, s2)) / 2, midY + s2 * 0.35, s2);
@@ -60,7 +70,15 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
         parts.forEach((p, i) => {
             const pw = (w * p.span) / total;
             if (i > 0) vline(cx, y + 1, y + h - 1, 0.6, FAINT);
-            centered(p.chord, cx, pw, y + h / 2, size, '·');
+
+            if (p.chord) {
+                centered(p.chord, cx, pw, y + h / 2, size);
+            } else if (markers) {
+                // un marcador por tiempo, juntos y centrados en la casilla
+                const step = Math.min(pw / p.span, size * 0.7);
+                const first = cx + pw / 2 - (step * (p.span - 1)) / 2;
+                for (let n = 0; n < p.span; n++) placeholder('·', first + n * step, y + h / 2);
+            }
             cx += pw;
         });
 
@@ -178,23 +196,66 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
         dot(cx + 6, cy + 5, 1.8);
     };
 
-    const scoreRows = (s: PdfChartSection, time: { num: string; den: string } | null): Row[] => {
+    /** Los tiempos de un compás avanzado, con o sin marcadores de posición. */
+    const drawBeats = (m: ChartMeasure, mx: number, mw: number, mid: number) => {
+        const cells = m.beats.map((b) => b.trim());
+        const room = mw - BEAT_INSET * 2;
+
+        if (!markers) {
+            // Sin marcadores: cada acorde ocupa los tiempos hasta el siguiente, centrado en ellos
+            const parts = segments(cells);
+            const total = parts.reduce((n, p) => n + p.span, 0);
+            let x = mx + BEAT_INSET;
+            for (const p of parts) {
+                const w = (room * p.span) / total;
+                centered(p.chord, x, w, mid, size);
+                x += w;
+            }
+            return;
+        }
+
+        // Con marcadores: cada tiempo mide lo que ocupa; todo junto y centrado en el compás
+        const slot = (c: string) => (c ? chordWidth(c, size) + 8 : size * 0.6);
+        const total = cells.reduce((n, c) => n + slot(c), 0);
+        const k = Math.min(1, room / total); // si no cabe, se reduce todo proporcionalmente
+        let x = mx + (mw - total * k) / 2;
+        for (const c of cells) {
+            const w = slot(c) * k;
+            if (c) centered(c, x, w, mid, size);
+            else placeholder('/', x + w / 2, mid);
+            x += w;
+        }
+    };
+
+
+    const drawTag = (text: string, color: string, x: number, y: number) => {
+        const c = o.color ? color : LINE;
+        useText(7.5, 'bold', c);
+        const tw = pdf.getTextWidth(text) + 10;
+        pdf.setDrawColor(c);
+        pdf.setLineWidth(0.9);
+        pdf.rect(x, y, tw, 11, 'S');
+        pdf.text(text, x + tw / 2, y + 7.8, { align: 'center' });
+    };
+
+    const scoreRows = (items: FlowItem[], perRow: number, time: { num: string; den: string } | null): Row[] => {
         const maxPer = Math.max(2, Math.floor((colW - GUTTER) / 48));
-        const per = Math.min(Math.max(2, s.perRow || 4), maxPer);
+        const per = Math.min(Math.max(2, perRow || 4), maxPer);
         const mw = (colW - GUTTER - 4) / per;
         const staffH = Math.max(34, o.chordSize * 2.4);
-        const inset = 8;
 
-        return chunk(s.measures, per).map((group, ri): Row => {
-            const voltaH = group.some((m) => m.ending) ? 14 : 0;
-            const marksH = group.some((m) => m.marks?.length) ? 17 : 0;
-            const noteH = group.some((m) => m.note) ? 12 : 0;
+        return chunk(items, per).map((group, ri): Row => {
+            const measures = group.map((it) => it.m);
+            const tagH = group.some((it) => it.tag) ? 14 : 0;
+            const voltaH = measures.some((m) => m.ending) ? 14 : 0;
+            const marksH = measures.some((m) => m.marks?.length) ? 17 : 0;
+            const noteH = measures.some((m) => m.note) ? 12 : 0;
 
             return {
-                h: voltaH + marksH + staffH + noteH + 14,
+                h: tagH + voltaH + marksH + staffH + noteH + 14,
                 draw: (x, y) => {
                     const x0 = x + GUTTER;
-                    const top = y + voltaH + marksH;
+                    const top = y + tagH + voltaH + marksH;
                     const bottom = top + staffH;
                     const mid = top + staffH / 2;
 
@@ -205,18 +266,17 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                     }
 
                     // Barras entre compases (y a los extremos de la fila)
-                    for (let i = 0; i <= group.length; i++) {
-                        bar(x0 + i * mw, barBetween(group[i - 1], group[i]), top, bottom);
+                    for (let i = 0; i <= measures.length; i++) {
+                        bar(x0 + i * mw, barBetween(measures[i - 1], measures[i]), top, bottom);
                     }
 
-                    group.forEach((m, i) => {
+                    group.forEach(({ m, tag }, i) => {
                         const mx = x0 + i * mw;
 
+                        if (tag) drawTag(tag.text, tag.color, mx + 3, y + 1);
+
                         if (m.simile) drawSimile(mx + mw / 2, mid);
-                        else {
-                            const cw = (mw - inset * 2) / m.beats.length;
-                            m.beats.forEach((b, k) => centered(b.trim(), mx + inset + k * cw, cw, mid, size, '/'));
-                        }
+                        else drawBeats(m, mx, mw, mid);
 
                         if (m.marks?.length) drawMarks(m.marks, mx, mw, top - 4);
 
@@ -227,14 +287,14 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                     });
 
                     // Casillas de repetición: una llave por cada grupo seguido con el mismo número
-                    for (let i = 0; i < group.length;) {
-                        const e = group[i].ending;
+                    for (let i = 0; i < measures.length;) {
+                        const e = measures[i].ending;
                         if (!e) { i++; continue; }
                         let j = i;
-                        while (j + 1 < group.length && group[j + 1].ending === e) j++;
+                        while (j + 1 < measures.length && measures[j + 1].ending === e) j++;
                         const xa = x0 + i * mw + 1;
                         const xb = x0 + (j + 1) * mw - 1;
-                        const vy = y + 2;
+                        const vy = y + tagH + 2;
                         hline(xa, xb, vy, 0.9);
                         vline(xa, vy, vy + 11, 0.9);
                         useText(8.5, 'bold');
@@ -246,23 +306,54 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
         });
     };
 
+    /** Compases por fila que caben según el compás más ancho del flujo. */
+    const fitPerRow = (items: FlowItem[]): number => {
+        const slotW = (c: string) => (c ? chordWidth(c, size) + 8 : size * 0.6);
+
+        const widthOf = (cells: string[]): number => {
+            // con marcadores cada tiempo mide lo suyo
+            if (markers) return cells.reduce((n, c) => n + slotW(c), 0);
+            // sin ellos, cada acorde necesita su ancho repartido entre los tiempos que dura
+            const parts = segments(cells);
+            const total = parts.reduce((n, p) => n + p.span, 0);
+            return total * Math.max(0, ...parts.map((p) => (p.chord ? slotW(p.chord) / p.span : 0)));
+        };
+
+        const needed = Math.max(
+            ...items.map(({ m }) => (m.simile ? 40 : widthOf(m.beats.map((b) => b.trim())))),
+        ) + BEAT_INSET * 2;
+
+        return Math.min(12, Math.max(2, Math.floor((colW - GUTTER - 4) / needed)));
+    };
+
     /* ---------- Secciones ---------- */
 
     const advanced = chart.style === 'advanced';
     let timeShown = false;
 
-    for (const s of chart.sections) {
-        const w = advanced ? colW : innerW; // el avanzado no lleva tarjeta
-        const rows: Row[] = [sh.sectionRow(s, w)];
-        if (s.measures.length === 0) {
-            rows.push(...sh.commentRows('Sin compases.', w));
-        } else if (advanced) {
-            rows.push(...scoreRows(s, timeShown ? null : chart.time));
-            timeShown = true;
-        } else {
-            rows.push(...gridRows(s));
+    if (advanced && chart.continuous) {
+        // Un solo flujo: cada sección sigue donde acaba la anterior
+        const items: FlowItem[] = chart.sections.flatMap((s) =>
+            s.measures.map((m, j) => ({
+                m,
+                tag: j === 0 ? { text: s.repeat > 1 ? `${s.badge.text} ×${s.repeat}` : s.badge.text, color: s.badge.color } : undefined,
+            }))
+        );
+        if (items.length > 0) sh.place(scoreRows(items, fitPerRow(items), chart.time), false);
+    } else {
+        for (const s of chart.sections) {
+            const w = advanced ? colW : innerW; // el avanzado no lleva tarjeta
+            const rows: Row[] = [sh.sectionRow(s, w)];
+            if (s.measures.length === 0) {
+                rows.push(...sh.commentRows('Sin compases.', w));
+            } else if (advanced) {
+                rows.push(...scoreRows(s.measures.map((m) => ({ m })), s.perRow, timeShown ? null : chart.time));
+                timeShown = true;
+            } else {
+                rows.push(...gridRows(s));
+            }
+            sh.place(rows, !advanced);
         }
-        sh.place(rows, !advanced);
     }
 
     return sh.finish();

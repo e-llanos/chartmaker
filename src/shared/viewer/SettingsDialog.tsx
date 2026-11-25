@@ -187,12 +187,7 @@ export default function SettingsDialog({
                                         />
                                     </div>
                                 )}
-                                {controls && (
-                                    <div className="pref-row">
-                                        <span className="pref-label">Estilo del chart</span>
-                                        {controls}
-                                    </div>
-                                )}
+                                {controls}
                             </div>
                         </section>
                     )}

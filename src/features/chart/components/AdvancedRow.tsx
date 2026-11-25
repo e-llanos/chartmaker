@@ -1,9 +1,17 @@
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { padBeats } from '@/domain/shared/beats';
 import type { ChartMeasure } from '@/domain/chart/types';
 import { barBetween } from '@/domain/chart/utils';
 import ChordText from '@/shared/viewer/ChordText';
 import { Bar, MarkView, SimileIcon } from '@/shared/notation/ScoreSymbols';
+
+export interface SectionTag {
+    id: string;
+    text: string;
+    color: string;
+    title: string;
+    repeat: number;
+}
 
 interface MeasureViewProps {
     measure: ChartMeasure;
@@ -12,12 +20,13 @@ interface MeasureViewProps {
     mapChord: (chord: string) => string;
     /** Primer compás de una casilla de repetición dentro de la fila. */
     endingStart: boolean;
+    tag?: SectionTag;
 }
 
 const LEFT_MARKS = ['segno', 'coda'];
 const CENTER_MARKS = ['fermata'];
 
-function MeasureView({ measure, count, mapChord, endingStart }: MeasureViewProps) {
+function MeasureView({ measure, count, mapChord, endingStart, tag }: MeasureViewProps) {
     const cells = padBeats(measure.beats, count);
     const marks = measure.marks ?? [];
     const left = marks.filter((m) => LEFT_MARKS.includes(m));
@@ -29,6 +38,13 @@ function MeasureView({ measure, count, mapChord, endingStart }: MeasureViewProps
             {measure.ending && (
                 <span className={`sm-volta${endingStart ? ' start' : ''}`}>
                     {endingStart ? `${measure.ending}.` : ''}
+                </span>
+
+            )}
+            {tag && (
+                <span id={tag.id} className="sm-tag" style={{ '--c': tag.color } as CSSProperties} title={tag.title}>
+                    {tag.text}
+                    {tag.repeat > 1 && <small>×{tag.repeat}</small>}
                 </span>
             )}
 
@@ -67,12 +83,18 @@ interface AdvancedRowProps {
     mapChord: (chord: string) => string;
     /** Compás en el margen izquierdo (solo en la primera fila). */
     time: { num: string; den: string } | null;
+    tags?: Array<SectionTag | undefined>;
+    fluid: boolean;
 }
 
-export default function AdvancedRow({ measures, perRow, count, mapChord, time }: AdvancedRowProps) {
+export default function AdvancedRow({ measures, tags, perRow, count, mapChord, time, fluid = false }: AdvancedRowProps) {
     const ghosts = Math.max(0, perRow - measures.length);
     return (
-        <div className="score-row" data-export-block="row" style={{ minWidth: `${perRow * 120 + 40}px` }}>
+        <div
+            className={`score-row${tags?.some(Boolean) ? ' has-tag' : ''}`}
+            data-export-block="row"
+            style={fluid ? undefined : { minWidth: `${perRow * 120 + 40}px` }}
+        >
             <div className="score-gutter">
                 {time && (
                     <span className="score-time" aria-label={`Compás ${time.num}/${time.den}`}>
@@ -89,6 +111,7 @@ export default function AdvancedRow({ measures, perRow, count, mapChord, time }:
                         count={count}
                         mapChord={mapChord}
                         endingStart={Boolean(m.ending) && measures[i - 1]?.ending !== m.ending}
+                        tag={tags?.[i]}
                     />
                     <Bar kind={barBetween(m, measures[i + 1])} />
                 </Fragment>

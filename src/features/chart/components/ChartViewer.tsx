@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { LuSlash, LuWrapText } from 'react-icons/lu';
 import { CHART_STYLE_LABELS, type Chart, type ChartStyle } from '@/domain/chart/types';
 import { timeSignature } from '@/domain/chart/utils';
 import { beatsPerMeasure } from '@/domain/music/core/meter';
@@ -18,6 +19,7 @@ import { buildPdfChart } from '@/shared/export/pdf/pdf-chart';
 import { chartPdfExport } from '@/shared/export/pdf/pdf-export';
 import AdvancedSection from './AdvancedSection';
 import MeasureBox from './MeasureBox';
+import AdvancedFlow from './AdvancedFlow';
 
 interface ChartViewerProps {
     song: SongInput;
@@ -43,6 +45,10 @@ export default function ChartViewer({
 
     const [layout, setLayout] = useState<SectionsLayout>('list');
     const [highlighted, setHighlighted] = useState<string | null>(null);
+    const [markers, setMarkers] = useState(true);
+    const markersMode = markers ? 'compact' : 'off';
+
+    const [continuous, setContinuous] = useState(false);
 
     const badges = useMemo(() => computeBadges(chart.sections), [chart.sections]);
     const count = beatsPerMeasure(song.compas);
@@ -62,8 +68,10 @@ export default function ChartViewer({
             sections: chart.sections,
             badges,
             mapChord,
+            markers,
+            continuous,
         })),
-        [song, displayKey, settings.notation, settings.reference, style, time, count, chart.sections, badges, mapChord]
+        [song, displayKey, settings.notation, settings.reference, style, time, count, chart.sections, badges, mapChord, markers, continuous]
     );
 
     const styleControl = forcedStyle ? null : (
@@ -76,6 +84,53 @@ export default function ChartViewer({
                 label: `Estilo ${CHART_STYLE_LABELS[s].toLowerCase()}`,
             }))}
         />
+    );
+
+    const controls = (
+        <>
+            {styleControl && (
+                <div className="pref-row">
+                    <span className="pref-label">Estilo del chart</span>
+                    {styleControl}
+                </div>
+            )}
+            <div className="pref-row">
+                <span className="pref-label">
+                    <LuSlash size={18} aria-hidden="true" />
+                    <span>
+                        Marcadores de posición
+                        <small className="pref-hint">Marca los tiempos sin acorde, juntos entre sí</small>
+                    </span>
+                </span>
+                <button
+                    type="button"
+                    role="switch"
+                    className="switch"
+                    aria-label="Marcadores de posición"
+                    aria-checked={markers}
+                    onClick={() => setMarkers((m) => !m)}
+                />
+            </div>
+            {advanced && (
+                <div className="pref-row">
+                    <span className="pref-label">
+                        <LuWrapText size={18} aria-hidden="true" />
+                        <span>
+                            Secciones continuas
+                            <small className="pref-hint">Cada sección sigue donde acaba la anterior</small>
+                        </span>
+                    </span>
+                    <button
+                        type="button"
+                        role="switch"
+                        className="switch"
+                        aria-label="Secciones continuas"
+                        aria-checked={continuous}
+                        onClick={() => setContinuous((c) => !c)}
+                    />
+                </div>
+            )}
+        </>
     );
 
     return (
@@ -91,26 +146,37 @@ export default function ChartViewer({
             navScope={advanced ? 'score' : 'chart'}
             layout={advanced ? undefined : layout}
             onLayoutChange={advanced ? undefined : setLayout}
-            controls={styleControl}
+            controls={controls}
             isEmpty={chart.sections.length === 0}
             emptyMessage="Este chart está vacío."
             pdf={pdfExport}
         >
             {advanced ? (
-                <div className="score">
-                    {chart.sections.map((s, i) => (
-                        <AdvancedSection
-                            key={s.id}
-                            section={s}
-                            first={i === 0}
+                <div className="score" data-markers={markersMode}>
+                    {continuous ? (
+                        <AdvancedFlow
+                            sections={chart.sections}
+                            badges={badges}
                             count={count}
                             time={time}
                             mapChord={mapChord}
+                            markers={markers}
                         />
-                    ))}
+                    ) : (
+                        chart.sections.map((s, i) => (
+                            <AdvancedSection
+                                key={s.id}
+                                section={s}
+                                first={i === 0}
+                                count={count}
+                                time={time}
+                                mapChord={mapChord}
+                            />
+                        ))
+                    )}
                 </div>
             ) : (
-                <div className={`sections-layout sections-layout-${layout}`}>
+                <div className="measures-grid" data-markers={markersMode}>
                     {chart.sections.map((s, i) => (
                         <SectionCard
                             key={s.id}

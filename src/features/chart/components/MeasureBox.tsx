@@ -17,7 +17,13 @@ export default function MeasureBox({ measure, count, mapChord }: MeasureBoxProps
         <div className="measure-box">
             {parts.map((p, i) => (
                 <span key={i} className="beat" style={{ flexGrow: p.span }}>
-                    {p.chord ? <ChordText chord={mapChord(p.chord)} /> : <span className="beat-empty">·</span>}
+                    {p.chord ? (
+                        <ChordText chord={mapChord(p.chord)} />
+                    ) : (
+                        <span className="beat-empty" aria-hidden="true">
+                            {Array.from({ length: p.span }, (_, k) => <span key={k}>·</span>)}
+                        </span>
+                    )}
                 </span>
             ))}
             {repeat > 1 && <span className="repeat-badge">×{repeat}</span>}
