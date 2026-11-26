@@ -64,6 +64,11 @@ function MeasureView({ measure, count, mapChord, endingStart, tag, weight, marke
             )}
 
             <div className="sm-beats" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
+                {measure.simile && (measure.repeat ?? 1) > 1 && (
+                    <span className="sm-simile-n" title={`El compás anterior se repite ${measure.repeat} veces`}>
+                        {measure.repeat}
+                    </span>
+                )}
                 {measure.simile ? (
                     <span className="sm-simile" style={{ gridColumn: '1 / -1' }}><SimileIcon /></span>
                 ) : markers ? (

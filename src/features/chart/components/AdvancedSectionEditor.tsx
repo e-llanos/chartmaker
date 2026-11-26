@@ -61,7 +61,7 @@ function MeasureTile({ measure, count, index, selected, onSelect }: MeasureTileP
                 <span className="tile-bar">{leftGlyph(measure)}</span>
                 <span className="tile-chords">
                     {measure.simile
-                        ? '%'
+                        ? ((measure.repeat ?? 1) > 1 ? `%×${measure.repeat}` : '%')
                         : beats.map((b, i) => (
                             <span key={i} className={b.trim() ? undefined : 'dim'}>{b.trim() || '/'}</span>
                         ))}
@@ -292,7 +292,7 @@ export default function AdvancedSectionEditor({
                             ))}
                             <button type="button" className="ed-btn mark-btn" aria-pressed={Boolean(m.simile)}
                                 aria-label="Repetir el compás anterior" title="Repetir el compás anterior"
-                                onClick={() => patchMeasure(sel, { simile: m.simile ? undefined : true })}>
+                                onClick={() => patchMeasure(sel, m.simile ? { simile: undefined, repeat: undefined } : { simile: true })}>
                                 <SimileIcon />
                             </button>
                             {TEXT_MARKS.map((k) => (
@@ -304,6 +304,23 @@ export default function AdvancedSectionEditor({
                             ))}
                         </div>
                     </div>
+                    {m.simile && (
+                        <div className="ed-group">
+                            <span className="lb">Veces que se repite el compás anterior</span>
+                            <div className="ed-group-row times-stepper">
+                                <button type="button" className="ed-btn mini" aria-label="Menos repeticiones"
+                                    disabled={(m.repeat ?? 1) <= 1}
+                                    onClick={() => {
+                                        const n = (m.repeat ?? 1) - 1;
+                                        patchMeasure(sel, { repeat: n > 1 ? n : undefined });
+                                    }}>−</button>
+                                <output className="times-value" aria-live="polite">{m.repeat ?? 1}×</output>
+                                <button type="button" className="ed-btn mini" aria-label="Más repeticiones"
+                                    disabled={(m.repeat ?? 1) >= CHART_LIMITS.repeat}
+                                    onClick={() => patchMeasure(sel, { repeat: (m.repeat ?? 1) + 1 })}>+</button>
+                            </div>
+                        </div>
+                    )}
 
                     <input className="tool-input" value={m.note ?? ''} placeholder="Nota del compás (opcional)"
                         aria-label={`Nota del compás ${sel + 1}`}

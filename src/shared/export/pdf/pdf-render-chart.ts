@@ -341,8 +341,13 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                             pdf.text(`x${m.times}`, mx + mw + 2, y + 11, { align: 'right' });
                         }
 
-                        if (m.simile) drawSimile(mx + mw / 2, mid);
-                        else drawBeats(m, mx, mw, mid);
+                        if (m.simile) {
+                            drawSimile(mx + mw / 2, mid);
+                            if ((m.repeat ?? 1) > 1) {
+                                useText(10.5, 'bold', INK);
+                                pdf.text(String(m.repeat), mx + mw / 2, mid - 10, { align: 'center' });
+                            }
+                        } else drawBeats(m, mx, mw, mid);
 
                         if (m.marks?.length) drawMarks(m.marks, mx, mw, top - 4);
 

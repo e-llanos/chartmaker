@@ -197,6 +197,7 @@
 
 /* Tiempos */
 .sm-beats {
+    position: relative;
     display: grid;
     align-items: center;
     min-height: 36px;
@@ -258,6 +259,19 @@
 .sm-simile {
     display: grid;
     place-items: center;
+}
+
+/* Número de repeticiones sobre el símbolo %, centrado en el compás */
+.sm-simile-n {
+    position: absolute;
+    top: -1.15rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--cm-text);
+    pointer-events: none;
 }
 
 .sm-note {
