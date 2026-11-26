@@ -345,8 +345,9 @@
     pointer-events: none;
 }
 
-/* Las filas que abren una sección dejan sitio encima para su insignia */
-.score-row.has-tag {
+/* Filas que abren una sección o llevan "xN": dejan sitio encima para la insignia o el conteo */
+.score-row.has-tag,
+.score-row.has-times {
     padding-top: 14px;
 }
 
@@ -373,6 +374,37 @@
 
 .sm-tag small {
     font-size: inherit;
+}
+
+/* Cantidad de veces que se toca un pasaje entre repeticiones "x3", "x4"…: sobre la barra de cierre de repetición */
+.sm-times {
+    position: absolute;
+    top: 0;
+    right: -0.9rem;
+    z-index: 1;
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 20px;
+    color: var(--cm-text);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.times-stepper {
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.times-value {
+    min-width: 2.2em;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Si el compás ya usa ese espacio (símbolos a la derecha o casilla), sube a la línea superior */
+.sm:has(.sm-marks-r:not(:empty)) .sm-times,
+.sm-ending .sm-times {
+    top: -16px;
 }
 
 .chip-toggle {

@@ -39,8 +39,8 @@ function MeasureView({ measure, count, mapChord, endingStart, tag }: MeasureView
                 <span className={`sm-volta${endingStart ? ' start' : ''}`}>
                     {endingStart ? `${measure.ending}.` : ''}
                 </span>
-
             )}
+
             {tag && (
                 <span id={tag.id} className="sm-tag" style={{ '--c': tag.color } as CSSProperties} title={tag.title}>
                     {tag.text}
@@ -71,6 +71,10 @@ function MeasureView({ measure, count, mapChord, endingStart, tag }: MeasureView
                 )}
             </div>
 
+            {measure.right === 'repeat' && measure.times && measure.times > 2 && (
+                <span className="sm-times" title={`Se toca ${measure.times} veces`}>x{measure.times}</span>
+            )}
+
             {measure.note && <div className="sm-note">{measure.note}</div>}
         </div>
     );
@@ -84,14 +88,15 @@ interface AdvancedRowProps {
     /** Compás en el margen izquierdo (solo en la primera fila). */
     time: { num: string; den: string } | null;
     tags?: Array<SectionTag | undefined>;
-    fluid: boolean;
+    fluid?: boolean;
 }
 
 export default function AdvancedRow({ measures, tags, perRow, count, mapChord, time, fluid = false }: AdvancedRowProps) {
     const ghosts = Math.max(0, perRow - measures.length);
+    const hasTimes = measures.some((m) => m.right === 'repeat' && (m.times ?? 0) > 2);
     return (
         <div
-            className={`score-row${tags?.some(Boolean) ? ' has-tag' : ''}`}
+            className={`score-row${tags?.some(Boolean) ? ' has-tag' : ''}${hasTimes ? ' has-times' : ''}`}
             data-export-block="row"
             style={fluid ? undefined : { minWidth: `${perRow * 120 + 40}px` }}
         >

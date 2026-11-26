@@ -13,6 +13,9 @@ const BEAT_INSET = 8; // margen lateral de los tiempos dentro de un compás avan
 const LEFT_MARKS: MeasureMark[] = ['segno', 'coda'];
 const CENTER_MARKS: MeasureMark[] = ['fermata'];
 
+/** Compás que cierra una repetición que se toca más de dos veces ("x3", "x4"…). */
+const hasTimes = (m: ChartMeasure) => m.right === 'repeat' && (m.times ?? 0) > 2;
+
 interface FlowItem {
     m: ChartMeasure;
     /** Si abre una sección: su insignia se dibuja sobre el compás. */
@@ -227,7 +230,6 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
         }
     };
 
-
     const drawTag = (text: string, color: string, x: number, y: number) => {
         const c = o.color ? color : LINE;
         useText(7.5, 'bold', c);
@@ -246,7 +248,8 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
 
         return chunk(items, per).map((group, ri): Row => {
             const measures = group.map((it) => it.m);
-            const tagH = group.some((it) => it.tag) ? 14 : 0;
+            // La insignia de sección y el "xN" comparten la línea superior
+            const tagH = group.some((it) => it.tag || hasTimes(it.m)) ? 14 : 0;
             const voltaH = measures.some((m) => m.ending) ? 14 : 0;
             const marksH = measures.some((m) => m.marks?.length) ? 17 : 0;
             const noteH = measures.some((m) => m.note) ? 12 : 0;
@@ -274,6 +277,11 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                         const mx = x0 + i * mw;
 
                         if (tag) drawTag(tag.text, tag.color, mx + 3, y + 1);
+
+                        if (hasTimes(m)) {
+                            useText(10.5, 'bold', INK);
+                            pdf.text(`x${m.times}`, mx + mw + 2, y + 11, { align: 'right' });
+                        }
 
                         if (m.simile) drawSimile(mx + mw / 2, mid);
                         else drawBeats(m, mx, mw, mid);

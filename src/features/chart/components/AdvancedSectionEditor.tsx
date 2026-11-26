@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { normalizeChord } from '@/domain/music/notation/engine';
 import { padBeats } from '@/domain/shared/beats';
 import {
+    CHART_LIMITS,
     MEASURE_MARKS,
     type ChartMeasure,
     type ChartSection,
@@ -36,7 +37,8 @@ const RIGHT_OPTIONS: Array<{ value: RightBar | undefined; icon: BarIconKind; lab
 
 const leftGlyph = (m: ChartMeasure) => (m.left === 'repeat' ? '|:' : m.left === 'double' ? '‖' : '|');
 const rightGlyph = (m: ChartMeasure) =>
-    m.right === 'repeat' ? ':|' : m.right === 'double' ? '‖' : m.right === 'final' ? '|]' : '|';
+    m.right === 'repeat' ? (m.times && m.times > 2 ? `:|x${m.times}` : ':|')
+        : m.right === 'double' ? '‖' : m.right === 'final' ? '|]' : '|';
 
 interface MeasureTileProps {
     measure: ChartMeasure;
@@ -243,6 +245,24 @@ export default function AdvancedSectionEditor({
                             </div>
                         </div>
                     </div>
+
+                    {m.right === 'repeat' && (
+                        <div className="ed-group">
+                            <span className="lb">Veces a repetir</span>
+                            <div className="ed-group-row times-stepper">
+                                <button type="button" className="ed-btn mini" aria-label="Menos repeticiones"
+                                    disabled={(m.times ?? 2) <= 2}
+                                    onClick={() => {
+                                        const n = (m.times ?? 2) - 1;
+                                        patchMeasure(sel, { times: n > 2 ? n : undefined });
+                                    }}>−</button>
+                                <output className="times-value" aria-live="polite">{m.times ?? 2}×</output>
+                                <button type="button" className="ed-btn mini" aria-label="Más repeticiones"
+                                    disabled={(m.times ?? 2) >= CHART_LIMITS.repeat}
+                                    onClick={() => patchMeasure(sel, { times: (m.times ?? 2) + 1 })}>+</button>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="ed-group">
                         <span className="lb">Casilla</span>

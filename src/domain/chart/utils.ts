@@ -97,16 +97,16 @@ export function timeSignature(compas: string): { num: string; den: string } {
     return { num, den };
 }
 
-
 /** Quita los valores vacíos (×1, simile falso, marcas o nota vacías) para guardar solo lo que cuenta. */
 export function tidyChart(chart: Chart): Chart {
     return {
         ...chart,
         sections: chart.sections.map((s) => ({
             ...s,
-            measures: s.measures.map(({ repeat, simile, marks, note, ...rest }) => ({
+            measures: s.measures.map(({ repeat, simile, marks, note, times, ...rest }) => ({
                 ...rest,
                 ...(repeat && repeat > 1 ? { repeat } : {}),
+                ...(rest.right === 'repeat' && times && times > 2 ? { times } : {}),
                 ...(simile ? { simile } : {}),
                 ...(marks && marks.length ? { marks: Array.from(new Set(marks)) } : {}),
                 ...(note ? { note } : {}),
