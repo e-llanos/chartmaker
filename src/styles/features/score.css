@@ -256,6 +256,17 @@
     flex: 1;
 }
 
+/* Espaciado normal con filas de ancho fijo: cada tiempo en su celda, el acorde centrado en ella */
+.score[data-markers='normal'] .score-row[data-spread] .sm-beats {
+    display: grid;
+    gap: 0;
+}
+
+.score[data-markers='normal'] .score-row[data-spread] .sm-beat,
+.score[data-markers='normal'] .score-row[data-spread] .sm-beat.empty {
+    padding: 0;
+}
+
 .sm-simile {
     display: grid;
     place-items: center;

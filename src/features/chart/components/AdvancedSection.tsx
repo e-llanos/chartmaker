@@ -65,6 +65,7 @@ export default function AdvancedSection({ section: s, first, count, time, mapCho
             count={count}
             mapChord={mapChord}
             markers={mode !== 'off'}
+            spread={!fit && mode === 'normal'}
             time={first && ri === 0 ? time : null}
         />
     );

@@ -112,12 +112,14 @@ interface AdvancedRowProps {
     weights?: number[];
     /** Dibuja los tiempos vacíos (por defecto sí). */
     markers?: boolean;
+    /** Tiempos repartidos en celdas iguales (espaciado normal con filas de ancho fijo). */
+    spread?: boolean;
     /** Espacio vacío al final de la fila, en las mismas unidades que `weights`. */
     ghostWeight?: number;
 }
 
 export default function AdvancedRow({
-    measures, tags, weights, ghostWeight = 0, perRow, count, mapChord, time, fluid = false, markers = true,
+    measures, tags, weights, ghostWeight = 0, perRow, count, mapChord, time, fluid = false, markers = true, spread = false,
 }: AdvancedRowProps) {
     const ghosts = weights ? 0 : Math.max(0, perRow - measures.length);
     const hasTimes = measures.some((m) => m.right === 'repeat' && (m.times ?? 0) > 2);
@@ -125,6 +127,7 @@ export default function AdvancedRow({
         <div
             className={`score-row${tags?.some(Boolean) ? ' has-tag' : ''}${hasTimes ? ' has-times' : ''}`}
             data-export-block="row"
+            data-spread={spread || undefined}
             style={fluid ? undefined : { minWidth: `${perRow * 120 + 40}px` }}
         >
             <div className="score-gutter">

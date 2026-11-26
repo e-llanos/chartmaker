@@ -27,6 +27,9 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
     const { pdf, colW, innerW, useText, chordWidth, drawChord } = sh;
     const size = o.chordSize * 1.15;
     const markers = chart.markers;
+    const gapK = chart.markerGap === 'normal' ? 1.8 : 1; // separación entre marcadores
+    // Espaciado normal con filas de ancho fijo: cada tiempo en su celda, igual que en el visor
+    const spread = chart.markerGap === 'normal' && !chart.continuous;
 
     /* ---------- Primitivas ---------- */
 
@@ -78,7 +81,7 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                 centered(p.chord, cx, pw, y + h / 2, size);
             } else if (markers) {
                 // un marcador por tiempo, juntos y centrados en la casilla
-                const step = Math.min(pw / p.span, size * 0.7);
+                const step = Math.min(pw / p.span, size * 0.7 * gapK);
                 const first = cx + pw / 2 - (step * (p.span - 1)) / 2;
                 for (let n = 0; n < p.span; n++) placeholder('·', first + n * step, y + h / 2);
             }
@@ -199,6 +202,9 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
         dot(cx + 6, cy + 5, 1.8);
     };
 
+    /** Ancho de un tiempo con marcadores: lo que ocupa el acorde (o el marcador) más su separación. */
+    const slotW = (c: string) => (c ? chordWidth(c, size) + 8 * gapK : size * 0.6 * gapK);
+
     /** Los tiempos de un compás avanzado, con o sin marcadores de posición. */
     const drawBeats = (m: ChartMeasure, mx: number, mw: number, mid: number) => {
         const cells = m.beats.map((b) => b.trim());
@@ -217,13 +223,23 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
             return;
         }
 
+        if (spread) {
+            // Espaciado normal: cada tiempo en su celda, acorde o marcador centrado en ella
+            const cw = room / cells.length;
+            cells.forEach((c, i) => {
+                const x = mx + BEAT_INSET + i * cw;
+                if (c) centered(c, x, cw, mid, size);
+                else placeholder('/', x + cw / 2, mid);
+            });
+            return;
+        }
+
         // Con marcadores: cada tiempo mide lo que ocupa; todo junto y centrado en el compás
-        const slot = (c: string) => (c ? chordWidth(c, size) + 8 : size * 0.6);
-        const total = cells.reduce((n, c) => n + slot(c), 0);
+        const total = cells.reduce((n, c) => n + slotW(c), 0);
         const k = Math.min(1, room / total); // si no cabe, se reduce todo proporcionalmente
         let x = mx + (mw - total * k) / 2;
         for (const c of cells) {
-            const w = slot(c) * k;
+            const w = slotW(c) * k;
             if (c) centered(c, x, w, mid, size);
             else placeholder('/', x + w / 2, mid);
             x += w;
@@ -241,7 +257,6 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
     };
 
     /** Ancho que necesita el contenido de un compás (sin los márgenes). */
-    const slotW = (c: string) => (c ? chordWidth(c, size) + 8 : size * 0.6);
     const contentW = (m: ChartMeasure): number => {
         if (m.simile) return 40;
         const cells = m.beats.map((b) => b.trim());
@@ -401,8 +416,9 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
             if (s.measures.length === 0) {
                 rows.push(...sh.commentRows('Sin compases.', w));
             } else if (advanced) {
+                const per = Math.min(Math.max(2, s.perRow || 4), Math.max(2, Math.floor((colW - GUTTER) / 48)));
                 rows.push(...scoreRows(
-                    chunk(s.measures.map((m) => ({ m })), Math.min(Math.max(2, s.perRow || 4), Math.max(2, Math.floor((colW - GUTTER) / 48)))),
+                    chunk(s.measures.map((m) => ({ m })), per),
                     equalWidths(s.perRow),
                     timeShown ? null : chart.time,
                 ));
