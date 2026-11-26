@@ -8,6 +8,30 @@ interface ChordLineProps {
     mode?: ViewMode;
 }
 
+/** Un trozo de letra con, opcionalmente, el acorde que cae sobre su inicio. */
+interface Piece {
+    chord?: string | null;
+    text: string;
+}
+
+/**
+ * Agrupa los tokens en palabras: una palabra termina donde la letra tiene un espacio.
+ * Así la línea solo puede bajar entre palabras y cada acorde se queda sobre su sílaba,
+ * incluso cuando el acorde cae en medio de una palabra.
+ */
+function toWords(tokens: Token[]): Piece[][] {
+    const words: Piece[][] = [[]];
+    for (const t of tokens) {
+        const parts = t.text.match(/\S+\s*|\s+/g) ?? [''];
+        parts.forEach((text, i) => {
+            words[words.length - 1].push({ chord: i === 0 ? t.chord : undefined, text });
+            // sin letra (solo acorde) o con espacio al final: ahí se puede cortar la línea
+            if (text === '' || /\s$/.test(text)) words.push([]);
+        });
+    }
+    return words.filter((w) => w.length > 0);
+}
+
 /** Una línea del cifrado: cada acorde queda sobre el texto que le sigue. */
 export default function ChordLine({ tokens, mapChord, mode = 'full' }: ChordLineProps) {
     const hasChords = tokens.some((t) => t.chord);
@@ -41,12 +65,16 @@ export default function ChordLine({ tokens, mapChord, mode = 'full' }: ChordLine
     const onlyChords = hasChords && !hasLyrics;
     return (
         <div className={`chord-line${onlyChords ? ' chords-only' : ''}`}>
-            {tokens.map((t, i) => (
-                <span className="tk" key={i}>
-                    {hasChords && (
-                        <span className="ch">{t.chord ? <ChordText chord={mapChord(t.chord)} /> : '\u00A0'}</span>
-                    )}
-                    {!onlyChords && <span className="ly">{t.text}</span>}
+            {toWords(tokens).map((word, wi) => (
+                <span className="wd" key={wi}>
+                    {word.map((p, pi) => (
+                        <span className="tk" key={pi}>
+                            {hasChords && (
+                                <span className="ch">{p.chord ? <ChordText chord={mapChord(p.chord)} /> : '\u00A0'}</span>
+                            )}
+                            {!onlyChords && <span className="ly">{p.text}</span>}
+                        </span>
+                    ))}
                 </span>
             ))}
         </div>

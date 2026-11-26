@@ -4,8 +4,10 @@
 
 /* ---------- Página y encabezado ---------- */
 .editor-page {
+    box-sizing: border-box;
     width: 100%;
     max-width: 2000px;
+    min-width: 0;
     margin: 0 auto;
     padding: 1rem clamp(1rem, 2vw, 2rem);
 }
@@ -153,7 +155,8 @@
     .editor-layout.has-main,
     .app-shell:has(.rail) .editor-layout.editor-layout,
     .lib-page .editor-layout.editor-layout {
-        grid-template-columns: 1fr;
+        /* minmax(0, 1fr): la columna no crece por el contenido y nunca pasa del ancho de pantalla */
+        grid-template-columns: minmax(0, 1fr);
         height: auto;
         min-height: 0;
     }
@@ -162,6 +165,7 @@
     .editor-tools,
     .editor-main,
     .editor-preview {
+        min-width: 0;
         overflow: visible;
     }
 

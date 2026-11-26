@@ -783,6 +783,7 @@ a.pref-row {
 .chord-line {
     display: flex;
     flex-wrap: wrap;
+    min-width: 0;
     margin-bottom: 0.7rem;
     line-height: 1.25;
 }
@@ -790,6 +791,16 @@ a.pref-row {
 .tk {
     display: inline-flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Una palabra no se parte: la línea solo baja entre palabras */
+.wd {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .ch {
@@ -800,8 +811,10 @@ a.pref-row {
 }
 
 .ly {
-    white-space: pre;
-    font-size: 0.82em;
+    /* pre-wrap conserva los espacios del cifrado y deja que la letra baje de línea */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.82rem;
     color: var(--cm-text);
 }
 
