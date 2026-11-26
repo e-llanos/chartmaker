@@ -41,6 +41,7 @@ interface BuildArgs {
     layout: PdfLayout;
     markers: boolean;
     continuous: boolean;
+    markerGap: 'compact' | 'normal';
 }
 
 export function buildPdfChart({ title, artist, meta, style, layout, time, count, sections, badges, mapChord, markers, continuous }: BuildArgs): PdfChart {

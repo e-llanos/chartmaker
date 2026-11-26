@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from 'react';
 import { padBeats } from '@/domain/shared/beats';
 import type { ChartMeasure } from '@/domain/chart/types';
-import { barBetween } from '@/domain/chart/utils';
+import { barBetween, segments } from '@/domain/chart/utils';
 import ChordText from '@/shared/viewer/ChordText';
 import { Bar, MarkView, SimileIcon } from '@/shared/notation/ScoreSymbols';
 
@@ -21,12 +21,16 @@ interface MeasureViewProps {
     /** Primer compás de una casilla de repetición dentro de la fila. */
     endingStart: boolean;
     tag?: SectionTag;
+    /** Ancho relativo del compás (solo en el flujo continuo). */
+    weight?: number;
+    /** Con marcadores, los tiempos vacíos se dibujan; sin ellos, cada acorde se centra en su duración. */
+    markers: boolean;
 }
 
 const LEFT_MARKS = ['segno', 'coda'];
 const CENTER_MARKS = ['fermata'];
 
-function MeasureView({ measure, count, mapChord, endingStart, tag }: MeasureViewProps) {
+function MeasureView({ measure, count, mapChord, endingStart, tag, weight, markers }: MeasureViewProps) {
     const cells = padBeats(measure.beats, count);
     const marks = measure.marks ?? [];
     const left = marks.filter((m) => LEFT_MARKS.includes(m));
@@ -34,7 +38,10 @@ function MeasureView({ measure, count, mapChord, endingStart, tag }: MeasureView
     const right = marks.filter((m) => !LEFT_MARKS.includes(m) && !CENTER_MARKS.includes(m));
 
     return (
-        <div className={`sm${measure.ending ? ' sm-ending' : ''}`}>
+        <div
+            className={`sm${measure.ending ? ' sm-ending' : ''}`}
+            style={weight ? { flexGrow: weight } : undefined}
+        >
             {measure.ending && (
                 <span className={`sm-volta${endingStart ? ' start' : ''}`}>
                     {endingStart ? `${measure.ending}.` : ''}
@@ -59,7 +66,7 @@ function MeasureView({ measure, count, mapChord, endingStart, tag }: MeasureView
             <div className="sm-beats" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
                 {measure.simile ? (
                     <span className="sm-simile" style={{ gridColumn: '1 / -1' }}><SimileIcon /></span>
-                ) : (
+                ) : markers ? (
                     cells.map((beat, i) => {
                         const chord = beat.trim();
                         return (
@@ -68,6 +75,13 @@ function MeasureView({ measure, count, mapChord, endingStart, tag }: MeasureView
                             </span>
                         );
                     })
+                ) : (
+                    // sin marcadores: cada acorde se centra sobre los tiempos que dura
+                    segments(cells).map((p, i) => (
+                        <span key={i} className="sm-beat" style={{ gridColumn: `span ${p.span}` }}>
+                            {p.chord && <ChordText chord={mapChord(p.chord)} />}
+                        </span>
+                    ))
                 )}
             </div>
 
@@ -89,10 +103,18 @@ interface AdvancedRowProps {
     time: { num: string; den: string } | null;
     tags?: Array<SectionTag | undefined>;
     fluid?: boolean;
+    /** Ancho relativo de cada compás; sin esto, todos miden lo mismo. */
+    weights?: number[];
+    /** Dibuja los tiempos vacíos (por defecto sí). */
+    markers?: boolean;
+    /** Espacio vacío al final de la fila, en las mismas unidades que `weights`. */
+    ghostWeight?: number;
 }
 
-export default function AdvancedRow({ measures, tags, perRow, count, mapChord, time, fluid = false }: AdvancedRowProps) {
-    const ghosts = Math.max(0, perRow - measures.length);
+export default function AdvancedRow({
+    measures, tags, weights, ghostWeight = 0, perRow, count, mapChord, time, fluid = false, markers = true,
+}: AdvancedRowProps) {
+    const ghosts = weights ? 0 : Math.max(0, perRow - measures.length);
     const hasTimes = measures.some((m) => m.right === 'repeat' && (m.times ?? 0) > 2);
     return (
         <div
@@ -117,6 +139,8 @@ export default function AdvancedRow({ measures, tags, perRow, count, mapChord, t
                         mapChord={mapChord}
                         endingStart={Boolean(m.ending) && measures[i - 1]?.ending !== m.ending}
                         tag={tags?.[i]}
+                        weight={weights?.[i]}
+                        markers={markers}
                     />
                     <Bar kind={barBetween(m, measures[i + 1])} />
                 </Fragment>
@@ -124,6 +148,7 @@ export default function AdvancedRow({ measures, tags, perRow, count, mapChord, t
             {Array.from({ length: ghosts }, (_, i) => (
                 <span key={`g${i}`} className="sm-ghost" aria-hidden="true" />
             ))}
+            {ghostWeight > 0 && <span className="sm-ghost" style={{ flexGrow: ghostWeight }} aria-hidden="true" />}
         </div>
     );
 }

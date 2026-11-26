@@ -41,6 +41,10 @@
     visibility: hidden;
 }
 
+.measures-grid[data-markers='normal'] .beat-empty {
+    gap: 0.5em;
+}
+
 .repeat-badge {
     position: absolute;
     top: -8px;

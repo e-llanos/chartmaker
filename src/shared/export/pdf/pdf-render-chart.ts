@@ -240,13 +240,70 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
         pdf.text(text, x + tw / 2, y + 7.8, { align: 'center' });
     };
 
-    const scoreRows = (items: FlowItem[], perRow: number, time: { num: string; den: string } | null): Row[] => {
-        const maxPer = Math.max(2, Math.floor((colW - GUTTER) / 48));
-        const per = Math.min(Math.max(2, perRow || 4), maxPer);
-        const mw = (colW - GUTTER - 4) / per;
+    /** Ancho que necesita el contenido de un compás (sin los márgenes). */
+    const slotW = (c: string) => (c ? chordWidth(c, size) + 8 : size * 0.6);
+    const contentW = (m: ChartMeasure): number => {
+        if (m.simile) return 40;
+        const cells = m.beats.map((b) => b.trim());
+        // con marcadores cada tiempo mide lo suyo
+        if (markers) return cells.reduce((n, c) => n + slotW(c), 0);
+        // sin ellos, cada acorde necesita su ancho repartido entre los tiempos que dura
+        const parts = segments(cells);
+        const total = parts.reduce((n, p) => n + p.span, 0);
+        return total * Math.max(0, ...parts.map((p) => (p.chord ? slotW(p.chord) / p.span : 0)));
+    };
+    const needOf = (m: ChartMeasure) => contentW(m) + BEAT_INSET * 2;
+    const rowRoom = colW - GUTTER - 4;
+
+    /** Flujo continuo: llena cada fila según lo que ocupa cada compás. */
+    const packRows = (items: FlowItem[]): FlowItem[][] => {
+        const rows: FlowItem[][] = [];
+        let row: FlowItem[] = [];
+        let sum = 0;
+        for (const it of items) {
+            const n = needOf(it.m);
+            if (row.length > 0 && (sum + n > rowRoom || row.length >= 12)) {
+                rows.push(row);
+                row = [];
+                sum = 0;
+            }
+            row.push(it);
+            sum += n;
+        }
+        if (row.length > 0) rows.push(row);
+        return rows;
+    };
+
+    /** Anchos iguales (una sección con "por fila" fijo). */
+    const equalWidths = (perRow: number) => {
+        const per = Math.min(Math.max(2, perRow || 4), Math.max(2, Math.floor((colW - GUTTER) / 48)));
+        return (group: FlowItem[]) => group.map(() => rowRoom / per);
+    };
+
+    /** Anchos proporcionales; la última fila no se estira más que la anterior. */
+    const flowWidths = (rowCount: number) => {
+        let prev = Infinity;
+        return (group: FlowItem[], ri: number) => {
+            const needs = group.map((it) => needOf(it.m));
+            const sum = needs.reduce((n, v) => n + v, 0);
+            let scale = rowRoom / sum;
+            if (ri === rowCount - 1) scale = Math.min(scale, prev);
+            prev = scale;
+            return needs.map((v) => v * scale);
+        };
+    };
+
+    const scoreRows = (
+        groups: FlowItem[][],
+        widthsOf: (group: FlowItem[], ri: number) => number[],
+        time: { num: string; den: string } | null,
+    ): Row[] => {
         const staffH = Math.max(34, o.chordSize * 2.4);
 
-        return chunk(items, per).map((group, ri): Row => {
+        return groups.map((group, ri): Row => {
+            const ws = widthsOf(group, ri);
+            // posición izquierda de cada compás dentro de la fila (la última es el borde derecho)
+            const offs = ws.reduce<number[]>((a, w) => [...a, a[a.length - 1] + w], [0]);
             const measures = group.map((it) => it.m);
             // La insignia de sección y el "xN" comparten la línea superior
             const tagH = group.some((it) => it.tag || hasTimes(it.m)) ? 14 : 0;
@@ -270,11 +327,12 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
 
                     // Barras entre compases (y a los extremos de la fila)
                     for (let i = 0; i <= measures.length; i++) {
-                        bar(x0 + i * mw, barBetween(measures[i - 1], measures[i]), top, bottom);
+                        bar(x0 + offs[i], barBetween(measures[i - 1], measures[i]), top, bottom);
                     }
 
                     group.forEach(({ m, tag }, i) => {
-                        const mx = x0 + i * mw;
+                        const mx = x0 + offs[i];
+                        const mw = ws[i];
 
                         if (tag) drawTag(tag.text, tag.color, mx + 3, y + 1);
 
@@ -300,8 +358,8 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                         if (!e) { i++; continue; }
                         let j = i;
                         while (j + 1 < measures.length && measures[j + 1].ending === e) j++;
-                        const xa = x0 + i * mw + 1;
-                        const xb = x0 + (j + 1) * mw - 1;
+                        const xa = x0 + offs[i] + 1;
+                        const xb = x0 + offs[j + 1] - 1;
                         const vy = y + tagH + 2;
                         hline(xa, xb, vy, 0.9);
                         vline(xa, vy, vy + 11, 0.9);
@@ -312,26 +370,6 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                 },
             };
         });
-    };
-
-    /** Compases por fila que caben según el compás más ancho del flujo. */
-    const fitPerRow = (items: FlowItem[]): number => {
-        const slotW = (c: string) => (c ? chordWidth(c, size) + 8 : size * 0.6);
-
-        const widthOf = (cells: string[]): number => {
-            // con marcadores cada tiempo mide lo suyo
-            if (markers) return cells.reduce((n, c) => n + slotW(c), 0);
-            // sin ellos, cada acorde necesita su ancho repartido entre los tiempos que dura
-            const parts = segments(cells);
-            const total = parts.reduce((n, p) => n + p.span, 0);
-            return total * Math.max(0, ...parts.map((p) => (p.chord ? slotW(p.chord) / p.span : 0)));
-        };
-
-        const needed = Math.max(
-            ...items.map(({ m }) => (m.simile ? 40 : widthOf(m.beats.map((b) => b.trim())))),
-        ) + BEAT_INSET * 2;
-
-        return Math.min(12, Math.max(2, Math.floor((colW - GUTTER - 4) / needed)));
     };
 
     /* ---------- Secciones ---------- */
@@ -347,7 +385,10 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
                 tag: j === 0 ? { text: s.repeat > 1 ? `${s.badge.text} ×${s.repeat}` : s.badge.text, color: s.badge.color } : undefined,
             }))
         );
-        if (items.length > 0) sh.place(scoreRows(items, fitPerRow(items), chart.time), false);
+        if (items.length > 0) {
+            const groups = packRows(items);
+            sh.place(scoreRows(groups, flowWidths(groups.length), chart.time), false);
+        }
     } else {
         for (const s of chart.sections) {
             const w = advanced ? colW : innerW; // el avanzado no lleva tarjeta
@@ -355,7 +396,11 @@ export async function renderChartPdf(chart: PdfChart, o: PdfOptions): Promise<js
             if (s.measures.length === 0) {
                 rows.push(...sh.commentRows('Sin compases.', w));
             } else if (advanced) {
-                rows.push(...scoreRows(s.measures.map((m) => ({ m })), s.perRow, timeShown ? null : chart.time));
+                rows.push(...scoreRows(
+                    chunk(s.measures.map((m) => ({ m })), Math.min(Math.max(2, s.perRow || 4), Math.max(2, Math.floor((colW - GUTTER) / 48)))),
+                    equalWidths(s.perRow),
+                    timeShown ? null : chart.time,
+                ));
                 timeShown = true;
             } else {
                 rows.push(...gridRows(s));

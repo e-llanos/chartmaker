@@ -9,6 +9,7 @@
 
 .score-section {
     --c: var(--cm-dim);
+    position: relative;
     margin-bottom: 26px;
 }
 
@@ -220,13 +221,22 @@
 }
 
 /* Con marcadores: cada tiempo mide lo que ocupa y el conjunto queda junto y centrado */
-.score[data-markers='compact'] .sm-beats {
+.score[data-markers='compact'] .sm-beats,
+.score[data-markers='normal'] .sm-beats {
     display: flex;
     justify-content: center;
+}
+
+.score[data-markers='compact'] .sm-beats {
     gap: 0.15rem;
 }
 
-.score[data-markers='compact'] .sm-beat {
+.score[data-markers='normal'] .sm-beats {
+    gap: 0.45rem;
+}
+
+.score[data-markers='compact'] .sm-beat,
+.score[data-markers='normal'] .sm-beat {
     flex: 0 1 auto;
     min-width: 0;
     padding: 0 0.2rem;
@@ -236,13 +246,13 @@
     padding: 0 0.1rem;
 }
 
-.score[data-markers='compact'] .sm-simile {
-    flex: 1;
+.score[data-markers='normal'] .sm-beat.empty {
+    padding: 0 0.25rem;
 }
 
-/* Sin marcadores: tiempos iguales y sin marca */
-.score[data-markers='off'] .sm-beat.empty>span {
-    visibility: hidden;
+.score[data-markers='compact'] .sm-simile,
+.score[data-markers='normal'] .sm-simile {
+    flex: 1;
 }
 
 .sm-simile {
