@@ -75,7 +75,7 @@ function ChordSheetFormatViewer({ song, input, settings }: FormatViewerProps) {
 }
 
 function ChordSheetFormatEditor({ initial, onChange }: FormatEditorProps<ChordSheetData>) {
-    return <ChordSheetEditor initial={initial} onChange={onChange} />;
+    return <ChordSheetEditor initial={initial} onChange={onChange} showSongData={false} />;
 }
 
 /* ---------- Chart (simple o avanzado) ---------- */

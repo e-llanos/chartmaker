@@ -16,9 +16,11 @@ export type ChordSheetData = SongInput;
 interface ChordSheetEditorProps {
     initial?: Partial<ChordSheetData>;
     onChange?: (data: ChordSheetData) => void;
+    /** Mostrar los datos básicos en las herramientas (true al crear una canción). */
+    showSongData?: boolean;
 }
 
-export default function ChordSheetEditor({ initial = {}, onChange }: ChordSheetEditorProps) {
+export default function ChordSheetEditor({ initial = {}, onChange, showSongData = true }: ChordSheetEditorProps) {
     const [data, setData] = useState<ChordSheetData>({ ...DEFAULT_SONG_INPUT, ...initial });
     const ref = useRef<HTMLTextAreaElement>(null);
     const [caret, setCaret] = useState<number>(0);
@@ -86,6 +88,7 @@ export default function ChordSheetEditor({ initial = {}, onChange }: ChordSheetE
     const tools = (
         <ChordSheetToolbar
             data={data}
+            showSongData={showSongData}
             onFieldChange={(field, value) => commit({ [field]: value } as Partial<ChordSheetData>)}
             onAddSections={addSections}
             onInsertChord={(c) => insertAtCursor(`[${normalizeChord(c)}]`)}

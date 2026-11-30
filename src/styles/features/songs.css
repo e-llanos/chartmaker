@@ -4,6 +4,7 @@
    1. Cabecera del detalle
    2. Barra de opciones (vista | tonalidad y preferencias | editar)
    3. Pestañas (secciones de teoría)
+   4. Modal: datos de la canción
    ========================================================================== */
 
 /* ---------- 1. Cabecera del detalle ---------- */
@@ -123,11 +124,14 @@
 /* Todos los botones de la barra: sin borde propio, el borde es el de la píldora */
 .song-bar .select-trigger.song-view-select,
 .song-bar .viewer-controls button,
-.song-bar .edit-btn {
+.song-bar .edit-btn,
+.song-bar .song-info-btn {
     display: inline-flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    width: auto;
     height: 34px;
     padding: 0 0.6rem;
     border: 0;
@@ -156,7 +160,9 @@
 .song-bar .select-trigger.song-view-select:hover,
 .song-bar .viewer-controls button:hover,
 .song-bar .edit-btn:hover,
-.song-bar .edit-btn:focus-visible {
+.song-bar .edit-btn:focus-visible,
+.song-bar .song-info-btn:hover,
+.song-bar .song-info-btn:focus-visible {
     background: color-mix(in srgb, var(--cm-accent) 14%, transparent);
     border-color: transparent;
 }
@@ -191,4 +197,82 @@
 /* Formato sin contenido */
 .song-tab.muted {
     opacity: 0.55;
+}
+
+/* ---------- 4. Modal: datos de la canción ---------- */
+.song-info {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(520px, calc(100vw - 24px));
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--cm-border);
+    border-radius: 16px;
+    background: var(--cm-card);
+    color: var(--cm-text);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+.song-info::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.song-info .modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 20px;
+}
+
+.song-info h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--cm-text-strong);
+}
+
+.song-info .tool-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.song-info .tool-label {
+    font-size: 0.82rem;
+    color: var(--cm-dim);
+}
+
+.song-info .tool-input,
+.song-info .tool-select {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    background: var(--cm-bg);
+    color: var(--cm-text);
+    border: 1px solid var(--cm-border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.88rem;
+}
+
+.song-info .tool-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.song-info .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+    .song-info .tool-grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
