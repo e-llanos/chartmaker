@@ -93,3 +93,14 @@ export function setSectionRepeat(
 
     return { body: lines.join('\n'), caret: at <= caret ? Math.max(at, caret + delta) : caret };
 }
+
+/** Cuántas secciones de cada tipo hay en el cifrado. */
+export function countSections(body: string): Partial<Record<SectionType, number>> {
+    const counts: Partial<Record<SectionType, number>> = {};
+    for (const m of body.matchAll(/\{\s*start_of_(\w+)\b/gi)) {
+        const type = m[1].toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(SECTION_TYPES, type)) continue;
+        counts[type as SectionType] = (counts[type as SectionType] ?? 0) + 1;
+    }
+    return counts;
+}

@@ -6,6 +6,7 @@ import { toSongInput } from '@/domain/song/constants';
 import type { Song } from '@/domain/song/types';
 import { songEditPath, type SongView } from '@/config/routes';
 import DeleteSongButton from '@/features/songs/components/DeleteSongButton';
+import SongInfoButton from '@/features/songs/components/SongInfoButton';
 import EditSongLink from '@/features/songs/components/EditSongLink';
 import { SONG_BAR_SLOT_ID } from '@/features/songs/components/SongsBreadcrumbs';
 import SongTabs from '@/features/songs/components/SongTabs';
@@ -79,7 +80,7 @@ export default function SongWorkspace({ song, initialView, canEdit, canDelete, c
             {canEdit && (
                 <>
                     <span className="song-bar-sep" aria-hidden="true" />
-                    <EditSongLink id={song.id} view={view} />
+                    <SongInfoButton id={song.id} info={input} />
                 </>
             )}
         </div>

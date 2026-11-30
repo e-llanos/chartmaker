@@ -11,6 +11,8 @@ export interface ChartMeasure {
     beats: string[];
     /** Compás repetido ×N (omitido = 1). */
     repeat?: number;
+    /** Veces totales que se toca el pasaje cerrado con `:|`. Solo se muestra si es > 2. */
+    times?: number;
     /** Barra al inicio del compás (omitida = simple). */
     left?: LeftBar;
     /** Barra al final del compás (omitida = simple). */

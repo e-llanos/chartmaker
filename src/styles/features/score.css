@@ -9,6 +9,7 @@
 
 .score-section {
     --c: var(--cm-dim);
+    position: relative;
     margin-bottom: 26px;
 }
 
@@ -196,6 +197,7 @@
 
 /* Tiempos */
 .sm-beats {
+    position: relative;
     display: grid;
     align-items: center;
     min-height: 36px;
@@ -219,9 +221,68 @@
     font-weight: 400;
 }
 
+/* Con marcadores: cada tiempo mide lo que ocupa y el conjunto queda junto y centrado */
+.score[data-markers='compact'] .sm-beats,
+.score[data-markers='normal'] .sm-beats {
+    display: flex;
+    justify-content: center;
+}
+
+.score[data-markers='compact'] .sm-beats {
+    gap: 0.15rem;
+}
+
+.score[data-markers='normal'] .sm-beats {
+    gap: 0.45rem;
+}
+
+.score[data-markers='compact'] .sm-beat,
+.score[data-markers='normal'] .sm-beat {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0 0.2rem;
+}
+
+.score[data-markers='compact'] .sm-beat.empty {
+    padding: 0 0.1rem;
+}
+
+.score[data-markers='normal'] .sm-beat.empty {
+    padding: 0 0.25rem;
+}
+
+.score[data-markers='compact'] .sm-simile,
+.score[data-markers='normal'] .sm-simile {
+    flex: 1;
+}
+
+/* Espaciado normal con filas de ancho fijo: cada tiempo en su celda, el acorde centrado en ella */
+.score[data-markers='normal'] .score-row[data-spread] .sm-beats {
+    display: grid;
+    gap: 0;
+}
+
+.score[data-markers='normal'] .score-row[data-spread] .sm-beat,
+.score[data-markers='normal'] .score-row[data-spread] .sm-beat.empty {
+    padding: 0;
+}
+
 .sm-simile {
     display: grid;
     place-items: center;
+}
+
+/* Número de repeticiones sobre el símbolo %, centrado en el compás */
+.sm-simile-n {
+    position: absolute;
+    top: -1.15rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--cm-text);
+    pointer-events: none;
 }
 
 .sm-note {
@@ -303,6 +364,82 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
+}
+
+/* ---------- Secciones continuas ---------- */
+.score-flow {
+    position: relative;
+}
+
+/* Mide 1em: al cambiar el tamaño del texto, el flujo recalcula cuántos compases caben */
+.flow-probe {
+    position: absolute;
+    width: 1em;
+    height: 1em;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Filas que abren una sección o llevan "xN": dejan sitio encima para la insignia o el conteo */
+.score-row.has-tag,
+.score-row.has-times {
+    padding-top: 14px;
+}
+
+.sm-tag {
+    position: absolute;
+    top: -14px;
+    left: 0.2rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 16px;
+    padding: 0 0.45rem;
+    border: 1.5px solid var(--c);
+    border-radius: 2px;
+    background: var(--cm-bg);
+    color: var(--c);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    scroll-margin-top: calc(var(--navbar-h, 57px) + 96px);
+}
+
+.sm-tag small {
+    font-size: inherit;
+}
+
+/* Cantidad de veces que se toca un pasaje entre repeticiones "x3", "x4"…: sobre la barra de cierre de repetición */
+.sm-times {
+    position: absolute;
+    top: 0;
+    right: -0.9rem;
+    z-index: 1;
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 20px;
+    color: var(--cm-text);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.times-stepper {
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.times-value {
+    min-width: 2.2em;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Si el compás ya usa ese espacio (símbolos a la derecha o casilla), sube a la línea superior */
+.sm:has(.sm-marks-r:not(:empty)) .sm-times,
+.sm-ending .sm-times {
+    top: -16px;
 }
 
 .chip-toggle {

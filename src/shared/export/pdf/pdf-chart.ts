@@ -23,6 +23,10 @@ export interface PdfChart {
     time: { num: string; den: string };
     sections: PdfChartSection[];
     layout: PdfLayout;
+    markers: boolean;
+    /** Separación entre marcadores de posición. */
+    markerGap: 'compact' | 'normal';
+    continuous: boolean;
 }
 
 interface BuildArgs {
@@ -37,9 +41,12 @@ interface BuildArgs {
     badges: Badge[];
     mapChord: (chord: string) => string;
     layout: PdfLayout;
+    markers: boolean;
+    markerGap: 'compact' | 'normal';
+    continuous: boolean;
 }
 
-export function buildPdfChart({ title, artist, meta, style, layout, time, count, sections, badges, mapChord }: BuildArgs): PdfChart {
+export function buildPdfChart({ title, artist, meta, style, layout, time, count, sections, badges, mapChord, markers, markerGap, continuous }: BuildArgs): PdfChart {
     return {
         title: title || 'Sin título',
         artist,
@@ -58,5 +65,8 @@ export function buildPdfChart({ title, artist, meta, style, layout, time, count,
                 beats: padBeats(m.beats, count).map((b) => (b.trim() ? mapChord(b.trim()) : '')),
             })),
         })),
+        markers,
+        markerGap,
+        continuous,
     };
 }

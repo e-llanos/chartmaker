@@ -1,29 +1,36 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { LuPlus } from 'react-icons/lu';
 import { SONG_KEYS } from '@/domain/music/core/key';
 import { diatonicChords } from '@/domain/music/notation/engine';
 import { COMPAS_OPTIONS, TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
 import type { SectionType } from '@/domain/sections/section-types';
 import { REPEAT_MAX, REPEAT_MIN, type SectionRepeatInfo } from '@/domain/chordsheet/section-text';
 import type { ChordSheetData } from '@/features/chordsheet/components/ChordSheetEditor';
-import SectionTypeButtons from '@/shared/editor/SectionTypeButtons';
+import AddSectionsDialog from '@/shared/editor/AddSectionsDialog';
+import { countSections } from '@/domain/chordsheet/section-text';
 
 interface ChordSheetToolbarProps {
     data: ChordSheetData;
     onFieldChange: <K extends keyof ChordSheetData>(field: K, value: ChordSheetData[K]) => void;
-    onAddSection: (type: SectionType) => void;
+    onAddSections: (types: SectionType[]) => void;
     onInsertChord: (chord: string) => void;
     onInsertNote: () => void;
     repeat: SectionRepeatInfo | null;
     onRepeatChange: (n: number) => void;
+    /** Muestra el bloque «Datos de la canción» (solo al crear; al editar se usa el modal). */
+    showSongData?: boolean;
 }
 
 export default function ChordSheetToolbar({
-    data, onFieldChange, onAddSection, onInsertChord, onInsertNote, repeat, onRepeatChange
+    data, onFieldChange, onAddSections, onInsertChord, onInsertNote, repeat, onRepeatChange,
+    showSongData = true
 }: ChordSheetToolbarProps) {
     const [chord, setChord] = useState<string>('');
     const palette = useMemo(() => diatonicChords(data.key), [data.key]);
+    const [addOpen, setAddOpen] = useState(false);
+    const sectionCounts = useMemo(() => countSections(data.body), [data.body]);
 
     function submitChord() {
         if (!chord.trim()) return;
@@ -35,69 +42,72 @@ export default function ChordSheetToolbar({
 
     return (
         <>
-            <details className="tool-group tool-collapsible" open={false} /* open */>
-                <summary className="tool-summary">
-                    <span className="tool-summary-text">
-                        <h3>Datos de la canción</h3>
-                        <span className="tool-summary-meta">
-                            {[data.title || 'Sin título', data.key, `${data.tempo} BPM`, data.compas].join(' · ')}
+            {showSongData && (
+                <details className="tool-group tool-collapsible" open={false}>
+                    <summary className="tool-summary">
+                        <span className="tool-summary-text">
+                            <h3>Datos de la canción</h3>
+                            <span className="tool-summary-meta">
+                                {[data.title || 'Sin título', data.key, `${data.tempo} BPM`, data.compas].join(' · ')}
+                            </span>
                         </span>
-                    </span>
-                    <span className="tool-chevron" aria-hidden="true" />
-                </summary>
+                        <span className="tool-chevron" aria-hidden="true" />
+                    </summary>
 
-                <div className="tool-fields">
-                    <label className="tool-field">
-                        <span className="tool-label">Título</span>
-                        <input className="tool-input" value={data.title}
-                            onChange={(e) => onFieldChange('title', e.target.value)} />
-                    </label>
-                    <label className="tool-field">
-                        <span className="tool-label">Artista</span>
-                        <input className="tool-input" value={data.artist}
-                            onChange={(e) => onFieldChange('artist', e.target.value)} />
-                    </label>
-                    <label className="tool-field">
-                        <span className="tool-label">Álbum</span>
-                        <input className="tool-input" value={data.album}
-                            onChange={(e) => onFieldChange('album', e.target.value)} />
-                    </label>
-                    <label className="tool-field">
-                        <span className="tool-label">URL de la portada</span>
-                        <input className="tool-input" type="url" value={data.imageUrl ?? ''}
-                            placeholder="https://…"
-                            onChange={(e) => onFieldChange('imageUrl', e.target.value)} />
-                    </label>
+                    <div className="tool-fields">
+                        <label className="tool-field">
+                            <span className="tool-label">Título</span>
+                            <input className="tool-input" value={data.title}
+                                onChange={(e) => onFieldChange('title', e.target.value)} />
+                        </label>
+                        <label className="tool-field">
+                            <span className="tool-label">Artista</span>
+                            <input className="tool-input" value={data.artist}
+                                onChange={(e) => onFieldChange('artist', e.target.value)} />
+                        </label>
+                        <label className="tool-field">
+                            <span className="tool-label">Álbum</span>
+                            <input className="tool-input" value={data.album}
+                                onChange={(e) => onFieldChange('album', e.target.value)} />
+                        </label>
+                        <label className="tool-field">
+                            <span className="tool-label">URL de la portada</span>
+                            <input className="tool-input" type="url" value={data.imageUrl ?? ''}
+                                placeholder="https://…"
+                                onChange={(e) => onFieldChange('imageUrl', e.target.value)} />
+                        </label>
 
-                    <div className="tool-grid-3">
-                        <label className="tool-field">
-                            <span className="tool-label">Tonalidad</span>
-                            <select className="tool-select" value={data.key}
-                                onChange={(e) => onFieldChange('key', e.target.value)}>
-                                {(SONG_KEYS.includes(data.key) ? SONG_KEYS : [data.key, ...SONG_KEYS]).map((k) => <option key={k} value={k}>{k}</option>)}
-                            </select>
-                        </label>
-                        <label className="tool-field">
-                            <span className="tool-label">Tempo (BPM)</span>
-                            <input className="tool-input" type="number" inputMode="numeric"
-                                min={TEMPO_MIN} max={TEMPO_MAX} value={data.tempo || ''}
-                                onChange={(e) => onFieldChange('tempo', Number(e.target.value))} />
-                        </label>
-                        <label className="tool-field">
-                            <span className="tool-label">Compás</span>
-                            <select className="tool-select" value={data.compas}
-                                onChange={(e) => onFieldChange('compas', e.target.value)}>
-                                {COMPAS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                                {!compasKnown && <option value={data.compas}>{data.compas}</option>}
-                            </select>
-                        </label>
+                        <div className="tool-grid-3">
+                            <label className="tool-field">
+                                <span className="tool-label">Tonalidad</span>
+                                <select className="tool-select" value={data.key}
+                                    onChange={(e) => onFieldChange('key', e.target.value)}>
+                                    {(SONG_KEYS.includes(data.key) ? SONG_KEYS : [data.key, ...SONG_KEYS]).map((k) => <option key={k} value={k}>{k}</option>)}
+                                </select>
+                            </label>
+                            <label className="tool-field">
+                                <span className="tool-label">Tempo (BPM)</span>
+                                <input className="tool-input" type="number" inputMode="numeric"
+                                    min={TEMPO_MIN} max={TEMPO_MAX} value={data.tempo || ''}
+                                    onChange={(e) => onFieldChange('tempo', Number(e.target.value))} />
+                            </label>
+                            <label className="tool-field">
+                                <span className="tool-label">Compás</span>
+                                <select className="tool-select" value={data.compas}
+                                    onChange={(e) => onFieldChange('compas', e.target.value)}>
+                                    {COMPAS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                                    {!compasKnown && <option value={data.compas}>{data.compas}</option>}
+                                </select>
+                            </label>
+                        </div>
                     </div>
-                </div>
-            </details>
+                </details>
+            )}
 
             <div className="tool-group">
-                <h3>Agregar sección</h3>
-                <SectionTypeButtons onAdd={onAddSection} />
+                <button type="button" className="primary-btn add-sections-btn" onClick={() => setAddOpen(true)}>
+                    <LuPlus size={16} aria-hidden="true" /> Agregar sección
+                </button>
             </div>
             <div className="tool-group">
                 <h3>Repeticiones</h3>
@@ -138,6 +148,12 @@ export default function ChordSheetToolbar({
                     Agregar anotación a la sección
                 </button>
             </div>
+            <AddSectionsDialog
+                open={addOpen}
+                counts={sectionCounts}
+                onClose={() => setAddOpen(false)}
+                onAdd={onAddSections}
+            />
         </>
     );
 }

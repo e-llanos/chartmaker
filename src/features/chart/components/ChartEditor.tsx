@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { LuPlus } from 'react-icons/lu';
 import type { Chart, ChartSection, ChartStyle } from '@/domain/chart/types';
 import { chartFromChordPro, newSection } from '@/domain/chart/utils';
 import { beatsPerMeasure } from '@/domain/music/core/meter';
@@ -9,7 +10,7 @@ import type { SongInput } from '@/domain/song/types';
 import EditorLayout from '@/shared/editor/EditorLayout';
 import SectionPanel, { sectionSummary } from '@/shared/editor/SectionPanel';
 import SectionsToolbar from '@/shared/editor/SectionsToolbar';
-import SectionTypeButtons from '@/shared/editor/SectionTypeButtons';
+import AddSectionsDialog from '@/shared/editor/AddSectionsDialog';
 import { useAccordion } from '@/shared/editor/useAccordion';
 import { useReorder } from '@/shared/editor/useReorder';
 import AdvancedSectionEditor from './AdvancedSectionEditor';
@@ -27,6 +28,12 @@ export default function ChartEditor({ song, initial, onChange }: ChartEditorProp
     const [chart, setChart] = useState<Chart>(initial);
     const accordion = useAccordion(initial.sections[0] ? [initial.sections[0].id] : []);
     const reorder = useReorder(chart.sections, (sections) => commitSections(sections));
+    const [addOpen, setAddOpen] = useState(false);
+    const sectionCounts = useMemo(() => {
+        const counts: Partial<Record<SectionType, number>> = {};
+        for (const s of chart.sections) counts[s.type] = (counts[s.type] ?? 0) + 1;
+        return counts;
+    }, [chart.sections]);
 
     const advanced = chart.style === 'advanced';
     const count = beatsPerMeasure(song.compas);
@@ -48,11 +55,16 @@ export default function ChartEditor({ song, initial, onChange }: ChartEditorProp
         commit({ ...chart, style });
     }
 
-    function addSection(type: SectionType) {
-        const n = chart.sections.filter((s) => s.type === type).length;
-        const section = newSection(type, nextLabel(type, n), count);
-        commitSections([...chart.sections, section]);
-        accordion.show(section.id);
+    function addSections(types: SectionType[]) {
+        if (!types.length) return;
+        const counts = { ...sectionCounts };
+        const created = types.map((type) => {
+            const n = counts[type] ?? 0;
+            counts[type] = n + 1; // las que se añaden juntas también se numeran entre sí
+            return newSection(type, nextLabel(type, n), count);
+        });
+        commitSections([...chart.sections, ...created]);
+        accordion.show(created[0].id); // se despliega la primera añadida
     }
 
     function updateSection(index: number, next: ChartSection) {
@@ -99,10 +111,9 @@ export default function ChartEditor({ song, initial, onChange }: ChartEditorProp
                 </small>
             </label>
 
-            <div className="add-row">
-                <span className="lb">Agregar</span>
-                <SectionTypeButtons compact onAdd={addSection} />
-            </div>
+            <button type="button" className="primary-btn add-sections-btn" onClick={() => setAddOpen(true)}>
+                <LuPlus size={16} aria-hidden="true" /> Agregar sección
+            </button>
 
             {chart.sections.length === 0 ? (
                 <p className="hint">Agrega una sección o genera el chart desde el cifrado.</p>
@@ -151,6 +162,12 @@ export default function ChartEditor({ song, initial, onChange }: ChartEditorProp
                     })}
                 </div>
             )}
+            <AddSectionsDialog
+                open={addOpen}
+                counts={sectionCounts}
+                onClose={() => setAddOpen(false)}
+                onAdd={addSections}
+            />
         </>
     );
 

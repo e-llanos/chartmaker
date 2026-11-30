@@ -1,17 +1,28 @@
 /* ==========================================================================
-   Editor: encabezado, panel de herramientas (izquierda) y vista previa (derecha)
+   Editor: encabezado, herramientas | texto | vista previa, y modal de secciones
    ========================================================================== */
 
-/* ---------- Encabezado ---------- */
+/* ---------- Página y encabezado ---------- */
+.editor-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 2000px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 1rem clamp(1rem, 2vw, 2rem);
+}
+
 .editor-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 40px;
+    gap: 0.75rem;
+    min-height: 40px;
     margin-bottom: 0.75rem;
 }
 
 .editor-header h1 {
+    min-width: 0;
     margin: 0;
     font-size: 1.05rem;
     color: #fff;
@@ -32,7 +43,8 @@
     cursor: wait;
 }
 
-/* ---------- Disposición de dos paneles ---------- */
+/* ---------- Disposición ---------- */
+/* Dos paneles (editores de chart): herramientas | vista previa */
 .editor-layout {
     display: grid;
     grid-template-columns: minmax(320px, 400px) 1fr;
@@ -42,13 +54,25 @@
     min-height: 520px;
 }
 
+/* Con zona de escritura propia (cifrado): herramientas | texto | vista previa */
+.editor-layout.has-main {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* En pantallas anchas el contenedor desaparece y sus hijos son columnas de la rejilla */
+.editor-side {
+    display: contents;
+}
+
 .editor-tools,
+.editor-main,
 .editor-preview {
     overflow-y: auto;
     min-height: 0;
 }
 
-.editor-tools {
+.editor-tools,
+.editor-main {
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
@@ -63,8 +87,18 @@
 }
 
 /* Los bloques del panel no se comprimen: si no caben, el panel hace scroll */
-.editor-tools>* {
+.editor-tools>*,
+.editor-main>* {
     flex-shrink: 0;
+}
+
+.editor-main .tool-group.grow {
+    flex: 1;
+    min-height: 0;
+}
+
+.editor-main .chordpro-input {
+    resize: none;
 }
 
 .editor-preview {
@@ -73,6 +107,8 @@
 
 /* Sin barras de desplazamiento visibles (el scroll sigue funcionando) */
 .editor-tools,
+.editor-main,
+.editor-side,
 .editor-preview,
 .chordpro-input {
     scrollbar-width: none;
@@ -80,20 +116,111 @@
 }
 
 .editor-tools::-webkit-scrollbar,
+.editor-main::-webkit-scrollbar,
+.editor-side::-webkit-scrollbar,
 .editor-preview::-webkit-scrollbar,
 .chordpro-input::-webkit-scrollbar {
     display: none;
 }
 
-@media (max-width: 860px) {
-    .editor-layout {
-        grid-template-columns: 1fr;
-        height: auto;
+/* Medio: herramientas y texto apilados a la izquierda, vista previa a la derecha */
+@media (max-width: 1199px) {
+    .editor-layout.has-main {
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
     }
 
-    .editor-tools,
-    .editor-preview {
+    .editor-side {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .editor-side>.editor-tools,
+    .editor-side>.editor-main {
+        flex-shrink: 0;
         overflow: visible;
+    }
+
+    .editor-main .tool-group.grow {
+        min-height: 320px;
+    }
+}
+
+/* Móvil: una sola columna, sin alto fijo (la página hace scroll) */
+@media (max-width: 860px) {
+
+    .editor-layout,
+    .editor-layout.has-main,
+    .app-shell:has(.rail) .editor-layout.editor-layout,
+    .lib-page .editor-layout.editor-layout {
+        /* minmax(0, 1fr): la columna no crece por el contenido y nunca pasa del ancho de pantalla */
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        min-height: 0;
+    }
+
+    .editor-side,
+    .editor-tools,
+    .editor-main,
+    .editor-preview {
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .editor-header {
+        gap: 0.75rem;
+    }
+}
+
+/* ---------- Pestañas Editar / Vista previa (solo móvil) ---------- */
+.editor-tabs {
+    display: none;
+}
+
+@media (max-width: 860px) {
+    .editor-tabs {
+        position: sticky;
+        top: var(--topbar-h, 0px);
+        z-index: 20;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        margin-bottom: 0.75rem;
+        border: 1px solid var(--cm-border);
+        border-radius: 12px;
+        background: var(--cm-card);
+    }
+
+    .editor-tabs button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--cm-dim);
+        font: 700 0.85rem var(--cm-font);
+        cursor: pointer;
+    }
+
+    .editor-tabs button[aria-selected='true'] {
+        background: color-mix(in srgb, var(--cm-accent) 25%, transparent);
+        color: #fff;
+    }
+
+    /* Una sola parte a la vez */
+    .editor-shell[data-view='edit'] .editor-preview {
+        display: none;
+    }
+
+    .editor-shell[data-view='preview'] .editor-side,
+    .editor-shell[data-view='preview'] .editor-tools {
+        display: none;
     }
 }
 
@@ -221,20 +348,15 @@
     margin-left: 0;
 }
 
-/* ---------- Editor de cifrado: agregar sección y acordes ---------- */
-.section-buttons {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.4rem;
+/* ---------- Editor de cifrado: secciones y acordes ---------- */
+.add-sections-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
-.section-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.55rem;
-    text-align: left;
-}
+/* Cuadrícula de botones por tipo (la usa ChartEditor en su variante clásica) */
 
 .chord-palette {
     display: flex;
@@ -249,6 +371,163 @@
     line-height: 1.5;
     font-family: var(--cm-mono);
     font-size: 0.85rem;
+}
+
+/* ---------- Modal: añadir secciones ---------- */
+.add-sections {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(440px, calc(100vw - 24px));
+    height: fit-content;
+    max-height: min(640px, calc(100dvh - 32px));
+    padding: 0;
+    border: 1px solid var(--cm-border);
+    border-radius: 18px;
+    background: var(--cm-card);
+    color: var(--cm-text);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+.add-sections[open] {
+    display: flex;
+}
+
+.add-sections::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.as-form {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.as-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 12px;
+}
+
+.as-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--cm-text-strong);
+}
+
+.as-search {
+    position: relative;
+    display: block;
+    margin: 0 20px 12px;
+}
+
+.as-search svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--cm-dim);
+    pointer-events: none;
+}
+
+.as-search input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px 0 40px;
+    border: 1px solid var(--cm-border);
+    border-radius: 12px;
+    background: var(--cm-bg);
+    color: var(--cm-text-strong);
+    font: inherit;
+}
+
+.as-search input:focus-visible {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 1px;
+}
+
+.as-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0 20px;
+    overflow-y: auto;
+    border: 1px solid var(--cm-border);
+    border-radius: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--cm-dim) 45%, transparent) transparent;
+}
+
+.as-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+.as-item+.as-item {
+    border-top: 1px solid var(--cm-border);
+}
+
+.as-item:hover {
+    background: color-mix(in srgb, var(--cm-accent) 8%, transparent);
+}
+
+.as-item:has(input:checked) {
+    background: color-mix(in srgb, var(--cm-accent) 14%, transparent);
+}
+
+.as-item .badge {
+    width: 34px;
+    height: 34px;
+    border-width: 2px;
+    font-size: 0.72rem;
+}
+
+.as-name {
+    flex: 1;
+    min-width: 0;
+    color: var(--cm-text-strong);
+}
+
+.as-item input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--cm-accent);
+    cursor: pointer;
+}
+
+.as-empty {
+    margin: 0;
+    padding: 18px;
+    text-align: center;
+    color: var(--cm-dim);
+}
+
+.as-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 20px 18px;
+}
+
+.as-foot button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.as-foot kbd {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.25);
+    color: var(--cm-dim);
+    font: inherit;
+    font-size: 0.72rem;
 }
 
 /* ---------- Controles de icono (compartidos por los editores de chart) ---------- */
@@ -426,43 +705,6 @@
     gap: 6px;
 }
 
-.add-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 7px;
-    padding: 9px 12px;
-    border: 1px solid var(--cm-border);
-    border-radius: 10px;
-    background: var(--cm-bg);
-}
-
-.section-add {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.section-add .badge {
-    width: 30px;
-    height: 30px;
-}
-
-.section-add-btn {
-    all: unset;
-    display: inline-flex;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.section-add-btn:hover .badge {
-    background: color-mix(in srgb, var(--c) 18%, transparent);
-}
-
-.section-add-btn:focus-visible {
-    outline: 2px solid var(--cm-focus);
-    outline-offset: 2px;
-}
 
 /* ---------- Sección plegable ---------- */
 .acc-list {

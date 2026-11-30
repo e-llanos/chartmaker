@@ -15,6 +15,8 @@ const measureSchema = z.object({
         .min(1, 'Un compás necesita al menos un tiempo')
         .max(CHART_LIMITS.beats, `Un compás admite como máximo ${CHART_LIMITS.beats} tiempos`),
     repeat: z.number().int().min(1).max(CHART_LIMITS.repeat).optional(),
+    /** Veces totales que se toca el pasaje cerrado con `:|` (se muestra si es > 2). */
+    times: z.number().int().min(3).max(CHART_LIMITS.repeat).optional(),
     left: z.enum(['double', 'repeat']).optional(),
     right: z.enum(['double', 'final', 'repeat']).optional(),
     ending: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
