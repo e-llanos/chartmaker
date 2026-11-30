@@ -4,7 +4,7 @@ import { isSongKey, normalizeSongKey } from '@/domain/music/core/key';
 import { parseTimeSignature } from '@/domain/music/core/meter';
 import { DEFAULT_SONG_INPUT, TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
 import { SONG_LIMITS } from '@/domain/song/limits';
-import type { SongCreate, SongUpdate } from '@/domain/song/types';
+import type { SongCreate, SongInfo, SongUpdate } from '@/domain/song/types';
 import { chartSchema } from './chart';
 import { describeIssue } from './issues';
 import type { Result } from './result';
@@ -38,6 +38,21 @@ export const songInputSchema = z.object({
 export const songUpdateSchema = songInputSchema.partial().extend({
     chart: chartSchema.nullable().optional(),
 });
+
+/** Los datos básicos (todo lo editable salvo la letra). Lo que no esté aquí se descarta. */
+export const songInfoSchema = songInputSchema.omit({ body: true });
+
+/** Valida los datos básicos de una canción (los usa el modal de edición). */
+export function parseSongInfo(data: unknown): Result<SongInfo> {
+    if (!data || typeof data !== 'object') return { ok: false, error: 'Datos inválidos' };
+
+    const parsed = songInfoSchema.safeParse(data);
+    if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        return { ok: false, error: issue ? describeIssue(issue, false) : 'Datos inválidos' };
+    }
+    return { ok: true, value: parsed.data };
+}
 
 /** Valida un objeto parcial: solo se incluyen los campos presentes. */
 export function parseSongUpdate(data: unknown): Result<SongUpdate> {

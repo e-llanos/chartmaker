@@ -2,7 +2,8 @@
 
 import { useState, type ReactNode } from 'react';
 import { LuPencil } from 'react-icons/lu';
-import SongInfoDialog, { type SongInfo } from './SongInfoDialog';
+import type { SongInfo } from '@/domain/song/types';
+import SongInfoDialog from './SongInfoDialog';
 
 interface SongInfoButtonProps {
     id: string;

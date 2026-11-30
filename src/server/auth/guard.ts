@@ -36,3 +36,13 @@ export async function requireUser(next: string): Promise<CurrentUser> {
     if (!user) redirect(loginPath(next));
     return user;
 }
+
+export type ActionAuth = { ok: true; user: CurrentUser } | { ok: false; error: string };
+
+/** Para Server Actions: el error vuelve como dato (no se lanza) para que el formulario lo muestre. */
+export async function authorizeAction(permission: Permission): Promise<ActionAuth> {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: 'Inicia sesión para continuar' };
+    if (!can(user.role, permission)) return { ok: false, error: 'No tienes permiso para esta acción' };
+    return { ok: true, user };
+}

@@ -1,16 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, useTransition, type SubmitEvent } from 'react';
 import { LuClock, LuMusic, LuTimer, LuX } from 'react-icons/lu';
+import { updateSongInfoAction } from '@/app/(app)/songs/actions';
 import { TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
-import type { SongInput } from '@/domain/song/types';
+import type { SongInfo } from '@/domain/song/types';
 import KeyPicker from '@/shared/viewer/KeyPicker';
 import CompasPicker from './CompasPicker';
 import TempoStepper from './TempoStepper';
-
-/** Los datos básicos de una canción (sin la letra ni el chart). */
-export type SongInfo = Pick<SongInput, 'title' | 'artist' | 'album' | 'imageUrl' | 'key' | 'tempo' | 'compas'>;
 
 interface SongInfoDialogProps {
     id: string;
@@ -40,9 +37,8 @@ export default function SongInfoDialog({ id, info, open, onClose }: SongInfoDial
 }
 
 function InfoForm({ id, info, onClose }: Omit<SongInfoDialogProps, 'open'>) {
-    const router = useRouter();
     const [form, setForm] = useState<SongInfo>({ ...info, imageUrl: info.imageUrl ?? '' });
-    const [saving, setSaving] = useState(false);
+    const [saving, startSaving] = useTransition();
     const [error, setError] = useState<string | null>(null);
 
     const set = <K extends keyof SongInfo>(field: K, value: SongInfo[K]) =>
@@ -50,29 +46,22 @@ function InfoForm({ id, info, onClose }: Omit<SongInfoDialogProps, 'open'>) {
 
     const valid = form.title.trim() !== '';
 
-    async function submit(e: SubmitEvent<HTMLFormElement>) {
+    function submit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         if (!valid || saving) return;
-        setSaving(true);
         setError(null);
-        try {
-            const res = await fetch(`/api/songs/${id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...form,
-                    title: form.title.trim(),
-                    imageUrl: (form.imageUrl ?? '').trim(),
-                }),
+        startSaving(async () => {
+            const result = await updateSongInfoAction(id, {
+                ...form,
+                title: form.title.trim(),
+                imageUrl: (form.imageUrl ?? '').trim(),
             });
-            const data = (await res.json().catch(() => null)) as { error?: string } | null;
-            if (!res.ok) throw new Error(data?.error ?? 'No se pudo guardar');
-            router.refresh();
+            if (!result.ok) {
+                setError(result.error);
+                return;
+            }
             onClose();
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Error desconocido');
-            setSaving(false);
-        }
+        });
     }
 
     return (

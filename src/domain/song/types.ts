@@ -22,6 +22,9 @@ export interface Song {
 /** Datos que aporta el usuario al crear una canción. */
 export type SongInput = Pick<Song, 'title' | 'artist' | 'album' | 'imageUrl' | 'key' | 'tempo' | 'compas' | 'body'>;
 
+/** Los datos básicos de una canción: todo lo editable salvo la letra. */
+export type SongInfo = Omit<SongInput, 'body'>;
+
 /** Canción nueva: los datos editables más un chart opcional (importación). */
 export type SongCreate = SongInput & { chart?: Chart };
 
