@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { containedChords, diatonicChords } from '@/domain/music/theory/chords';
 import { formatChordSymbol, formatNote, type NameStyle } from '@/domain/music/core';
-import { buildScale, modesOf, parentOf, SCALE_GROUPS, SCALES, stepLabel } from '@/domain/music/theory/scales';
+import { buildScale, modesOf, parentOf, stepLabel } from '@/domain/music/theory/scales';
 import DiatonicTable from './DiatonicTable';
 import NameStyleToggle from './NameStyleToggle';
 import InstrumentControls from './InstrumentControls';
@@ -11,6 +11,7 @@ import InstrumentView from './InstrumentView';
 import { useInstrument } from './useInstrument';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
+import ScalePicker from './ScalePicker';
 import { overAltered, simplerScale } from '@/domain/music/theory/spelling';
 
 export default function ScaleBuilder() {
@@ -34,18 +35,7 @@ export default function ScaleBuilder() {
         <div className="th-panel">
             <div className="th-controls">
                 <RootPicker label="Tónica" value={root} onChange={setRoot} style={style} />
-                <label className="th-field">
-                    <span className="lb">Escala</span>
-                    <select className="th-select" value={scaleId} onChange={(e) => setScaleId(e.target.value)}>
-                        {SCALE_GROUPS.map((g) => (
-                            <optgroup key={g.id} label={g.label}>
-                                {SCALES.filter((s) => s.group === g.id).map((s) => (
-                                    <option key={s.id} value={s.id}>{s.name}</option>
-                                ))}
-                            </optgroup>
-                        ))}
-                    </select>
-                </label>
+                <ScalePicker value={scaleId} onChange={setScaleId} />
                 <NameStyleToggle value={style} onChange={setStyle} />
             </div>
 

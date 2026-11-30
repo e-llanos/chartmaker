@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { THEORY_TABS, type TheoryTab } from '../tabs';
 import ChordBuilder from './ChordBuilder';
 import HarmonyGuide from './HarmonyGuide';
-import ScaleBuilder from './ScaleBuilder';
+import ScalesWorkspace from './ScalesWorkspace';
 import SymbolsGuide from './SymbolsGuide';
 import NotesExplorer from './NotesExplorer';
 
@@ -36,7 +36,7 @@ export default function TheoryWorkspace({ initialTab }: TheoryWorkspaceProps) {
             </nav>
 
             {/* Los cuatro paneles quedan montados: al cambiar de pestaña se conserva lo elegido en cada uno */}
-            <div hidden={tab !== 'scales'}><ScaleBuilder /></div>
+            <div hidden={tab !== 'scales'}><ScalesWorkspace /></div>
             <div hidden={tab !== 'chords'}><ChordBuilder /></div>
             <div hidden={tab !== 'harmony'}><HarmonyGuide /></div>
             <div hidden={tab !== 'notes'}><NotesExplorer /></div>
