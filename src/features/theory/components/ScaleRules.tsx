@@ -35,7 +35,10 @@ export default function ScaleRules() {
                     distingue a una escala de otra es el patrón de distancias entre sus notas: cambiar la tónica
                     traslada la escala, cambiar el patrón crea otra distinta.
                 </p>
-
+                <p className="th-muted">
+                    Cada nota de la escala tiene un número: su <strong>grado</strong>. La tónica es el grado 1, la
+                    siguiente el 2, y así hasta el 7. En la pestaña «Grados» se ve en detalle.
+                </p>
                 <h3>Dos formas de describirla</h3>
                 <div className="th-cols">
                     <div>

@@ -6,16 +6,17 @@ import IntervalGuide from './IntervalGuide';
 import ScaleBuilder from './ScaleBuilder';
 import ScaleRules from './ScaleRules';
 
-type Section = 'explore' | 'intervals' | 'degrees' | 'rules';
+type Section = 'explore' | 'intervals' | 'rules' | 'degrees';
 
+/** El orden sigue lo que depende de qué: las escalas se arman con intervalos y los grados dependen de ambos. */
 const SECTIONS: ReadonlyArray<{ id: Section; label: string }> = [
     { id: 'explore', label: 'Explorar' },
     { id: 'intervals', label: 'Intervalos' },
-    { id: 'degrees', label: 'Grados' },
     { id: 'rules', label: 'Cómo se construyen' },
+    { id: 'degrees', label: 'Grados' },
 ];
 
-/** Escalas: el explorador y, al lado, la teoría que lo explica (intervalos, grados y reglas de construcción). */
+/** Escalas: el explorador y, al lado, la teoría que lo explica (intervalos, reglas de construcción y grados). */
 export default function ScalesWorkspace() {
     const [section, setSection] = useState<Section>('explore');
 
@@ -33,8 +34,8 @@ export default function ScalesWorkspace() {
             {/* Los paneles quedan montados: al cambiar de sección se conserva lo elegido en cada uno */}
             <div hidden={section !== 'explore'}><ScaleBuilder /></div>
             <div hidden={section !== 'intervals'}><IntervalGuide /></div>
-            <div hidden={section !== 'degrees'}><DegreesGuide /></div>
             <div hidden={section !== 'rules'}><ScaleRules /></div>
+            <div hidden={section !== 'degrees'}><DegreesGuide /></div>
         </div>
     );
 }
