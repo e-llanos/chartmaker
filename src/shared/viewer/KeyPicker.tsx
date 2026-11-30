@@ -9,12 +9,20 @@ const ACCIDENTALS = [
     { value: 'b', glyph: '♭', label: 'Bemol' },
     { value: '#', glyph: '♯', label: 'Sostenido' },
 ] as const;
+const MODES = [
+    { minor: false, label: 'Mayor' },
+    { minor: true, label: 'Menor' },
+] as const;
 
 interface KeyPickerProps {
     currentKey: string;
     originalKey: string;
     notation: Notation;
     onKeyChange: (key: string) => void;
+    /** Añade la fila Mayor / Menor (para editar la tonalidad de la canción, no para transponer). */
+    allowMode?: boolean;
+    /** Clase extra del botón que abre el panel. */
+    className?: string;
 }
 
 function usable(tonic: string, minor: boolean): boolean {
@@ -24,10 +32,10 @@ function usable(tonic: string, minor: boolean): boolean {
 
 /**
  * Botón con la tonalidad actual que abre un panel para elegir nota y alteración.
- * Usa <dialog>: va en la capa superior (no lo recorta ni lo desplaza ningún contenedor),
- * y Escape y el foco los resuelve el navegador.
  */
-export default function KeyPicker({ currentKey, originalKey, notation, onKeyChange }: KeyPickerProps) {
+export default function KeyPicker({
+    currentKey, originalKey, notation, onKeyChange, allowMode = false, className,
+}: KeyPickerProps) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -61,12 +69,21 @@ export default function KeyPicker({ currentKey, originalKey, notation, onKeyChan
         onKeyChange(tonic + (minor ? 'm' : ''));
     }
 
+    function pickMode(nextMinor: boolean) {
+        // Si la tónica no existe en ese modo, se queda la nota natural.
+        const tonic = parsed?.tonic ?? letter;
+        const next = usable(tonic, nextMinor) ? tonic : letter;
+        onKeyChange(next + (nextMinor ? 'm' : ''));
+    }
+
+    const triggerClass = ['key-trigger', transposed && 'is-transposed', className].filter(Boolean).join(' ');
+
     return (
         <>
             <button
                 ref={triggerRef}
                 type="button"
-                className={transposed ? 'key-trigger is-transposed' : 'key-trigger'}
+                className={triggerClass}
                 aria-haspopup="dialog"
                 aria-label={`Tonalidad: ${label}`}
                 title="Tonalidad"
@@ -137,6 +154,22 @@ export default function KeyPicker({ currentKey, originalKey, notation, onKeyChan
                             );
                         })}
                     </div>
+
+                    {allowMode && (
+                        <div className="key-row" role="group" aria-label="Modo">
+                            {MODES.map((m) => (
+                                <button
+                                    key={m.label}
+                                    type="button"
+                                    className="key-btn"
+                                    aria-pressed={m.minor === minor}
+                                    onClick={() => pickMode(m.minor)}
+                                >
+                                    {m.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </dialog>
         </>

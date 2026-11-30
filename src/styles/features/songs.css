@@ -227,6 +227,13 @@
     padding: 20px;
 }
 
+.song-info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
 .song-info h2 {
     margin: 0;
     font-size: 1.1rem;
@@ -244,6 +251,17 @@
     color: var(--cm-dim);
 }
 
+/* Etiqueta con icono (tonalidad, compás, tempo) */
+.song-info .tool-label.with-icon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.song-info .tool-label.with-icon svg {
+    flex: none;
+}
+
 .song-info .tool-input,
 .song-info .tool-select {
     width: 100%;
@@ -258,10 +276,108 @@
     font-size: 0.88rem;
 }
 
-.song-info .tool-grid-3 {
+/* Tonalidad, compás y tempo: dos columnas y el tempo debajo; en ancho, los tres en una fila */
+.song-info .info-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+        'key compas'
+        'tempo tempo';
+    gap: 0.85rem 10px;
+}
+
+.song-info .fld-key {
+    grid-area: key;
+}
+
+.song-info .fld-compas {
+    grid-area: compas;
+}
+
+.song-info .fld-tempo {
+    grid-area: tempo;
+}
+
+@media (min-width: 481px) {
+    .song-info .info-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+        grid-template-areas: 'key tempo compas';
+    }
+}
+
+/* Botones de tonalidad y compás: se ven como un campo más, con flecha a la derecha */
+.song-info .key-trigger,
+.song-info .pick-trigger {
+    display: flex;
+    align-items: center;
     gap: 8px;
+    width: 100%;
+    height: 34px;
+    padding: 0 0.6rem;
+    border: 1px solid var(--cm-border);
+    border-radius: 6px;
+    background: var(--cm-bg);
+    color: var(--cm-text);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.song-info .key-trigger::after,
+.song-info .pick-trigger::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: -3px 2px 0 auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.55;
+}
+
+.song-info .key-trigger:hover,
+.song-info .key-trigger:focus-visible,
+.song-info .pick-trigger:hover,
+.song-info .pick-trigger:focus-visible {
+    border-color: color-mix(in srgb, var(--cm-accent) 55%, var(--cm-border));
+}
+
+/* Tempo: − valor + */
+.song-info .tempo-stepper {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    gap: 4px;
+}
+
+.song-info .tempo-stepper button {
+    display: grid;
+    place-items: center;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--cm-border);
+    border-radius: 6px;
+    background: var(--cm-bg);
+    color: var(--cm-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.song-info .tempo-stepper button:hover:not(:disabled) {
+    border-color: var(--cm-dim);
+}
+
+.song-info .tempo-stepper button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.song-info .tool-input.tempo-input {
+    height: 34px;
+    padding: 0 0.2rem;
+    text-align: center;
+    font-weight: 700;
 }
 
 .song-info .modal-actions {
@@ -271,8 +387,17 @@
     margin-top: 0.25rem;
 }
 
-@media (max-width: 480px) {
-    .song-info .tool-grid-3 {
-        grid-template-columns: minmax(0, 1fr);
-    }
+/* Panel del selector de compás (comparte estilos con el de tonalidad) */
+.pick-title {
+    font-size: 0.85rem;
+    color: var(--cm-dim);
+}
+
+.pick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 2px;
+    padding: 3px;
+    border-radius: 20px;
+    background: var(--cm-bg);
 }

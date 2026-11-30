@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { SONG_KEYS } from '@/domain/music/core/key';
-import { COMPAS_OPTIONS, TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
+import { LuClock, LuMusic, LuTimer, LuX } from 'react-icons/lu';
+import { TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
 import type { SongInput } from '@/domain/song/types';
+import KeyPicker from '@/shared/viewer/KeyPicker';
+import CompasPicker from './CompasPicker';
+import TempoStepper from './TempoStepper';
 
 /** Los datos básicos de una canción (sin la letra ni el chart). */
 export type SongInfo = Pick<SongInput, 'title' | 'artist' | 'album' | 'imageUrl' | 'key' | 'tempo' | 'compas'>;
@@ -28,7 +31,8 @@ export default function SongInfoDialog({ id, info, open, onClose }: SongInfoDial
     }, [open]);
 
     return (
-        <dialog ref={ref} className="modal song-info" aria-labelledby="song-info-title" onClose={onClose}
+        <dialog ref={ref} className="modal song-info" aria-labelledby="song-info-title"
+            onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
             {open && <InfoForm id={id} info={info} onClose={onClose} />}
         </dialog>
@@ -45,8 +49,6 @@ function InfoForm({ id, info, onClose }: Omit<SongInfoDialogProps, 'open'>) {
         setForm((f) => ({ ...f, [field]: value }));
 
     const valid = form.title.trim() !== '';
-    const keys = SONG_KEYS.includes(form.key) ? SONG_KEYS : [form.key, ...SONG_KEYS];
-    const compasKnown = (COMPAS_OPTIONS as readonly string[]).includes(form.compas);
 
     async function submit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -60,7 +62,6 @@ function InfoForm({ id, info, onClose }: Omit<SongInfoDialogProps, 'open'>) {
                 body: JSON.stringify({
                     ...form,
                     title: form.title.trim(),
-                    // '' = quitar la portada
                     imageUrl: (form.imageUrl ?? '').trim(),
                 }),
             });
@@ -76,7 +77,12 @@ function InfoForm({ id, info, onClose }: Omit<SongInfoDialogProps, 'open'>) {
 
     return (
         <form className="modal-body" onSubmit={submit}>
-            <h2 id="song-info-title">Datos de la canción</h2>
+            <div className="song-info-head">
+                <h2 id="song-info-title">Datos de la canción</h2>
+                <button type="button" className="settings-close" aria-label="Cerrar" onClick={onClose}>
+                    <LuX size={18} aria-hidden="true" />
+                </button>
+            </div>
 
             <label className="tool-field">
                 <span className="tool-label">Título</span>
@@ -99,26 +105,36 @@ function InfoForm({ id, info, onClose }: Omit<SongInfoDialogProps, 'open'>) {
                     onChange={(e) => set('imageUrl', e.target.value)} />
             </label>
 
-            <div className="tool-grid-3">
-                <label className="tool-field">
-                    <span className="tool-label">Tonalidad</span>
-                    <select className="tool-select" value={form.key} onChange={(e) => set('key', e.target.value)}>
-                        {keys.map((k) => <option key={k} value={k}>{k}</option>)}
-                    </select>
-                </label>
-                <label className="tool-field">
-                    <span className="tool-label">Tempo (BPM)</span>
-                    <input className="tool-input" type="number" inputMode="numeric"
-                        min={TEMPO_MIN} max={TEMPO_MAX} value={form.tempo || ''}
-                        onChange={(e) => set('tempo', Number(e.target.value))} />
-                </label>
-                <label className="tool-field">
-                    <span className="tool-label">Compás</span>
-                    <select className="tool-select" value={form.compas} onChange={(e) => set('compas', e.target.value)}>
-                        {COMPAS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                        {!compasKnown && <option value={form.compas}>{form.compas}</option>}
-                    </select>
-                </label>
+            <div className="info-grid">
+                <div className="tool-field fld-key">
+                    <span className="tool-label with-icon">
+                        <LuMusic size={14} aria-hidden="true" /> Tonalidad
+                    </span>
+                    <KeyPicker
+                        currentKey={form.key}
+                        originalKey={info.key}
+                        notation="symbol"
+                        allowMode
+                        onKeyChange={(key) => set('key', key)}
+                    />
+                </div>
+                <div className="tool-field fld-compas">
+                    <span className="tool-label with-icon">
+                        <LuClock size={14} aria-hidden="true" /> Compás
+                    </span>
+                    <CompasPicker value={form.compas} onChange={(compas) => set('compas', compas)} />
+                </div>
+                <div className="tool-field fld-tempo">
+                    <span className="tool-label with-icon">
+                        <LuTimer size={14} aria-hidden="true" /> Tempo (BPM)
+                    </span>
+                    <TempoStepper
+                        value={form.tempo}
+                        min={TEMPO_MIN}
+                        max={TEMPO_MAX}
+                        onChange={(tempo) => set('tempo', tempo)}
+                    />
+                </div>
             </div>
 
             {error && <p role="alert" className="form-error">{error}</p>}
