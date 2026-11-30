@@ -1292,7 +1292,7 @@
 
 /* Las reglas «para ir más a fondo» siguen la numeración de las básicas (empiezan en 5) */
 .th-rules.more {
-    counter-reset: rule 4;
+    counter-reset: rule 3;
 }
 
 /* Introducción paso a paso (de lo general a lo específico) */
