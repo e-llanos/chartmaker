@@ -2,6 +2,12 @@
    Teoría musical: herramientas, tablas, teclado y glosario de símbolos
    ========================================================================== */
 
+/* La teoría es más ancha que el resto de páginas (960px) sin ocupar toda la pantalla */
+.page-container.theory-page {
+    max-width: 1320px;
+    padding-inline: clamp(1.25rem, 2.5vw, 2rem);
+}
+
 .theory-header {
     margin-bottom: 18px;
 }
@@ -13,7 +19,7 @@
 }
 
 .theory-header p {
-    max-width: 70ch;
+    max-width: 90ch;
     margin: 0;
     color: var(--cm-dim);
     line-height: 1.5;
@@ -760,6 +766,7 @@
     color: #fff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
+
 /* ---------- Avisos didácticos ---------- */
 .th-notice {
     display: flex;
