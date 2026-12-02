@@ -1,4 +1,4 @@
-import { TUNINGS } from '@/domain/music/instruments';
+import { tuningsFor, type FrettedInstrument } from '@/domain/music/instruments';
 import { CHORD_GROUPS, CHORD_QUALITIES } from '@/domain/music/theory/chords';
 import { SCALE_GROUPS, SCALES } from '@/domain/music/theory/scales';
 import type { PickerGroup } from './OptionPicker';
@@ -23,6 +23,13 @@ export const SCALE_PICKER_GROUPS: PickerGroup[] = SCALE_GROUPS.map((g) => ({
     })),
 }));
 
-export const TUNING_PICKER_GROUPS: PickerGroup[] = [
-    { id: 'tunings', label: 'Afinaciones', options: TUNINGS.map((t) => ({ value: t.id, label: t.label })) },
+const tuningGroups = (instrument: FrettedInstrument): PickerGroup[] => [
+    {
+        id: instrument,
+        label: 'Afinaciones',
+        options: tuningsFor(instrument).map((t) => ({ value: t.id, label: t.label })),
+    },
 ];
+
+export const GUITAR_TUNING_GROUPS: PickerGroup[] = tuningGroups('guitar');
+export const BASS_TUNING_GROUPS: PickerGroup[] = tuningGroups('bass');

@@ -45,11 +45,11 @@ export default function NotesExplorer() {
     );
 
     const fmt = (n: string) => formatNote(n, style);
-    const guitar = instrument.instrument === 'guitar';
+    const fretted = instrument.instrument !== 'piano';
     const title =
         highlight === 'scale' && scale ? `${fmt(root)} ${scale.def.name.toLowerCase()}`
             : highlight === 'chord' && chord ? `Acorde ${formatNote(chord.symbol.slice(0, root.length), style)}${chord.symbol.slice(root.length)}`
-                : guitar ? 'Todas las notas del mástil' : 'Todas las notas del teclado';
+                : fretted ? 'Todas las notas del mástil' : 'Todas las notas del teclado';
 
     return (
         <div className="th-panel">
@@ -66,7 +66,7 @@ export default function NotesExplorer() {
                         { value: 'off', label: 'No', icon: <EyeOffIcon /> },
                     ]}
                 />
-                {guitar ? (
+                {fretted ? (
                     <ToggleGroup
                         label="Trastes"
                         icon={<GuitarIcon />}
@@ -156,14 +156,14 @@ export default function NotesExplorer() {
                 />
             </section>
 
-            {guitar && (
+            {fretted && (
                 <section className="th-card">
                     <h3>Afinación</h3>
                     <p className="th-muted">De la cuerda más grave a la más aguda ({instrument.tuning.label}):</p>
                     <div className="th-notes">
                         {instrument.tuning.strings.map((midi, i) => (
                             <div key={i} className="th-note">
-                                <small>Cuerda {6 - i}</small>
+                                <small>Cuerda {instrument.tuning.strings.length - i}</small>
                                 <strong>{fmt(pitchName(midi % 12, Boolean(instrument.tuning.flats)))}{midiOctave(midi)}</strong>
                             </div>
                         ))}
