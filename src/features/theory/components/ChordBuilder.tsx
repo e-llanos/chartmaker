@@ -1,15 +1,17 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { buildChord, CHORD_GROUPS, CHORD_QUALITIES } from '@/domain/music/theory/chords';
+import { buildChord, CHORD_QUALITIES } from '@/domain/music/theory/chords';
 import { formatChordSymbol, formatNote, intervalName, type NameStyle } from '@/domain/music/core';
+import { overAltered, simplerChord } from '@/domain/music/theory/spelling';
 import NameStyleToggle from './NameStyleToggle';
 import InstrumentControls from './InstrumentControls';
 import InstrumentView from './InstrumentView';
 import { useInstrument } from './useInstrument';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
-import { overAltered, simplerChord } from '@/domain/music/theory/spelling';
+import OptionPicker from './OptionPicker';
+import { CHORD_PICKER_GROUPS } from './pickerGroups';
 
 export default function ChordBuilder() {
     const [root, setRoot] = useState<string>('C');
@@ -27,18 +29,13 @@ export default function ChordBuilder() {
         <div className="th-panel">
             <div className="th-controls">
                 <RootPicker label="Raíz" value={root} onChange={setRoot} style={style} />
-                <label className="th-field">
-                    <span className="lb">Tipo de acorde</span>
-                    <select className="th-select" value={quality} onChange={(e) => setQuality(e.target.value)}>
-                        {CHORD_GROUPS.map((g) => (
-                            <optgroup key={g.id} label={g.label}>
-                                {CHORD_QUALITIES.filter((q) => q.group === g.id).map((q) => (
-                                    <option key={q.id} value={q.id}>{q.name}</option>
-                                ))}
-                            </optgroup>
-                        ))}
-                    </select>
-                </label>
+                <OptionPicker
+                    label="Tipo de acorde"
+                    value={quality}
+                    onChange={setQuality}
+                    groups={CHORD_PICKER_GROUPS}
+                    searchable
+                />
                 <NameStyleToggle value={style} onChange={setStyle} />
             </div>
 

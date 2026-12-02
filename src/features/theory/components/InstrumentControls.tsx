@@ -1,7 +1,9 @@
 'use client';
 
-import { TUNINGS, type Instrument } from '@/domain/music/instruments';
+import type { Instrument } from '@/domain/music/instruments';
 import { GuitarIcon, PianoIcon, SlidersIcon } from './TheoryIcons';
+import OptionPicker from './OptionPicker';
+import { TUNING_PICKER_GROUPS } from './pickerGroups';
 import ToggleGroup from './ToggleGroup';
 import type { InstrumentState } from './useInstrument';
 
@@ -24,12 +26,13 @@ export default function InstrumentControls({ state }: InstrumentControlsProps) {
                 ]}
             />
             {state.instrument === 'guitar' && (
-                <label className="th-field">
-                    <span className="lb th-label"><SlidersIcon />Afinación</span>
-                    <select className="th-select" value={state.tuningId} onChange={(e) => state.setTuningId(e.target.value)}>
-                        {TUNINGS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                    </select>
-                </label>
+                <OptionPicker
+                    label="Afinación"
+                    icon={<SlidersIcon />}
+                    value={state.tuningId}
+                    onChange={state.setTuningId}
+                    groups={TUNING_PICKER_GROUPS}
+                />
             )}
         </>
     );
