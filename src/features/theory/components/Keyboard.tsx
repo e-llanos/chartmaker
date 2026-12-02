@@ -44,39 +44,41 @@ export default function Keyboard({
     }
 
     return (
-        <svg className="kb" style={{ maxWidth: octaves * 280 }} viewBox={`0 0 ${W * 7 * octaves} ${H}`}
-            role="img" aria-label="Teclado con las notas resaltadas">
-            {Array.from({ length: octaves }, (_, o) =>
-                WHITE.map((pc, i) => {
-                    const x = (o * 7 + i) * W;
-                    const text = lines(pc, startOctave + o);
-                    const lit = byPc.has(pc);
-                    return (
-                        <g key={`w${o}-${i}`}>
-                            <rect className={`kb-white${state(pc)}`} x={x} y={0} width={W} height={H} rx={3} />
-                            {text.map((t) => (
-                                <text key={t} className={`kb-label${lit ? '' : ' dark'}`} x={x + W / 2} y={H - 8} textAnchor="middle">{t}</text>
-                            ))}
-                        </g>
-                    );
-                })
-            )}
-            {Array.from({ length: octaves }, (_, o) =>
-                BLACK.map(({ pc, after }) => {
-                    const x = (o * 7 + after + 1) * W - BW / 2;
-                    const text = lines(pc, startOctave + o);
-                    const lit = byPc.has(pc);
-                    return (
-                        <g key={`b${o}-${pc}`}>
-                            <rect className={`kb-black${state(pc)}`} x={x} y={0} width={BW} height={BH} rx={3} />
-                            {text.map((t, k) => (
-                                <text key={t} className={`kb-label sm${lit ? '' : ' lite'}`} x={x + BW / 2}
-                                    y={text.length === 2 ? BH - 22 + k * 11 : BH - 8} textAnchor="middle">{t}</text>
-                            ))}
-                        </g>
-                    );
-                })
-            )}
-        </svg>
+        <div className="kb-wrap">
+            <svg className="kb" data-octaves={octaves} viewBox={`0 0 ${W * 7 * octaves} ${H}`}
+                role="img" aria-label="Teclado con las notas resaltadas">
+                {Array.from({ length: octaves }, (_, o) =>
+                    WHITE.map((pc, i) => {
+                        const x = (o * 7 + i) * W;
+                        const text = lines(pc, startOctave + o);
+                        const lit = byPc.has(pc);
+                        return (
+                            <g key={`w${o}-${i}`}>
+                                <rect className={`kb-white${state(pc)}`} x={x} y={0} width={W} height={H} rx={3} />
+                                {text.map((t) => (
+                                    <text key={t} className={`kb-label${lit ? '' : ' dark'}`} x={x + W / 2} y={H - 8} textAnchor="middle">{t}</text>
+                                ))}
+                            </g>
+                        );
+                    })
+                )}
+                {Array.from({ length: octaves }, (_, o) =>
+                    BLACK.map(({ pc, after }) => {
+                        const x = (o * 7 + after + 1) * W - BW / 2;
+                        const text = lines(pc, startOctave + o);
+                        const lit = byPc.has(pc);
+                        return (
+                            <g key={`b${o}-${pc}`}>
+                                <rect className={`kb-black${state(pc)}`} x={x} y={0} width={BW} height={BH} rx={3} />
+                                {text.map((t, k) => (
+                                    <text key={t} className={`kb-label sm${lit ? '' : ' lite'}`} x={x + BW / 2}
+                                        y={text.length === 2 ? BH - 22 + k * 11 : BH - 8} textAnchor="middle">{t}</text>
+                                ))}
+                            </g>
+                        );
+                    })
+                )}
+            </svg>
+        </div>
     );
 }

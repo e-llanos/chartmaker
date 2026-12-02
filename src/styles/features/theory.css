@@ -341,10 +341,33 @@
 }
 
 /* ---------- Teclado ---------- */
+.kb-wrap {
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+/* Tamaño por defecto: 2 octavas. Se achica hasta un mínimo legible y, debajo de eso, hace scroll. */
 .kb {
+    display: block;
     width: 100%;
-    max-width: 560px;
+    min-width: 520px;
+    max-width: 880px;
     height: auto;
+}
+
+.kb[data-octaves='1'] {
+    min-width: 260px;
+    max-width: 440px;
+}
+
+.kb[data-octaves='3'] {
+    min-width: 780px;
+    max-width: 1320px;
+}
+
+.kb[data-octaves='4'] {
+    min-width: 1040px;
+    max-width: 1760px;
 }
 
 .kb-white {
@@ -1395,6 +1418,7 @@ body:has(.navbar) .th-layout {
 /* ---------- Contenido: ocupa todo el ancho que deja el panel ---------- */
 .th-content {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     align-content: start;
     min-width: 0;
