@@ -2,14 +2,8 @@
    Teoría musical: herramientas, tablas, teclado y glosario de símbolos
    ========================================================================== */
 
-/* La teoría es más ancha que el resto de páginas (960px) sin ocupar toda la pantalla */
-.page-container.theory-page {
-    max-width: 1320px;
-    padding-inline: clamp(1.25rem, 2.5vw, 2rem);
-}
-
 .theory-header {
-    margin-bottom: 18px;
+    margin-bottom: 0;
 }
 
 .theory-header h1 {
@@ -733,6 +727,7 @@
 
 /* Elegida: relleno sólido de color */
 .th-root-btn[aria-pressed='true'] {
+    border-color: transparent;
     background: color-mix(in srgb, var(--cm-accent) 82%, #000);
     color: #fff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
@@ -757,14 +752,6 @@
 .th-toggle-btn.icon svg {
     width: 20px;
     height: 20px;
-}
-
-/* Elegida: relleno sólido de color */
-.th-root-btn[aria-pressed='true'] {
-    border-color: transparent;
-    background: color-mix(in srgb, var(--cm-accent) 82%, #000);
-    color: #fff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 /* ---------- Avisos didácticos ---------- */
@@ -830,17 +817,6 @@
     vertical-align: middle;
 }
 
-/* ---------- Submenú de Escalas ---------- */
-.th-subnav {
-    align-self: flex-start;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.th-subnav::-webkit-scrollbar {
-    display: none;
-}
 
 /* ---------- Selector de escalas ---------- */
 .th-scale-trigger {
@@ -1290,7 +1266,7 @@
     --int-color: #e0684a;
 }
 
-/* Las reglas «para ir más a fondo» siguen la numeración de las básicas (empiezan en 5) */
+/* Las reglas «para ir más a fondo» siguen la numeración de las básicas (empiezan en 4) */
 .th-rules.more {
     counter-reset: rule 3;
 }
@@ -1303,4 +1279,252 @@
 
 .th-intro h3 {
     margin: 10px 0 0;
+}
+
+
+/* ==========================================================================
+   Panel lateral de teoría (mismo patrón y ubicación que la biblioteca de canciones)
+   Contraíble en todos los formatos: en móvil es un cajón; en el resto, una columna que se pliega.
+   ========================================================================== */
+.th-layout {
+    /* Distancia a la que se fija el panel: 0 con sesión; con la barra superior (sin sesión), su alto */
+    --th-top: 0px;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: calc(100dvh - var(--th-top));
+    transition: grid-template-columns 0.2s ease;
+}
+
+body:has(.navbar) .th-layout {
+    --th-top: 60px;
+}
+
+/* Cerrado: el panel se pliega a ancho 0 y el contenido ocupa todo el ancho */
+.th-layout[data-sidebar='closed'] {
+    grid-template-columns: 0px minmax(0, 1fr);
+}
+
+/* ---------- Panel ---------- */
+.th-side {
+    position: sticky;
+    top: var(--th-top);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    height: calc(100dvh - var(--th-top));
+    padding: 20px 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 1px solid var(--cm-border);
+    transition: padding 0.2s ease, border-width 0.2s ease;
+}
+
+.th-side h2 {
+    margin: 0 0 18px 8px;
+    color: var(--cm-text-strong);
+    font-size: 1.1rem;
+}
+
+.th-side-label {
+    margin: 16px 8px 6px;
+    color: var(--cm-dim);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.th-side-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.th-side-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--cm-text);
+    font: inherit;
+    font-size: 0.92rem;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.th-side-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.th-side-link:focus-visible {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 1px;
+}
+
+.th-side-link[aria-current='page'] {
+    background: color-mix(in srgb, var(--cm-accent) 22%, transparent);
+    color: var(--cm-text-strong);
+}
+
+/* Escalas activa, pero la seleccionada es una de sus subsecciones */
+.th-side-link.has-sub[aria-current='true'] {
+    color: var(--cm-text-strong);
+    font-weight: 600;
+}
+
+.th-side-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 6px 18px;
+    padding-left: 8px;
+    border-left: 1px solid var(--cm-border);
+}
+
+.th-side-link.is-sub {
+    padding: 7px 10px;
+    font-size: 0.88rem;
+}
+
+/* ---------- Contenido: ocupa todo el ancho que deja el panel ---------- */
+.th-content {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+    padding: 18px 24px 40px;
+}
+
+/* Barra de ubicación */
+.th-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 38px;
+}
+
+.th-bar-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--cm-border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--cm-text);
+    cursor: pointer;
+}
+
+.th-bar-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--cm-text-strong);
+}
+
+.th-bar-btn:focus-visible {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 1px;
+}
+
+.th-bar-sep {
+    width: 1px;
+    height: 22px;
+    background: var(--cm-border);
+}
+
+.th-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--cm-dim);
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.th-crumbs span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.th-crumbs svg {
+    flex-shrink: 0;
+}
+
+.th-crumbs .is-current {
+    color: var(--cm-text-strong);
+    font-weight: 600;
+}
+
+/* Fondo oscuro del cajón: solo en móvil */
+.th-backdrop {
+    display: none;
+}
+
+/* Escritorio y tablet: el panel cerrado no ocupa espacio ni se puede enfocar */
+@media (min-width: 721px) {
+    .th-layout[data-sidebar='closed'] .th-side {
+        padding-inline: 0;
+        border-right-width: 0;
+        visibility: hidden;
+        /* oculto al terminar de plegarse: sale del orden de tabulación */
+        transition: padding 0.2s ease, border-width 0.2s ease, visibility 0s linear 0.2s;
+    }
+}
+
+/* Móvil: el panel es un cajón que entra por la izquierda */
+@media (max-width: 720px) {
+    .th-content {
+        padding: 14px 12px 32px;
+    }
+
+    .th-layout,
+    .th-layout[data-sidebar='closed'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .th-side {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 65;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        align-self: stretch;
+        padding-top: calc(var(--topbar-h, 56px) + 8px);
+        background: var(--cm-bg);
+        transform: translateX(-100%);
+        visibility: hidden;
+        /* cerrado: fuera del orden de tabulación y de los lectores de pantalla */
+        transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .th-layout[data-drawer='open'] .th-side {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.2s ease;
+    }
+
+    .th-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 64;
+        background: rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
+@media (prefers-reduced-motion: reduce) {
+
+    .th-layout,
+    .th-side,
+    .th-layout[data-sidebar='closed'] .th-side,
+    .th-layout[data-drawer='open'] .th-side {
+        transition: none;
+    }
 }
