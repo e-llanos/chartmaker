@@ -530,7 +530,8 @@
     fill: #16171a;
 }
 
-.cf-node .cf-ring {
+.cf-node.role circle.cf-ring,
+.cf-node circle.cf-ring {
     fill: none;
     stroke: var(--cm-accent);
     stroke-width: 3;
@@ -677,7 +678,15 @@
 }
 
 .fb-note.off {
-    opacity: 0.28;
+    opacity: 0.65;
+}
+
+.fb-note.off circle {
+    stroke: var(--cm-icon-dim);
+}
+
+.fb-note.off text {
+    fill: var(--cm-dim);
 }
 
 /* ---------- Teclado: nombres en todas las teclas ---------- */
@@ -1662,6 +1671,11 @@ body:has(.navbar) .th-layout {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 4px 6px 8px;
+    scrollbar-width: none;
+}
+
+.th-menu-list::-webkit-scrollbar {
+    display: none;
 }
 
 .th-menu-group+.th-menu-group {

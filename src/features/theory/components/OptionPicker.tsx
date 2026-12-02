@@ -56,12 +56,16 @@ export default function OptionPicker({ label, icon, value, onChange, groups, sea
     const visible = useMemo(
         () =>
             groups
-                .map((g) => ({
-                    ...g,
-                    options: needle
-                        ? g.options.filter((o) => plain(`${o.label} ${o.hint ?? ''}`).includes(needle))
-                        : g.options,
-                }))
+                .map((g) => {
+                    const groupHit = needle !== '' && plain(g.label).includes(needle);
+                    return {
+                        ...g,
+                        options:
+                            !needle || groupHit
+                                ? g.options
+                                : g.options.filter((o) => plain(`${o.label} ${o.hint ?? ''}`).includes(needle)),
+                    };
+                })
                 .filter((g) => g.options.length > 0),
         [groups, needle],
     );
@@ -86,7 +90,7 @@ export default function OptionPicker({ label, icon, value, onChange, groups, sea
         setOpen(true);
     }
 
-    // Abierto: cierra al tocar fuera o con Escape, lleva la opción elegida a la vista y enfoca el buscador
+    // Abierto: cierra al tocar fuera o con Escape y lleva la opción elegida a la vista
     useEffect(() => {
         if (!open) return;
 
@@ -113,16 +117,12 @@ export default function OptionPicker({ label, icon, value, onChange, groups, sea
             const offset = selected.getBoundingClientRect().top - list.getBoundingClientRect().top;
             list.scrollTop += offset - (list.clientHeight - selected.clientHeight) / 2;
         }
-        // En pantallas táctiles no se enfoca el buscador para no abrir el teclado sin que lo pidan
-        if (searchable && window.matchMedia('(pointer: fine)').matches) {
-            searchRef.current?.focus({ preventScroll: true });
-        }
 
         return () => {
             document.removeEventListener('pointerdown', onPointerDown);
             document.removeEventListener('keydown', onKeyDown);
         };
-    }, [open, searchable]);
+    }, [open]);
 
     function pick(next: string) {
         onChange(next);
@@ -159,6 +159,12 @@ export default function OptionPicker({ label, icon, value, onChange, groups, sea
                                     placeholder="Buscar…"
                                     aria-label={`Buscar en ${label.toLowerCase()}`}
                                     onChange={(e) => setQuery(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key !== 'Enter') return;
+                                        e.preventDefault();
+                                        const first = visible[0]?.options[0];
+                                        if (first) pick(first.value);
+                                    }}
                                 />
                             </label>
                         )}
