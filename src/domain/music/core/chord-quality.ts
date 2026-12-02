@@ -7,7 +7,7 @@
  */
 import { degreeSemitones, parseDegree } from './interval';
 
-export type ChordGroup = 'triad' | 'sus' | 'sixth' | 'seventh' | 'ninth';
+export type ChordGroup = 'power' | 'triad' | 'sus' | 'sixth' | 'seventh' | 'ninth';
 
 export interface ChordQuality {
     id: string;
@@ -31,6 +31,7 @@ export const CHORD_QUALITIES: ChordQuality[] = [
     { id: 'sus2', symbol: 'sus2', name: 'Suspendido 2', group: 'sus', formula: ['1', '2', '5'], aliases: [], roman: 'sus2' },
     { id: 'sus4', symbol: 'sus4', name: 'Suspendido 4', group: 'sus', formula: ['1', '4', '5'], aliases: ['sus'], roman: 'sus4' },
     { id: '7sus4', symbol: '7sus4', name: 'Séptima suspendida', group: 'sus', formula: ['1', '4', '5', 'b7'], aliases: ['7sus'], roman: '7sus4' },
+    { id: '5', symbol: '5', name: 'Acorde de quinta (power chord)', group: 'power', formula: ['1', '5'], aliases: [], roman: '5' },
     { id: '6', symbol: '6', name: 'Sexta', group: 'sixth', formula: ['1', '3', '5', '6'], aliases: [], roman: '6' },
     { id: 'm6', symbol: 'm6', name: 'Menor con sexta', group: 'sixth', formula: ['1', 'b3', '5', '6'], aliases: ['min6', '-6'], roman: '6' },
     { id: '7', symbol: '7', name: 'Dominante (séptima)', group: 'seventh', formula: ['1', '3', '5', 'b7'], aliases: ['dom7'], roman: '7' },

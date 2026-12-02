@@ -1,0 +1,95 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { formatChordSymbol, formatNote, type NameStyle } from '@/domain/music/core';
+import { buildChord, CHORD_GROUPS, CHORD_QUALITIES } from '@/domain/music/theory/chords';
+import { GROUP_INTRO, QUALITY_FEEL } from '../chord-guide';
+import NameStyleToggle from './NameStyleToggle';
+import RootPicker from './RootPicker';
+
+export default function ChordTypes() {
+    const [root, setRoot] = useState<string>('C');
+    const [style, setStyle] = useState<NameStyle>('symbol');
+    const fmt = (n: string) => formatNote(n, style);
+
+    const dominant = useMemo(() => buildChord(root, '7'), [root]);
+    const major7 = useMemo(() => buildChord(root, 'maj7'), [root]);
+    if (!dominant || !major7) return null;
+
+    return (
+        <div className="th-panel">
+            <div className="th-controls">
+                <RootPicker label="Raíz" value={root} onChange={setRoot} style={style} />
+                <NameStyleToggle value={style} onChange={setStyle} />
+            </div>
+
+            <section className="th-card th-intro">
+                <h3>Cómo leer el nombre de un acorde</h3>
+                <p className="th-lead">
+                    El nombre tiene dos partes: la letra es la raíz y lo que va detrás dice qué se le añade o cambia.
+                </p>
+                <ul className="th-bullets">
+                    <li><strong>Solo la letra</strong> ({formatChordSymbol(root, style)}): tríada mayor.</li>
+                    <li><strong>m</strong> ({formatChordSymbol(`${root}m`, style)}): la tercera es menor.</li>
+                    <li><strong>Un número</strong> ({formatChordSymbol(`${root}7`, style)}): se añade esa nota apilando terceras (la 7 suma la séptima).</li>
+                    <li><strong>maj, dim, aug, sus, add</strong>: cambian la base o dicen cómo se añade la nota.</li>
+                </ul>
+                <p className="th-callout">
+                    <strong>Ojo con el 7.</strong> {formatChordSymbol(dominant.symbol, style)} lleva la séptima <em>menor</em> (
+                    {dominant.notes.map((n) => fmt(n.name)).join(' ')}); la séptima <em>mayor</em> se escribe con maj7 (
+                    {formatChordSymbol(major7.symbol, style)}: {major7.notes.map((n) => fmt(n.name)).join(' ')}). Suenan muy distinto.
+                </p>
+            </section>
+
+            {CHORD_GROUPS.map((g) => (
+                <section key={g.id} className="th-card">
+                    <h3>{g.label}</h3>
+                    <p className="th-muted">{GROUP_INTRO[g.id]}</p>
+                    <div className="th-table-wrap">
+                        <table className="th-table">
+                            <thead>
+                                <tr><th>Cifrado</th><th>Nombre</th><th>Fórmula</th><th>Notas</th><th>Cómo suena</th></tr>
+                            </thead>
+                            <tbody>
+                                {CHORD_QUALITIES.filter((q) => q.group === g.id).map((q) => {
+                                    const c = buildChord(root, q.id);
+                                    if (!c) return null;
+                                    return (
+                                        <tr key={q.id}>
+                                            <td><strong>{formatChordSymbol(c.symbol, style)}</strong></td>
+                                            <td>{q.name}</td>
+                                            <td className="th-dim">{q.formula.join(' ')}</td>
+                                            <td className="th-dim">{c.notes.map((n) => fmt(n.name)).join(' – ')}</td>
+                                            <td className="th-dim">{QUALITY_FEEL[q.id] ?? ''}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            ))}
+
+            <div className="th-folds">
+                <details className="th-fold">
+                    <summary>¿Qué significan los números de la fórmula?</summary>
+                    <div className="th-fold-body">
+                        <p className="th-muted">
+                            Son los grados sobre la raíz: 1 es la raíz, 3 la tercera, 5 la quinta, y así. Un <strong>b</strong>
+                            {' '}(bemol) baja esa nota un semitono y un <strong>#</strong> (sostenido) la sube: «b3» es una tercera menor, «#5» una quinta aumentada.
+                        </p>
+                    </div>
+                </details>
+                <details className="th-fold">
+                    <summary>Diferencia entre add9 y 9</summary>
+                    <div className="th-fold-body">
+                        <p className="th-muted">
+                            El <strong>add9</strong> añade la novena a la tríada y no lleva séptima. El <strong>9</strong> es un acorde con séptima
+                            (dominante) al que se le suma la novena: apila las terceras completas hasta llegar a ella.
+                        </p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    );
+}

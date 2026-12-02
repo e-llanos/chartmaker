@@ -27,6 +27,7 @@ export default function Fretboard({ notes, style, tuning, frets = 15, showOctave
     const byPc = new Map<number, SpelledNote>();
     for (const n of notes ?? []) if (!byPc.has(n.pc)) byPc.set(n.pc, n);
     const rootPc = notes?.[0]?.pc;
+    const bass = tuning.instrument === 'bass';
 
     const width = LEFT + (frets + 1) * COL + 8;
     const bottom = TOP + board.length * ROW;
@@ -37,7 +38,7 @@ export default function Fretboard({ notes, style, tuning, frets = 15, showOctave
     return (
         <div className="fb-wrap">
             <svg className="fb" viewBox={`0 0 ${width} ${height}`} role="img"
-                aria-label={`Mástil de guitarra, ${tuning.label}, con las notas resaltadas`}>
+                aria-label={`Mástil de ${bass ? 'bajo' : 'guitarra'}, ${tuning.label}, con las notas resaltadas`}>
                 {/* Cejilla y trastes */}
                 <line className="fb-nut" x1={LEFT + COL} y1={TOP} x2={LEFT + COL} y2={bottom} />
                 {Array.from({ length: frets - 1 }, (_, i) => {
@@ -51,7 +52,7 @@ export default function Fretboard({ notes, style, tuning, frets = 15, showOctave
                     return (
                         <g key={`s${row}`}>
                             <line className="fb-string" x1={LEFT} y1={cy(row)} x2={width - 8} y2={cy(row)}
-                                strokeWidth={1 + row * 0.3} />
+                                strokeWidth={(bass ? 1.8 : 1) + row * 0.3} />
                             {open && (
                                 <text className="fb-name" x={LEFT / 2} y={cy(row)}>
                                     {formatNote(pitchName(open.pc, flats), style)}

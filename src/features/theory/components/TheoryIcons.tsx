@@ -9,6 +9,11 @@ export const GuitarIcon = () => (
     <Icon><rect x="3" y="6" width="18" height="12" rx="1.5" /><path d="M8 6v12M13 6v12M3 10h18M3 14h18" /></Icon>
 );
 
+/** Mástil de bajo: trastes más separados y una cuerda gruesa con su marca. */
+export const BassIcon = () => (
+    <Icon><rect x="3" y="6" width="18" height="12" rx="1.5" /><path d="M10 6v12M17 6v12M3 12h18" /><circle cx="13.5" cy="12" r="1.2" /></Icon>
+);
+
 export const NoteIcon = () => (
     <Icon><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></Icon>
 );

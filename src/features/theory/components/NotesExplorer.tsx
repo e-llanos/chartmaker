@@ -1,20 +1,22 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { buildChord, CHORD_GROUPS, CHORD_QUALITIES } from '@/domain/music/theory/chords';
+import { buildChord } from '@/domain/music/theory/chords';
 import { midiOctave } from '@/domain/music/instruments';
 import { formatChordSymbol, formatNote, type NameStyle, pitchName } from '@/domain/music/core';
-import { buildScale, SCALE_GROUPS, SCALES } from '@/domain/music/theory/scales';
+import { buildScale } from '@/domain/music/theory/scales';
+import { overAltered, simplerChord, simplerScale } from '@/domain/music/theory/spelling';
+import { SparklesIcon } from '@/shared/ui/Icons';
 import InstrumentControls from './InstrumentControls';
 import InstrumentView from './InstrumentView';
 import NameStyleToggle from './NameStyleToggle';
 import { useInstrument } from './useInstrument';
-import { SparklesIcon } from '@/shared/ui/Icons';
-import { BanIcon, ChordIcon, EyeIcon, EyeOffIcon, LayersIcon, ScaleIcon } from './TheoryIcons';
+import { BanIcon, ChordIcon, EyeIcon, EyeOffIcon, GuitarIcon, LayersIcon, PianoIcon, ScaleIcon } from './TheoryIcons';
 import ToggleGroup from './ToggleGroup';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
-import { overAltered, simplerChord, simplerScale } from '@/domain/music/theory/spelling';
+import OptionPicker from './OptionPicker';
+import { CHORD_PICKER_GROUPS, SCALE_PICKER_GROUPS } from './pickerGroups';
 
 type Highlight = 'all' | 'scale' | 'chord';
 
@@ -43,11 +45,11 @@ export default function NotesExplorer() {
     );
 
     const fmt = (n: string) => formatNote(n, style);
-    const guitar = instrument.instrument === 'guitar';
+    const fretted = instrument.instrument !== 'piano';
     const title =
         highlight === 'scale' && scale ? `${fmt(root)} ${scale.def.name.toLowerCase()}`
             : highlight === 'chord' && chord ? `Acorde ${formatNote(chord.symbol.slice(0, root.length), style)}${chord.symbol.slice(root.length)}`
-                : guitar ? 'Todas las notas del mástil' : 'Todas las notas del teclado';
+                : fretted ? 'Todas las notas del mástil' : 'Todas las notas del teclado';
 
     return (
         <div className="th-panel">
@@ -64,20 +66,22 @@ export default function NotesExplorer() {
                         { value: 'off', label: 'No', icon: <EyeOffIcon /> },
                     ]}
                 />
-                {guitar ? (
-                    <label className="th-field">
-                        <span className="lb">Trastes</span>
-                        <select className="th-select" value={frets} onChange={(e) => setFrets(Number(e.target.value))}>
-                            {FRET_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
-                        </select>
-                    </label>
+                {fretted ? (
+                    <ToggleGroup
+                        label="Trastes"
+                        icon={<GuitarIcon />}
+                        value={String(frets)}
+                        onChange={(v) => setFrets(Number(v))}
+                        options={FRET_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
+                    />
                 ) : (
-                    <label className="th-field">
-                        <span className="lb">Octavas</span>
-                        <select className="th-select" value={octaves} onChange={(e) => setOctaves(Number(e.target.value))}>
-                            {OCTAVE_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
-                        </select>
-                    </label>
+                    <ToggleGroup
+                        label="Octavas"
+                        icon={<PianoIcon />}
+                        value={String(octaves)}
+                        onChange={(v) => setOctaves(Number(v))}
+                        options={OCTAVE_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
+                    />
                 )}
             </div>
 
@@ -97,32 +101,22 @@ export default function NotesExplorer() {
                     <RootPicker label="Tónica" value={root} onChange={setRoot} style={style} />
                 )}
                 {highlight === 'scale' && (
-                    <label className="th-field">
-                        <span className="lb">Escala</span>
-                        <select className="th-select" value={scaleId} onChange={(e) => setScaleId(e.target.value)}>
-                            {SCALE_GROUPS.map((g) => (
-                                <optgroup key={g.id} label={g.label}>
-                                    {SCALES.filter((s) => s.group === g.id).map((s) => (
-                                        <option key={s.id} value={s.id}>{s.name}</option>
-                                    ))}
-                                </optgroup>
-                            ))}
-                        </select>
-                    </label>
+                    <OptionPicker
+                        label="Escala"
+                        value={scaleId}
+                        onChange={setScaleId}
+                        groups={SCALE_PICKER_GROUPS}
+                        searchable
+                    />
                 )}
                 {highlight === 'chord' && (
-                    <label className="th-field">
-                        <span className="lb">Tipo de acorde</span>
-                        <select className="th-select" value={qualityId} onChange={(e) => setQualityId(e.target.value)}>
-                            {CHORD_GROUPS.map((g) => (
-                                <optgroup key={g.id} label={g.label}>
-                                    {CHORD_QUALITIES.filter((q) => q.group === g.id).map((q) => (
-                                        <option key={q.id} value={q.id}>{q.name}</option>
-                                    ))}
-                                </optgroup>
-                            ))}
-                        </select>
-                    </label>
+                    <OptionPicker
+                        label="Tipo de acorde"
+                        value={qualityId}
+                        onChange={setQualityId}
+                        groups={CHORD_PICKER_GROUPS}
+                        searchable
+                    />
                 )}
             </div>
 
@@ -162,14 +156,14 @@ export default function NotesExplorer() {
                 />
             </section>
 
-            {guitar && (
+            {fretted && (
                 <section className="th-card">
                     <h3>Afinación</h3>
                     <p className="th-muted">De la cuerda más grave a la más aguda ({instrument.tuning.label}):</p>
                     <div className="th-notes">
                         {instrument.tuning.strings.map((midi, i) => (
                             <div key={i} className="th-note">
-                                <small>Cuerda {6 - i}</small>
+                                <small>Cuerda {instrument.tuning.strings.length - i}</small>
                                 <strong>{fmt(pitchName(midi % 12, Boolean(instrument.tuning.flats)))}{midiOctave(midi)}</strong>
                             </div>
                         ))}

@@ -1,23 +1,20 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import TheoryWorkspace from '@/features/theory/components/TheoryWorkspace';
-import { parseTheoryTab } from '@/features/theory/tabs';
+import { parseChordsSection, parseScalesSection, parseTheoryTab } from '@/features/theory/tabs';
 import ViewSkeleton from '@/shared/ui/ViewSkeleton';
 
 export const metadata: Metadata = { title: 'Teoría musical' };
 
 interface TheoryPageProps {
-    searchParams: Promise<{ tab?: string | string[] }>;
+    searchParams: Promise<{ tab?: string | string[]; section?: string | string[] }>;
 }
 
 export default function TheoryPage({ searchParams }: TheoryPageProps) {
     return (
-        <main className="page-container">
-            <header className="theory-header">
-                <h1>Teoría musical</h1>
-                <p>Escalas, acordes, armonía y la simbología que usan los charts, con herramientas para construirlos en cualquier tonalidad.</p>
-            </header>
-            <Suspense fallback={<ViewSkeleton />}>
+        <main className="theory-page">
+            <Suspense fallback={<div className="page-container"><ViewSkeleton /></div>}>
                 <TheoryTabs searchParams={searchParams} />
             </Suspense>
         </main>
@@ -25,6 +22,13 @@ export default function TheoryPage({ searchParams }: TheoryPageProps) {
 }
 
 async function TheoryTabs({ searchParams }: TheoryPageProps) {
-    const { tab } = await searchParams;
-    return <TheoryWorkspace initialTab={parseTheoryTab(tab)} />;
+    const [{ tab, section }, store] = await Promise.all([searchParams, cookies()]);
+    return (
+        <TheoryWorkspace
+            initialTab={parseTheoryTab(tab)}
+            initialSection={parseScalesSection(section)}
+            initialChordsSection={parseChordsSection(section)}
+            initialOpen={store.get('th-side')?.value !== 'closed'}
+        />
+    );
 }
