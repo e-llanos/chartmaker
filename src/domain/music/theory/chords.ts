@@ -13,6 +13,7 @@ export { CHORD_QUALITIES, type ChordGroup, type ChordQuality };
 export const CHORD_GROUPS: Array<{ id: ChordGroup; label: string }> = [
     { id: 'triad', label: 'Tríadas' },
     { id: 'sus', label: 'Suspendidos' },
+    { id: 'power', label: 'Acordes de quinta' },
     { id: 'sixth', label: 'Sextas' },
     { id: 'seventh', label: 'Séptimas' },
     { id: 'ninth', label: 'Novenas' },

@@ -1764,3 +1764,68 @@ body:has(.navbar) .th-layout {
         transition: none;
     }
 }
+
+
+/* ---------- Escalera de notas (inversiones y posiciones) ---------- */
+.th-ladder-wrap {
+    display: grid;
+    gap: 6px;
+}
+
+.th-ladder {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    min-height: 140px;
+    padding-top: 8px;
+    overflow-x: auto;
+}
+
+.th-rung {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    flex-shrink: 0;
+    gap: 2px;
+    width: 68px;
+    height: calc(72px + var(--rise, 0) * 8px);
+    padding: 8px 6px;
+    border: 1px solid var(--cm-border);
+    border-radius: 8px;
+    background: var(--cm-bg);
+    text-align: center;
+}
+
+.th-rung small {
+    color: var(--cm-dim);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.th-rung strong {
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.th-rung.bass {
+    border-color: var(--cm-accent);
+    background: color-mix(in srgb, var(--cm-accent) 18%, var(--cm-bg));
+}
+
+.th-rung.added {
+    border-style: dashed;
+}
+
+.th-ladder-axis {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+}
+
+.th-card-body {
+    display: grid;
+    gap: 2px;
+}

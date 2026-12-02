@@ -2,8 +2,11 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { LuChevronRight, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu';
-import { SCALES_SECTIONS, THEORY_TABS, type ScalesSection, type TheoryTab } from '../tabs';
-import ChordBuilder from './ChordBuilder';
+import {
+    CHORDS_SECTIONS, parseChordsSection, parseScalesSection, SCALES_SECTIONS, THEORY_TABS,
+    type ChordsSection, type ScalesSection, type TheoryTab,
+} from '../tabs';
+import ChordsWorkspace from './ChordsWorkspace';
 import HarmonyGuide from './HarmonyGuide';
 import NotesExplorer from './NotesExplorer';
 import ScalesWorkspace from './ScalesWorkspace';
@@ -14,24 +17,28 @@ import { useIsMobile } from './useIsMobile';
 interface TheoryWorkspaceProps {
     initialTab: TheoryTab;
     initialSection: ScalesSection;
+    initialChordsSection: ChordsSection;
     /** Estado de escritorio guardado en la cookie `th-side` (lo lee el servidor). */
     initialOpen: boolean;
 }
 
-/** Refleja la sección en la URL sin navegar. */
-function syncUrl(tab: TheoryTab, section: ScalesSection) {
+/** Refleja la pestaña y su sección en la URL sin navegar. `section` es null en las pestañas sin subsecciones. */
+function syncUrl(tab: TheoryTab, section: string | null) {
     const url = new URL(window.location.href);
     if (tab === 'scales') url.searchParams.delete('tab');
     else url.searchParams.set('tab', tab);
-    if (tab === 'scales' && section !== 'explore') url.searchParams.set('section', section);
+    if (section && section !== 'explore') url.searchParams.set('section', section);
     else url.searchParams.delete('section');
     window.history.replaceState(null, '', `${url.pathname}${url.search}`);
 }
 
-export default function TheoryWorkspace({ initialTab, initialSection, initialOpen }: TheoryWorkspaceProps) {
+export default function TheoryWorkspace({
+    initialTab, initialSection, initialChordsSection, initialOpen,
+}: TheoryWorkspaceProps) {
     const isMobile = useIsMobile();
     const [tab, setTab] = useState<TheoryTab>(initialTab);
-    const [section, setSection] = useState<ScalesSection>(initialSection);
+    const [scalesSection, setScalesSection] = useState<ScalesSection>(initialSection);
+    const [chordsSection, setChordsSection] = useState<ChordsSection>(initialChordsSection);
     const [open, setOpen] = useState(initialOpen); // escritorio y tablet: se recuerda
     const [drawer, setDrawer] = useState(false); // móvil: empieza cerrado
 
@@ -45,11 +52,14 @@ export default function TheoryWorkspace({ initialTab, initialSection, initialOpe
         return () => document.removeEventListener('keydown', onKey);
     }, [drawer]);
 
-    function select(nextTab: TheoryTab, nextSection: ScalesSection = section) {
+    function select(nextTab: TheoryTab, nextSection?: ScalesSection | ChordsSection) {
+        const scales = nextTab === 'scales' && nextSection ? parseScalesSection(nextSection) : scalesSection;
+        const chords = nextTab === 'chords' && nextSection ? parseChordsSection(nextSection) : chordsSection;
         setTab(nextTab);
-        setSection(nextSection);
+        setScalesSection(scales);
+        setChordsSection(chords);
         setDrawer(false);
-        syncUrl(nextTab, nextSection);
+        syncUrl(nextTab, nextTab === 'scales' ? scales : nextTab === 'chords' ? chords : null);
     }
 
     function toggleSide() {
@@ -65,15 +75,18 @@ export default function TheoryWorkspace({ initialTab, initialSection, initialOpe
     const visible = isMobile ? drawer : open;
     const toggleLabel = visible ? 'Ocultar secciones' : 'Mostrar secciones';
     const tabLabel = THEORY_TABS.find((t) => t.id === tab)?.label ?? '';
-    const sectionLabel = tab === 'scales' ? SCALES_SECTIONS.find((s) => s.id === section)?.label : undefined;
+    const sectionLabel =
+        tab === 'scales' ? SCALES_SECTIONS.find((s) => s.id === scalesSection)?.label
+            : tab === 'chords' ? CHORDS_SECTIONS.find((s) => s.id === chordsSection)?.label
+                : undefined;
 
-    // Ubicación actual: Teoría › Escalas › Intervalos
+    // Ubicación actual: Teoría › Acordes › Inversiones
     const trail = ['Teoría', tabLabel, ...(sectionLabel ? [sectionLabel] : [])];
 
     return (
         <div className="th-layout" data-sidebar={open ? 'open' : 'closed'} data-drawer={drawer ? 'open' : 'closed'}>
             {drawer && <div className="th-backdrop" onClick={() => setDrawer(false)} aria-hidden="true" />}
-            <TheorySidebar tab={tab} section={section} onSelect={select} />
+            <TheorySidebar tab={tab} sections={{ scales: scalesSection, chords: chordsSection }} onSelect={select} />
 
             <section className="th-content">
                 <div className="th-bar">
@@ -109,8 +122,8 @@ export default function TheoryWorkspace({ initialTab, initialSection, initialOpe
                 </header>
 
                 {/* Los paneles quedan montados: al cambiar de sección se conserva lo elegido en cada uno */}
-                <div hidden={tab !== 'scales'}><ScalesWorkspace section={section} /></div>
-                <div hidden={tab !== 'chords'}><ChordBuilder /></div>
+                <div hidden={tab !== 'scales'}><ScalesWorkspace section={scalesSection} /></div>
+                <div hidden={tab !== 'chords'}><ChordsWorkspace section={chordsSection} /></div>
                 <div hidden={tab !== 'harmony'}><HarmonyGuide /></div>
                 <div hidden={tab !== 'notes'}><NotesExplorer /></div>
                 <div hidden={tab !== 'symbols'}><SymbolsGuide /></div>

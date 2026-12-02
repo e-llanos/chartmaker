@@ -29,3 +29,20 @@ export function parseScalesSection(value: unknown): ScalesSection {
     const v = Array.isArray(value) ? value[0] : value;
     return SCALES_SECTIONS.some((s) => s.id === v) ? (v as ScalesSection) : 'explore';
 }
+
+
+export type ChordsSection = 'explore' | 'basics' | 'types' | 'inversions' | 'voicing';
+
+export const CHORDS_SECTIONS: ReadonlyArray<{ id: ChordsSection; label: string }> = [
+    { id: 'explore', label: 'Constructor' },
+    { id: 'basics', label: 'Qué es un acorde' },
+    { id: 'types', label: 'Tipos de acorde' },
+    { id: 'inversions', label: 'Inversiones' },
+    { id: 'voicing', label: 'Notas repetidas y posiciones' },
+];
+
+/** Lee `?section=` de acordes: cualquier valor desconocido abre el constructor. */
+export function parseChordsSection(value: unknown): ChordsSection {
+    const v = Array.isArray(value) ? value[0] : value;
+    return CHORDS_SECTIONS.some((s) => s.id === v) ? (v as ChordsSection) : 'explore';
+}

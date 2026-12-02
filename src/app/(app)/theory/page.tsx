@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import TheoryWorkspace from '@/features/theory/components/TheoryWorkspace';
-import { parseScalesSection, parseTheoryTab } from '@/features/theory/tabs';
+import { parseChordsSection, parseScalesSection, parseTheoryTab } from '@/features/theory/tabs';
 import ViewSkeleton from '@/shared/ui/ViewSkeleton';
 
 export const metadata: Metadata = { title: 'Teoría musical' };
@@ -27,6 +27,7 @@ async function TheoryTabs({ searchParams }: TheoryPageProps) {
         <TheoryWorkspace
             initialTab={parseTheoryTab(tab)}
             initialSection={parseScalesSection(section)}
+            initialChordsSection={parseChordsSection(section)}
             initialOpen={store.get('th-side')?.value !== 'closed'}
         />
     );
