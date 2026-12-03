@@ -26,7 +26,7 @@ interface DiatonicTableProps {
     style: NameStyle;
 }
 
-/** Acordes de cada grado: tríada y cuatríada, con su número romano y su función. */
+/** Acordes de cada grado: tríada y acorde de séptima, con su número romano y su función. */
 export default function DiatonicTable({ chords, style }: DiatonicTableProps) {
     return (
         <div className="th-table-wrap">
@@ -36,7 +36,7 @@ export default function DiatonicTable({ chords, style }: DiatonicTableProps) {
                         <th>Grado</th>
                         <th>Tríada</th>
                         <th>Notas</th>
-                        <th>Cuatríada</th>
+                        <th>Con séptima</th>
                         <th>Notas</th>
                         <th>Función</th>
                     </tr>

@@ -4,7 +4,7 @@ import { buildScale } from './scales';
 
 export interface ProgressionStep {
     degree: number;
-    /** Usa la cuatríada (séptima) en lugar de la tríada. */
+    /** Usa el acorde de séptima en lugar de la tríada. */
     seventh?: boolean;
     /** Toma el acorde de otra escala (por ejemplo, el V mayor de la menor armónica). */
     scale?: 'harmonic-minor';
@@ -93,6 +93,22 @@ export const CADENCES: Progression[] = [
     {
         id: 'deceptive', name: 'Rota (deceptiva)', mode: 'major', steps: [d(5), d(6)],
         note: 'Se espera la tónica y llega el vi: sorpresa.'
+    },
+    {
+        id: 'perfect-minor', name: 'Perfecta (auténtica)', mode: 'minor', steps: [harmonic(5), d(1)],
+        note: 'Igual que en mayor: el V resuelve al i. Ese V es mayor y sale de la menor armónica.'
+    },
+    {
+        id: 'plagal-minor', name: 'Plagal', mode: 'minor', steps: [d(4), d(1)],
+        note: 'El iv resuelve al i: un final suave y algo melancólico.'
+    },
+    {
+        id: 'half-minor', name: 'Semicadencia', mode: 'minor', steps: [d(1), harmonic(5)],
+        note: 'Termina en el V: suena a pregunta o a pausa.'
+    },
+    {
+        id: 'deceptive-minor', name: 'Rota (deceptiva)', mode: 'minor', steps: [harmonic(5), d(6)],
+        note: 'Se espera el i y llega el VI: sorpresa.'
     },
 ];
 

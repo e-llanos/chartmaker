@@ -211,12 +211,8 @@ export default function DegreesGuide() {
                         <summary>Grados y acordes</summary>
                         <div className="th-fold-body">
                             <p className="th-muted">
-                                Sobre cada grado se puede armar un acorde. Se nombran con números romanos:{' '}
-                                <strong>mayúscula</strong> para los mayores (I, IV, V), <strong>minúscula</strong> para
-                                los menores (ii, iii, vi) y un círculo para el disminuido (<strong>vii°</strong>).
-                            </p>
-                            <p className="th-muted">
-                                Como no dependen de la tónica, la progresión I–V–vi–IV sirve en cualquier tonalidad.
+                                Sobre cada grado se puede armar un acorde. Los números romanos y las progresiones se
+                                explican en «Tonalidad y progresiones».
                             </p>
                         </div>
                     </details>

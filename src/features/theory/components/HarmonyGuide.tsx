@@ -5,6 +5,7 @@ import { diatonicChords, FUNCTION_LABELS, type HarmonicFunction } from '@/domain
 import {
     CADENCES, circleRoles, PROGRESSIONS, resolveProgression, type Progression,
 } from '@/domain/music/theory/harmony';
+import { DEGREE_FUNCTION_HELP, DEGREE_FUNCTION_LABEL } from '@/domain/music/theory/degrees';
 import {
     accidentalsOf, enharmonicKeys, formatChordSymbol, formatNote, isPracticalKey, keyAccidentals, keySignatureNotes,
     relativeKey, type Key, type NameStyle,
@@ -18,12 +19,6 @@ import { MoonIcon, SunIcon } from './TheoryIcons';
 import ToggleGroup from './ToggleGroup';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
-
-const FUNCTION_TEXT: Record<HarmonicFunction, string> = {
-    T: 'Reposo y estabilidad: es el «hogar» de la tonalidad.',
-    SD: 'Se aleja de la tónica y crea movimiento.',
-    D: 'Genera tensión y pide resolver en la tónica.',
-};
 
 const FUNCTIONS: HarmonicFunction[] = ['T', 'SD', 'D'];
 
@@ -59,6 +54,7 @@ export default function HarmonyGuide() {
 
     const fmt = (n: string) => formatNote(n, style);
     const progressions = PROGRESSIONS.filter((p) => (p.mode === 'minor') === minor);
+    const cadences = CADENCES.filter((p) => (p.mode === 'minor') === minor);
 
     // Armadura y relativa de la tonalidad elegida (si lleva más de 7 alteraciones, es teórica)
     const current: Key = { tonic: root, mode: minor ? 'minor' : 'major' };
@@ -95,6 +91,20 @@ export default function HarmonyGuide() {
                     equivalente enarmónico, <strong>{fmt(equivalent.tonic)} {modeName}</strong>.
                 </SpellingNotice>
             )}
+
+            <section className="th-card th-intro">
+                <h2>Qué es una tonalidad</h2>
+                <p className="th-lead">
+                    Una tonalidad es una escala más su nota «casa»: la tónica. {fmt(root)} {modeName} usa las notas de
+                    la escala de {fmt(root)} {modeName} y gira alrededor de {fmt(root)}.
+                </p>
+                <p className="th-muted">
+                    Sobre cada nota de la escala se arma un acorde, y esos siete acordes son los de la tonalidad. La{' '}
+                    <strong>armadura</strong> son los ♯ o ♭ que van fijos al inicio de la partitura e indican en qué
+                    tonalidad estás. Cada tonalidad mayor tiene una <strong>relativa menor</strong> con las mismas
+                    notas, por ejemplo {fmt('C')} mayor y {fmt('A')} menor.
+                </p>
+            </section>
 
             <section className="th-card">
                 <h3>Círculo de quintas</h3>
@@ -140,18 +150,28 @@ export default function HarmonyGuide() {
             </section>
 
             <section className="th-card">
-                <h2>Acordes de {fmt(root)} {minor ? 'menor' : 'mayor'}</h2>
+                <h2>Acordes de {fmt(root)} {modeName}</h2>
+                <p className="th-muted">
+                    El número romano dice sobre qué grado se arma el acorde: <strong>mayúscula</strong> para los
+                    mayores (I, IV, V), <strong>minúscula</strong> para los menores (ii, iii, vi) y un círculo para el
+                    disminuido (vii°). Como no dependen de la tónica, I–V–vi–IV sirve en cualquier tonalidad.
+                </p>
                 <DiatonicTable chords={chords} style={style} />
             </section>
 
             <section className="th-card">
                 <h3>Funciones armónicas</h3>
-                <p className="th-muted">Cada acorde de la tonalidad cumple un papel. La música suele moverse entre estos tres.</p>
+                <p className="th-muted">
+                    Son los tres papeles que ya viste en «Grados»: reposo, movimiento y tensión. Su nombre técnico es
+                    tónica, subdominante y dominante. La música suele moverse entre ellos.
+                </p>
                 <div className="th-grid">
                     {FUNCTIONS.map((fn) => (
                         <div key={fn} className="th-mini">
-                            <span className={`th-chip fn-${fn}`}>{FUNCTION_LABELS[fn]}</span>
-                            <p className="th-muted">{FUNCTION_TEXT[fn]}</p>
+                            <span className={`th-chip fn-${fn}`}>
+                                {FUNCTION_LABELS[fn]} · {DEGREE_FUNCTION_LABEL[fn].toLowerCase()}
+                            </span>
+                            <p className="th-muted">{DEGREE_FUNCTION_HELP[fn]}</p>
                             <div className="th-chords">
                                 {chords.filter((c) => c.fn === fn && c.triad).map((c) => (
                                     <span key={c.degree} className="th-chord">
@@ -166,7 +186,8 @@ export default function HarmonyGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Progresiones comunes en {fmt(root)} {minor ? 'menor' : 'mayor'}</h3>
+                <h3>Progresiones comunes en {fmt(root)} {modeName}</h3>
+                <p className="th-muted">Una progresión es una secuencia de acordes de la tonalidad.</p>
                 <div className="th-grid">
                     {progressions.map((p) => (
                         <div key={p.id} className="th-mini">
@@ -179,10 +200,10 @@ export default function HarmonyGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Cadencias en {fmt(root)} mayor</h3>
+                <h3>Cadencias en {fmt(root)} {modeName}</h3>
                 <p className="th-muted">Una cadencia es la forma de cerrar una frase musical.</p>
                 <div className="th-grid">
-                    {CADENCES.map((p) => (
+                    {cadences.map((p) => (
                         <div key={p.id} className="th-mini">
                             <strong>{p.name}</strong>
                             <ChordChips root={root} progression={p} style={style} />
