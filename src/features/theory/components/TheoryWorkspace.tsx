@@ -16,6 +16,7 @@ import ScaleBuilder from './ScaleBuilder';
 import ScaleRules from './ScaleRules';
 import SymbolsGuide from './SymbolsGuide';
 import TheorySidebar from './TheorySidebar';
+import NotesGuide from './NotesGuide';
 import { useIsMobile } from './useIsMobile';
 
 interface TheoryWorkspaceProps {
@@ -116,6 +117,7 @@ export default function TheoryWorkspace({ initialView, initialOpen }: TheoryWork
                     <p>Escalas, acordes, armonía y la simbología que usan los charts, con herramientas para construirlos en cualquier tonalidad.</p>
                 </header>
 
+                <Panel id="notes-basics" view={view}><NotesGuide /></Panel>
                 <Panel id="intervals" view={view}><IntervalGuide /></Panel>
                 <Panel id="scale-rules" view={view}><ScaleRules /></Panel>
                 <Panel id="degrees" view={view}><DegreesGuide /></Panel>

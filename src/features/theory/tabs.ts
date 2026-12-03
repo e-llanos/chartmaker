@@ -1,7 +1,7 @@
 export type TheoryGroup = 'foundations' | 'scales' | 'chords' | 'harmony' | 'reference' | 'tools';
 
 export type TheoryView =
-    | 'intervals'
+    | 'notes-basics' | 'intervals'
     | 'scale-rules' | 'degrees'
     | 'chord-basics' | 'chord-types' | 'chord-inversions' | 'chord-voicing'
     | 'harmony'
@@ -25,6 +25,7 @@ export interface TheoryViewDef {
 
 /** El orden de la lista es el orden del panel lateral. */
 export const THEORY_VIEWS: ReadonlyArray<TheoryViewDef> = [
+    { id: 'notes-basics', label: 'Las notas', group: 'foundations' },
     { id: 'intervals', label: 'Intervalos', group: 'foundations' },
 
     { id: 'scale-rules', label: 'Cómo se construyen', group: 'scales' },
@@ -44,7 +45,7 @@ export const THEORY_VIEWS: ReadonlyArray<TheoryViewDef> = [
     { id: 'notes-instrument', label: 'Notas en el instrumento', group: 'tools' },
 ];
 
-export const DEFAULT_VIEW: TheoryView = 'intervals';
+export const DEFAULT_VIEW: TheoryView = 'notes-basics';
 
 export const viewDef = (id: TheoryView): TheoryViewDef =>
     THEORY_VIEWS.find((v) => v.id === id) ?? THEORY_VIEWS[0];

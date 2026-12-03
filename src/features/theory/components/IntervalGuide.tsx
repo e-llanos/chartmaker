@@ -63,22 +63,14 @@ export default function IntervalGuide() {
                     Un intervalo es la distancia entre dos notas: qué tan lejos está una de la otra, de grave a agudo.
                 </p>
                 <p className="th-muted">
-                    Da igual que suenen a la vez o una tras otra: el intervalo es el mismo.
-                </p>
-
-                <h3>Las notas de las que partimos</h3>
-                <p className="th-muted">
-                    La música occidental usa siete notas con nombre: {LETTERS.map(fmt).join(', ')}. Después vuelve a{' '}
-                    {fmt('C')}, más aguda, y la serie se repite. Entre varias de ellas hay notas intermedias: los
-                    sostenidos (♯) y los bemoles (♭).
+                    Da igual que suenen a la vez o una tras otra: el intervalo es el mismo. Si aún no manejas los
+                    nombres de las notas ni los sostenidos y bemoles, repasa antes «Las notas».
                 </p>
 
                 <h3>Cómo se mide: en semitonos</h3>
                 <p className="th-muted">
-                    La unidad de medida es el <strong>semitono</strong>: el paso más pequeño entre dos notas, contando
-                    también las intermedias. Entre {fmt('E')} y {fmt('F')} hay un semitono, igual que entre {fmt('B')} y{' '}
-                    {fmt('C')}. Dos semitonos forman un <strong>tono</strong>. Medir un intervalo es contar cuántos
-                    semitonos tiene.
+                    Se mide en <strong>semitonos</strong>, igual que en «Las notas». Medir un intervalo es contar
+                    cuántos semitonos hay entre sus dos notas; dos semitonos forman un <strong>tono</strong>.
                 </p>
 
                 <h3>Cómo se numera</h3>
