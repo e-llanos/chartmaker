@@ -61,7 +61,7 @@ export default function ChordBasics() {
             </div>
 
             <section className="th-card th-intro">
-                <h3>1. Qué es un acorde</h3>
+                <h2>1. Qué es un acorde</h2>
                 <p className="th-lead">
                     Un acorde es un grupo de notas que suenan a la vez. Con dos notas tienes un intervalo; con tres o más,
                     un acorde.
@@ -74,7 +74,7 @@ export default function ChordBasics() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>2. La receta: apilar terceras</h3>
+                <h2>2. La receta: apilar terceras</h2>
                 <p className="th-lead">
                     Casi todos los acordes se construyen igual: eliges una nota de partida y le apilas otras saltando de una en una.
                 </p>
@@ -95,7 +95,7 @@ export default function ChordBasics() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>3. Las cuatro tríadas</h3>
+                <h2>3. Las cuatro tríadas</h2>
                 <p className="th-lead">Una tríada es un acorde de tres notas. Hay cuatro, y solo cambia el tamaño de las terceras.</p>
                 <p className="th-muted">
                     Para compararlas medimos los saltos en <strong>semitonos</strong> (la distancia más pequeña entre
@@ -130,7 +130,7 @@ export default function ChordBasics() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>4. Más allá de tres notas</h3>
+                <h2>4. Más allá de tres notas</h2>
                 <p className="th-lead">Si sigues apilando terceras, cada nota nueva añade color: la séptima (4 notas), la novena (5)…</p>
                 <Chain notes={seventh.notes} fmt={fmt} between={() => '3.ª'} />
                 <p className="th-muted">

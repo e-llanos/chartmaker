@@ -68,7 +68,7 @@ export default function NotesGuide() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Las notas intermedias: sostenidos y bemoles</h3>
+                <h2>Las notas intermedias: sostenidos y bemoles</h2>
                 <p className="th-muted">
                     Donde hay un tono entero entre dos notas, queda una nota intermedia. Para nombrarla se parte de una
                     vecina:
@@ -96,7 +96,7 @@ export default function NotesGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Los 12 sonidos de la octava</h3>
+                <h2>Los 12 sonidos de la octava</h2>
                 <p className="th-muted">
                     Contando las intermedias hay 12 sonidos distintos. Pasados los 12 semitonos, el sonido número 13 es
                     la misma nota más aguda: la <strong>octava</strong>.
@@ -120,7 +120,7 @@ export default function NotesGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Recuerda</h3>
+                <h2>Recuerda</h2>
                 <ul className="th-bullets">
                     <li>Hay 7 nombres y 12 sonidos por octava.</li>
                     <li>Un semitono es el paso más pequeño; un tono son dos semitonos.</li>

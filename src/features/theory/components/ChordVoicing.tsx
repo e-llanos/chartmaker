@@ -64,7 +64,7 @@ export default function ChordVoicing() {
             </div>
 
             <section className="th-card th-intro">
-                <h3>Una nota puede sonar más de una vez</h3>
+                <h2>Una nota puede sonar más de una vez</h2>
                 <p className="th-lead">
                     El nombre de un acorde depende de <strong>qué notas distintas</strong> lleva (y de cuál suena más grave), no de cuántas
                     veces suenan. Repetir una nota no lo convierte en otro acorde.
@@ -86,7 +86,7 @@ export default function ChordVoicing() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Qué nota conviene repetir</h3>
+                <h2>Qué nota conviene repetir</h2>
                 <p className="th-muted">
                     Elige una nota para repetirla una octava más arriba (aparece con borde punteado) y mira qué conviene.
                 </p>
@@ -109,7 +109,7 @@ export default function ChordVoicing() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Qué nota se puede quitar</h3>
+                <h2>Qué nota se puede quitar</h2>
                 <p className="th-muted">
                     Con pocas cuerdas o dedos hay que dejar alguna nota fuera. No todas valen lo mismo:
                 </p>
@@ -134,7 +134,7 @@ export default function ChordVoicing() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Posición cerrada y abierta</h3>
+                <h2>Posición cerrada y abierta</h2>
                 <p className="th-muted">
                     Las mismas notas se pueden tocar juntas o repartidas. Ninguna es mejor: cambia el carácter.
                 </p>
@@ -153,7 +153,7 @@ export default function ChordVoicing() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Mismas notas, otro nombre</h3>
+                <h2>Mismas notas, otro nombre</h2>
                 <p className="th-muted">
                     Un mismo grupo de notas se puede nombrar de más de una forma; cambia qué nota se siente como raíz.
                     Con las notas de {formatChordSymbol(chord.symbol, style)} ({base.map((x) => fmt(x.name)).join(' ')}) también puedes escribir:

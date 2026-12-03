@@ -155,6 +155,10 @@
     font-size: 1rem;
 }
 
+.th-card .th-circle-info h3 {
+    font-size: 1.25rem;
+}
+
 .th-muted {
     margin: 0;
     color: var(--cm-dim);

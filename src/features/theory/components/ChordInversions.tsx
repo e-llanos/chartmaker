@@ -41,7 +41,7 @@ export default function ChordInversions() {
             </div>
 
             <section className="th-card th-intro">
-                <h3>Qué es una inversión</h3>
+                <h2>Qué es una inversión</h2>
                 <p className="th-lead">
                     Un acorde se define por sus notas, no por el orden en que suenan. Si la nota más grave es otra y no la raíz,
                     el acorde está invertido: es el mismo acorde, con las mismas notas.
@@ -77,7 +77,7 @@ export default function ChordInversions() {
             </section>
 
             <section className="th-card">
-                <h3>Todas las inversiones de {base}</h3>
+                <h2>Todas las inversiones de {base}</h2>
                 <div className="th-table-wrap">
                     <table className="th-table">
                         <thead>
@@ -102,7 +102,7 @@ export default function ChordInversions() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Para qué sirven</h3>
+                <h2>Para qué sirven</h2>
                 <ul className="th-bullets">
                     <li><strong>Un bajo que se mueve suave.</strong> Invertir permite que la nota grave avance de una en una en vez de dar saltos.</li>
                     <li><strong>Otro color.</strong> La primera inversión suena más ligera; la segunda suena menos firme y suele pedir resolver.</li>

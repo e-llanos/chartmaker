@@ -173,7 +173,7 @@ export default function DegreesGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Para ir más a fondo</h3>
+                <h2>Para ir más a fondo</h2>
                 <div className="th-folds">
                     <details className="th-fold">
                         <summary>La fórmula de esta escala</summary>

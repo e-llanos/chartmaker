@@ -177,7 +177,7 @@ export default function NotesExplorer() {
             )}
 
             <section className="th-card">
-                <h3>Cómo leer los nombres</h3>
+                <h2>Cómo leer los nombres</h2>
                 <p className="th-muted">
                     La letra es la nota y el número, la octava: C4 es el do central del piano. Cada nota se repite en varias
                     cuerdas y trastes de la guitarra, con la misma altura en las octavas que indica el número. Las notas con

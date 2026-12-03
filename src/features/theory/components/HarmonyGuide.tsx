@@ -109,7 +109,7 @@ export default function HarmonyGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Círculo de quintas</h3>
+                <h2>Círculo de quintas</h2>
                 <div className="th-circle-layout">
                     <CircleOfFifths
                         root={root}
@@ -118,7 +118,7 @@ export default function HarmonyGuide() {
                         onSelect={(r, m) => { setRoot(r); setMinor(m); }}
                     />
                     <div className="th-circle-info">
-                        <h2>{fmt(root)} {minor ? 'menor' : 'mayor'}</h2>
+                        <h3>{fmt(root)} {minor ? 'menor' : 'mayor'}</h3>
                         <dl className="th-facts">
                             <div>
                                 <dt>Armadura</dt>
@@ -162,7 +162,7 @@ export default function HarmonyGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Funciones armónicas</h3>
+                <h2>Funciones armónicas</h2>
                 <p className="th-muted">
                     Son los tres papeles que ya viste en <ViewLink to="degrees" />: reposo, movimiento y tensión.
                     Su nombre técnico es tónica, subdominante y dominante. La música suele moverse entre ellos.
@@ -188,7 +188,7 @@ export default function HarmonyGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Progresiones comunes en {fmt(root)} {modeName}</h3>
+                <h2>Progresiones comunes en {fmt(root)} {modeName}</h2>
                 <p className="th-muted">Una progresión es una secuencia de acordes de la tonalidad.</p>
                 <div className="th-grid">
                     {progressions.map((p) => (
@@ -202,7 +202,7 @@ export default function HarmonyGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Cadencias en {fmt(root)} {modeName}</h3>
+                <h2>Cadencias en {fmt(root)} {modeName}</h2>
                 <p className="th-muted">Una cadencia es la forma de cerrar una frase musical.</p>
                 <div className="th-grid">
                     {cadences.map((p) => (

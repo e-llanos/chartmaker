@@ -25,7 +25,7 @@ export default function ChordTypes() {
             </div>
 
             <section className="th-card th-intro">
-                <h3>Cómo leer el nombre de un acorde</h3>
+                <h2>Cómo leer el nombre de un acorde</h2>
                 <p className="th-lead">
                     El nombre tiene dos partes: la letra es la raíz y lo que va detrás dice qué se le añade o cambia.
                 </p>
@@ -48,7 +48,7 @@ export default function ChordTypes() {
 
             {CHORD_GROUPS.map((g) => (
                 <section key={g.id} className="th-card">
-                    <h3>{g.label}</h3>
+                    <h2>{g.label}</h2>
                     <p className="th-muted">{GROUP_INTRO[g.id]}</p>
                     <div className="th-table-wrap">
                         <table className="th-table">

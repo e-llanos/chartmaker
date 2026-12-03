@@ -89,7 +89,7 @@ export default function SymbolsGuide() {
         <div className="th-panel">
             {GROUPS.map((g) => (
                 <section key={g.title} className="th-card">
-                    <h3>{g.title}</h3>
+                    <h2>{g.title}</h2>
                     <div className="sym-list">
                         {g.items.map((item) => (
                             <div key={item.name} className="sym-row">

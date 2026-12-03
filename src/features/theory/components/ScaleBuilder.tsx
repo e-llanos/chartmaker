@@ -81,7 +81,7 @@ export default function ScaleBuilder() {
 
             {parent && (
                 <section className="th-card">
-                    <h3>De dónde sale</h3>
+                    <h2>De dónde sale</h2>
                     <p className="th-muted">
                         Es el grado {parent.degree} de <strong>{fmt(parent.root)} {parent.name.toLowerCase()}</strong> ({parent.family}):
                         tiene las mismas notas, pero empieza en {fmt(scale.root)}.
@@ -91,7 +91,7 @@ export default function ScaleBuilder() {
 
             {modes && (
                 <section className="th-card">
-                    <h3>Modos de esta escala</h3>
+                    <h2>Modos de esta escala</h2>
                     <p className="th-muted">Al empezar en cada nota se obtiene un modo distinto, con las mismas notas.</p>
                     <div className="th-table-wrap">
                         <table className="th-table">
@@ -113,13 +113,13 @@ export default function ScaleBuilder() {
 
             {chords ? (
                 <section className="th-card">
-                    <h3>Acordes de la escala</h3>
+                    <h2>Acordes de la escala</h2>
                     <p className="th-muted">Se obtienen apilando terceras sobre cada grado. Los números romanos son independientes de la tónica.</p>
                     <DiatonicTable chords={chords} style={style} />
                 </section>
             ) : (
                 <section className="th-card">
-                    <h3>Acordes que caben en la escala</h3>
+                    <h2>Acordes que caben en la escala</h2>
                     <p className="th-muted">
                         Esta escala no tiene siete notas, así que no genera acordes por terceras. Estos son los acordes
                         cuyas notas están todas dentro de ella:

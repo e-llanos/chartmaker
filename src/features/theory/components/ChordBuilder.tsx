@@ -79,7 +79,7 @@ export default function ChordBuilder() {
             </section>
 
             <section className="th-card">
-                <h3>Todos los tipos sobre {fmt(root)}</h3>
+                <h2>Todos los tipos sobre {fmt(root)}</h2>
                 <div className="th-table-wrap">
                     <table className="th-table">
                         <thead><tr><th>Cifrado</th><th>Nombre</th><th>Fórmula</th><th>Notas</th></tr></thead>

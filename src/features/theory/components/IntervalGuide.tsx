@@ -122,7 +122,7 @@ export default function IntervalGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Elige un intervalo desde {fmt(root)}</h3>
+                <h2>Elige un intervalo desde {fmt(root)}</h2>
                 <div className="th-int-grid" role="group" aria-label="Intervalos">
                     {rows.map((r) => (
                         <button
