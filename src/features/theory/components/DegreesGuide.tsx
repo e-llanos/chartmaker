@@ -60,13 +60,12 @@ export default function DegreesGuide() {
             <section className="th-card th-intro">
                 <h2>Los grados de la escala</h2>
                 <p className="th-lead">
-                    Una escala es una serie de notas ordenadas. El grado es el lugar que ocupa cada nota en esa serie,
-                    numerado desde la primera.
+                    Cada nota de una escala ocupa un lugar, y ese lugar es su grado: se numera desde la primera nota.
                 </p>
                 <p className="th-muted">
-                    La primera nota se llama <strong>tónica</strong>: es el grado 1, la nota «casa» desde la que parte la
-                    escala y la que le da su nombre. La escala de {fmt(scale.root)} {modeName} tiene siete notas, así
-                    que sus grados van del 1 al 7. Cómo se arma una escala se explica en «Cómo se construyen».
+                    La primera nota es la <strong>tónica</strong>, el grado 1: la nota «casa» que da nombre a la
+                    escala. {fmt(scale.root)} {modeName} tiene siete notas, así que sus grados van del 1 al 7. Cómo se
+                    arma una escala está en «Cómo se construyen».
                 </p>
 
                 <div className="th-chain" role="group" aria-label={`Grados de ${fmt(scale.root)} ${modeName}`}>
@@ -176,19 +175,14 @@ export default function DegreesGuide() {
                 <h3>Para ir más a fondo</h3>
                 <div className="th-folds">
                     <details className="th-fold">
-                        <summary>Grados con b o #: b3, #4, b7…</summary>
+                        <summary>La fórmula de esta escala</summary>
                         <div className="th-fold-body">
                             <p className="th-muted">
-                                Es el grado de la escala mayor, subido (<strong>#</strong>) o bajado (<strong>b</strong>)
-                                un semitono. Es la misma idea que la cualidad de los intervalos: la <strong>b3</strong> es
-                                una 3.ª menor y la <strong>3</strong> es una 3.ª mayor. Así se escribe la fórmula de
-                                cualquier escala o acorde sin depender de la tónica.
-                            </p>
-                            <p className="th-muted">
-                                La fórmula de esta escala es <strong>{scale.def.formula.join(' ')}</strong>:{' '}
+                                Es <strong>{scale.def.formula.join(' ')}</strong>. Cada b o # compara el grado con la
+                                escala mayor (se explica en «Cómo se construyen»):{' '}
                                 {minor
-                                    ? 'respecto a la mayor lleva bajados los grados 3, 6 y 7.'
-                                    : 'es la referencia con la que se comparan todas las demás, así que ninguno de sus grados lleva b ni #.'}
+                                    ? 'respecto a la mayor, la menor natural lleva bajados los grados 3, 6 y 7.'
+                                    : 'la mayor es la referencia, así que ninguno de sus grados lleva b ni #.'}
                             </p>
                         </div>
                     </details>

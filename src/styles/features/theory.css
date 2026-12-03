@@ -294,6 +294,21 @@
     color: #f0a08b;
 }
 
+.th-chip[data-character='perfect'] {
+    background: color-mix(in srgb, #3fb5a6 22%, transparent);
+    color: #7fe0d3;
+}
+
+.th-chip[data-character='imperfect'] {
+    background: color-mix(in srgb, #d9a93f 22%, transparent);
+    color: #f0cd7a;
+}
+
+.th-chip[data-character='dissonant'] {
+    background: color-mix(in srgb, #e0684a 22%, transparent);
+    color: #f0a08b;
+}
+
 .th-chords {
     display: flex;
     flex-wrap: wrap;

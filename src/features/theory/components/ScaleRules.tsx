@@ -60,7 +60,6 @@ export default function ScaleRules() {
     const altered = scale.def.formula.filter((t) => (parseDegree(t)?.alt ?? 0) !== 0);
     const present = new Set(scale.def.formula.map((t) => parseDegree(t)?.degree));
     const omitted = MAJOR_DEGREES.filter((n) => !present.has(n));
-    const total = scale.steps.reduce((a, b) => a + b, 0);
 
     const changes = [
         altered.length > 0 && `Respecto a la mayor, cambia: ${altered.join(' ')}.`,
@@ -141,10 +140,10 @@ export default function ScaleRules() {
                     <div>
                         <h3>Por fórmula</h3>
                         <p className="th-muted">
-                            Cada nota de la escala tiene un número, su <strong>grado</strong>: la tónica es el 1, la
-                            siguiente el 2, y así hasta el 7. La fórmula compara cada grado con la escala mayor: si la
-                            nota queda un semitono más abajo, el número lleva una <strong>b</strong>; si queda un
-                            semitono más arriba, un <strong>#</strong>.
+                            Cada nota de la escala tiene un número, su <strong>grado</strong> (se explica en «Grados»):
+                            la tónica es el 1, la siguiente el 2, y así hasta el 7. La fórmula compara cada grado con la
+                            escala mayor: si la nota queda un semitono más abajo, el número lleva una <strong>b</strong>;
+                            si queda un semitono más arriba, un <strong>#</strong>.
                         </p>
                         <p className="th-muted">
                             Mayor: <strong>1 2 3 4 5 6 7</strong>. Menor natural: <strong>1 2 b3 4 5 b6 b7</strong>.
@@ -182,47 +181,15 @@ export default function ScaleRules() {
                     changes.length > 0 && <p className="th-muted">{changes.join(' ')}</p>
                 )}
 
-                <details className="th-fold">
-                    <summary>Más datos de esta escala</summary>
-                    <div className="th-fold-body">
-                        <dl className="th-facts">
-                            <div><dt>Suma de los pasos</dt><dd>{total} semitonos</dd></div>
-                            <div>
-                                <dt>Notas distintas a la mayor</dt>
-                                <dd>{altered.length ? altered.join(' ') : 'Ninguna'}</dd>
-                            </div>
-                            <div>
-                                <dt>Grados que no tiene</dt>
-                                <dd>{omitted.length ? omitted.join(' ') : 'Ninguno'}</dd>
-                            </div>
-                        </dl>
-                    </div>
-                </details>
             </section>
 
             <section className="th-card">
-                <h2>Reglas para construir escalas</h2>
-                <ol className="th-rules">
-                    <li>
-                        <div>
-                            <strong>Una tónica y un patrón.</strong> Toda escala parte de una nota y sigue un patrón
-                            fijo de distancias. Cambiar la tónica traslada la escala; cambiar el patrón crea otra
-                            distinta.
-                        </div>
-                    </li>
-                    <li>
-                        <div>
-                            <strong>Cierran en la octava.</strong> Los pasos de una escala de siete notas suman siempre
-                            12 semitonos: al terminar vuelves a la tónica, una octava más arriba.
-                        </div>
-                    </li>
-                    <li>
-                        <div>
-                            <strong>Las demás salen de la mayor.</strong> Se parte de <strong>1 2 3 4 5 6 7</strong> y se
-                            cambia lo necesario: bajar el 3.º le da el color menor; subir el 4.º, el lidio.
-                        </div>
-                    </li>
-                </ol>
+                <h2>De la mayor salen las demás</h2>
+                <p className="th-muted">
+                    Para construir otra escala se parte de la fórmula de la mayor, <strong>1 2 3 4 5 6 7</strong>, y se
+                    cambia lo necesario: bajar el 3.º le da el color menor; subir el 4.º, el lidio. Cambiar la tónica
+                    traslada la escala; cambiar el patrón crea otra distinta.
+                </p>
 
                 <details className="th-fold">
                     <summary>Para ir más a fondo</summary>

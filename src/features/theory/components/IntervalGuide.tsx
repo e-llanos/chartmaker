@@ -12,12 +12,6 @@ import {
 import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
 
-const CHIP: Record<IntervalCharacter, string> = {
-    perfect: 'fn-T',
-    imperfect: 'fn-SD',
-    dissonant: 'fn-D',
-};
-
 const CHARACTERS: readonly IntervalCharacter[] = ['perfect', 'imperfect', 'dissonant'];
 
 /** Las siete notas con nombre, en el orden de la letra (C = 0 … B = 6). */
@@ -164,7 +158,7 @@ export default function IntervalGuide() {
             <section className="th-card">
                 <div className="th-int-head">
                     <h2>{info.name}</h2>
-                    <span className={`th-chip ${CHIP[info.character]}`}>{INTERVAL_CHARACTER_LABEL[info.character]}</span>
+                    <span className="th-chip" data-character={info.character}>{INTERVAL_CHARACTER_LABEL[info.character]}</span>
                 </div>
 
                 <dl className="th-facts">
