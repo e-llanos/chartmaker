@@ -6,6 +6,7 @@ import { buildChord, CHORD_GROUPS, CHORD_QUALITIES } from '@/domain/music/theory
 import { GROUP_INTRO, QUALITY_FEEL } from '../chord-guide';
 import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
+import { ViewLink } from './TheoryNav';
 
 export default function ChordTypes() {
     const [root, setRoot] = useState<string>('C');
@@ -38,6 +39,10 @@ export default function ChordTypes() {
                     <strong>Ojo con el 7.</strong> {formatChordSymbol(dominant.symbol, style)} lleva la séptima <em>menor</em> (
                     {dominant.notes.map((n) => fmt(n.name)).join(' ')}); la séptima <em>mayor</em> se escribe con maj7 (
                     {formatChordSymbol(major7.symbol, style)}: {major7.notes.map((n) => fmt(n.name)).join(' ')}). Suenan muy distinto.
+                </p>
+                <p className="th-muted">
+                    Para ver cualquiera de estos acordes en el piano o la guitarra, usa el{' '}
+                    <ViewLink to="chord-builder" />.
                 </p>
             </section>
 

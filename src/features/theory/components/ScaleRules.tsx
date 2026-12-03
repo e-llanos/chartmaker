@@ -6,6 +6,7 @@ import { buildScale, stepLabel, type BuiltScale } from '@/domain/music/theory/sc
 import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
 import ScalePicker from './ScalePicker';
+import { ViewLink } from './TheoryNav';
 
 const MAJOR_DEGREES = [1, 2, 3, 4, 5, 6, 7];
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
@@ -140,7 +141,7 @@ export default function ScaleRules() {
                     <div>
                         <h3>Por fórmula</h3>
                         <p className="th-muted">
-                            Cada nota de la escala tiene un número, su <strong>grado</strong> (se explica en «Grados»):
+                            Cada nota de la escala tiene un número, su <strong>grado</strong> (<ViewLink to="degrees" />):
                             la tónica es el 1, la siguiente el 2, y así hasta el 7. La fórmula compara cada grado con la
                             escala mayor: si la nota queda un semitono más abajo, el número lleva una <strong>b</strong>;
                             si queda un semitono más arriba, un <strong>#</strong>.
@@ -157,6 +158,9 @@ export default function ScaleRules() {
                 <h2>Prueba con otras escalas</h2>
                 <p className="th-muted">
                     Elige una escala y mira cómo cambia el patrón respecto a la mayor.
+                </p>
+                <p className="th-muted">
+                    Para ver cualquier escala sobre el piano o la guitarra, usa el <ViewLink to="scale-explorer" />.
                 </p>
                 <div className="th-controls">
                     <ScalePicker value={scaleId} onChange={setScaleId} />

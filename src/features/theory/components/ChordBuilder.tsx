@@ -11,6 +11,7 @@ import { useInstrument } from './useInstrument';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
 import OptionPicker from './OptionPicker';
+import { ViewLink } from './TheoryNav';
 import { CHORD_PICKER_GROUPS } from './pickerGroups';
 
 export default function ChordBuilder() {
@@ -38,6 +39,10 @@ export default function ChordBuilder() {
                 />
                 <NameStyleToggle value={style} onChange={setStyle} />
             </div>
+
+            <p className="th-muted">
+                Para entender qué estás viendo: <ViewLink to="chord-basics" /> y <ViewLink to="chord-types" />.
+            </p>
 
             {simpler && (
                 <SpellingNotice actionLabel={`Ver desde ${fmt(simpler.root)}`} onAction={() => setRoot(simpler.root)}>

@@ -16,6 +16,7 @@ import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
 import { ScaleIcon } from './TheoryIcons';
 import ToggleGroup from './ToggleGroup';
+import { ViewLink } from './TheoryNav';
 
 const FUNCTIONS: readonly DegreeFunction[] = ['T', 'SD', 'D'];
 
@@ -64,8 +65,8 @@ export default function DegreesGuide() {
                 </p>
                 <p className="th-muted">
                     La primera nota es la <strong>tónica</strong>, el grado 1: la nota «casa» que da nombre a la
-                    escala. {fmt(scale.root)} {modeName} tiene siete notas, así que sus grados van del 1 al 7. Cómo se
-                    arma una escala está en «Cómo se construyen».
+                    escala. {fmt(scale.root)} {modeName} tiene siete notas, así que sus grados van del 1 al 7.
+                    Cómo se arma una escala está en <ViewLink to="scale-rules" />.
                 </p>
 
                 <div className="th-chain" role="group" aria-label={`Grados de ${fmt(scale.root)} ${modeName}`}>
@@ -79,7 +80,7 @@ export default function DegreesGuide() {
 
                 <h3>Un grado es un intervalo</h3>
                 <p className="th-muted">
-                    El número del grado es el mismo número de los intervalos, medido desde la tónica. El grado 3 de{' '}
+                    El número del grado es el mismo de los intervalos (<ViewLink to="intervals" />), medido desde la tónica. El grado 3 de{' '}
                     {fmt(scale.root)} {modeName} es {fmt(third.name)}, porque {fmt(third.name)} está a una 3.ª{' '}
                     {thirdQuality} de {fmt(scale.root)}.
                     {minor
@@ -179,7 +180,7 @@ export default function DegreesGuide() {
                         <div className="th-fold-body">
                             <p className="th-muted">
                                 Es <strong>{scale.def.formula.join(' ')}</strong>. Cada b o # compara el grado con la
-                                escala mayor (se explica en «Cómo se construyen»):{' '}
+                                escala mayor (se explica en <ViewLink to="scale-rules" />):{' '}
                                 {minor
                                     ? 'respecto a la mayor, la menor natural lleva bajados los grados 3, 6 y 7.'
                                     : 'la mayor es la referencia, así que ninguno de sus grados lleva b ni #.'}
@@ -212,7 +213,7 @@ export default function DegreesGuide() {
                         <div className="th-fold-body">
                             <p className="th-muted">
                                 Sobre cada grado se puede armar un acorde. Los números romanos y las progresiones se
-                                explican en «Tonalidad y progresiones».
+                                explican en <ViewLink to="harmony" />
                             </p>
                         </div>
                     </details>

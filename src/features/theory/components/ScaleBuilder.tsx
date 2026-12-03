@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { containedChords, diatonicChords } from '@/domain/music/theory/chords';
 import { formatChordSymbol, formatNote, type NameStyle } from '@/domain/music/core';
 import { buildScale, modesOf, parentOf, stepLabel } from '@/domain/music/theory/scales';
+import { overAltered, simplerScale } from '@/domain/music/theory/spelling';
 import DiatonicTable from './DiatonicTable';
 import NameStyleToggle from './NameStyleToggle';
 import InstrumentControls from './InstrumentControls';
@@ -12,7 +13,7 @@ import { useInstrument } from './useInstrument';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
 import ScalePicker from './ScalePicker';
-import { overAltered, simplerScale } from '@/domain/music/theory/spelling';
+import { ViewLink } from './TheoryNav';
 
 export default function ScaleBuilder() {
     const [root, setRoot] = useState<string>('C');
@@ -38,6 +39,9 @@ export default function ScaleBuilder() {
                 <ScalePicker value={scaleId} onChange={setScaleId} />
                 <NameStyleToggle value={style} onChange={setStyle} />
             </div>
+            <p className="th-muted">
+                Para entender qué estás viendo: <ViewLink to="scale-rules" /> y <ViewLink to="degrees" />.
+            </p>
 
             {simpler && (
                 <SpellingNotice actionLabel={`Ver desde ${fmt(simpler.root)}`} onAction={() => setRoot(simpler.root)}>

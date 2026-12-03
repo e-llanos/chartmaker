@@ -16,6 +16,7 @@ import ToggleGroup from './ToggleGroup';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
 import OptionPicker from './OptionPicker';
+import { ViewLink } from './TheoryNav';
 import { CHORD_PICKER_GROUPS, SCALE_PICKER_GROUPS } from './pickerGroups';
 
 type Highlight = 'all' | 'scale' | 'chord';
@@ -84,6 +85,10 @@ export default function NotesExplorer() {
                     />
                 )}
             </div>
+
+            <p className="th-muted">
+                Para entender qué estás viendo: <ViewLink to="notes-basics" />.
+            </p>
 
             <div className="th-controls">
                 <ToggleGroup

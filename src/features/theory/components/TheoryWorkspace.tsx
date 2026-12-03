@@ -17,6 +17,7 @@ import ScaleRules from './ScaleRules';
 import SymbolsGuide from './SymbolsGuide';
 import TheorySidebar from './TheorySidebar';
 import NotesGuide from './NotesGuide';
+import { TheoryNavProvider } from './TheoryNav';
 import { useIsMobile } from './useIsMobile';
 
 interface TheoryWorkspaceProps {
@@ -60,6 +61,7 @@ export default function TheoryWorkspace({ initialView, initialOpen }: TheoryWork
         setView(next);
         setDrawer(false);
         syncUrl(next);
+        window.scrollTo({ top: 0 });
     }
 
     function toggleSide() {
@@ -80,57 +82,59 @@ export default function TheoryWorkspace({ initialView, initialOpen }: TheoryWork
     const trail = ['Teoría', groupLabel(def.group), def.label];
 
     return (
-        <div className="th-layout" data-sidebar={open ? 'open' : 'closed'} data-drawer={drawer ? 'open' : 'closed'}>
-            {drawer && <div className="th-backdrop" onClick={() => setDrawer(false)} aria-hidden="true" />}
-            <TheorySidebar view={view} onSelect={select} />
+        <TheoryNavProvider value={select}>
+            <div className="th-layout" data-sidebar={open ? 'open' : 'closed'} data-drawer={drawer ? 'open' : 'closed'}>
+                {drawer && <div className="th-backdrop" onClick={() => setDrawer(false)} aria-hidden="true" />}
+                <TheorySidebar view={view} onSelect={select} />
 
-            <section className="th-content">
-                <div className="th-bar">
-                    <button
-                        type="button"
-                        className="th-bar-btn"
-                        onClick={toggleSide}
-                        aria-expanded={visible}
-                        aria-controls="th-side"
-                        aria-label={toggleLabel}
-                        title={toggleLabel}
-                    >
-                        {visible
-                            ? <LuPanelLeftClose size={18} aria-hidden="true" />
-                            : <LuPanelLeftOpen size={18} aria-hidden="true" />}
-                    </button>
-                    <span className="th-bar-sep" aria-hidden="true" />
-                    <nav className="th-crumbs" aria-label="Ubicación">
-                        {trail.map((label, i) => (
-                            <Fragment key={label}>
-                                {i > 0 && <LuChevronRight size={14} aria-hidden="true" />}
-                                {i === trail.length - 1
-                                    ? <span className="is-current" aria-current="page">{label}</span>
-                                    : <span>{label}</span>}
-                            </Fragment>
-                        ))}
-                    </nav>
-                </div>
+                <section className="th-content">
+                    <div className="th-bar">
+                        <button
+                            type="button"
+                            className="th-bar-btn"
+                            onClick={toggleSide}
+                            aria-expanded={visible}
+                            aria-controls="th-side"
+                            aria-label={toggleLabel}
+                            title={toggleLabel}
+                        >
+                            {visible
+                                ? <LuPanelLeftClose size={18} aria-hidden="true" />
+                                : <LuPanelLeftOpen size={18} aria-hidden="true" />}
+                        </button>
+                        <span className="th-bar-sep" aria-hidden="true" />
+                        <nav className="th-crumbs" aria-label="Ubicación">
+                            {trail.map((label, i) => (
+                                <Fragment key={label}>
+                                    {i > 0 && <LuChevronRight size={14} aria-hidden="true" />}
+                                    {i === trail.length - 1
+                                        ? <span className="is-current" aria-current="page">{label}</span>
+                                        : <span>{label}</span>}
+                                </Fragment>
+                            ))}
+                        </nav>
+                    </div>
 
-                <header className="theory-header">
-                    <h1>Teoría musical</h1>
-                    <p>Escalas, acordes, armonía y la simbología que usan los charts, con herramientas para construirlos en cualquier tonalidad.</p>
-                </header>
+                    <header className="theory-header">
+                        <h1>Teoría musical</h1>
+                        <p>Escalas, acordes, armonía y la simbología que usan los charts, con herramientas para construirlos en cualquier tonalidad.</p>
+                    </header>
 
-                <Panel id="notes-basics" view={view}><NotesGuide /></Panel>
-                <Panel id="intervals" view={view}><IntervalGuide /></Panel>
-                <Panel id="scale-rules" view={view}><ScaleRules /></Panel>
-                <Panel id="degrees" view={view}><DegreesGuide /></Panel>
-                <Panel id="chord-basics" view={view}><ChordBasics /></Panel>
-                <Panel id="chord-types" view={view}><ChordTypes /></Panel>
-                <Panel id="chord-inversions" view={view}><ChordInversions /></Panel>
-                <Panel id="chord-voicing" view={view}><ChordVoicing /></Panel>
-                <Panel id="harmony" view={view}><HarmonyGuide /></Panel>
-                <Panel id="symbols" view={view}><SymbolsGuide /></Panel>
-                <Panel id="scale-explorer" view={view}><ScaleBuilder /></Panel>
-                <Panel id="chord-builder" view={view}><ChordBuilder /></Panel>
-                <Panel id="notes-instrument" view={view}><NotesExplorer /></Panel>
-            </section>
-        </div>
+                    <Panel id="notes-basics" view={view}><NotesGuide /></Panel>
+                    <Panel id="intervals" view={view}><IntervalGuide /></Panel>
+                    <Panel id="scale-rules" view={view}><ScaleRules /></Panel>
+                    <Panel id="degrees" view={view}><DegreesGuide /></Panel>
+                    <Panel id="chord-basics" view={view}><ChordBasics /></Panel>
+                    <Panel id="chord-types" view={view}><ChordTypes /></Panel>
+                    <Panel id="chord-inversions" view={view}><ChordInversions /></Panel>
+                    <Panel id="chord-voicing" view={view}><ChordVoicing /></Panel>
+                    <Panel id="harmony" view={view}><HarmonyGuide /></Panel>
+                    <Panel id="symbols" view={view}><SymbolsGuide /></Panel>
+                    <Panel id="scale-explorer" view={view}><ScaleBuilder /></Panel>
+                    <Panel id="chord-builder" view={view}><ChordBuilder /></Panel>
+                    <Panel id="notes-instrument" view={view}><NotesExplorer /></Panel>
+                </section>
+            </div>
+        </TheoryNavProvider>
     );
 }

@@ -12,6 +12,7 @@ import OptionPicker from './OptionPicker';
 import { CHORD_PICKER_GROUPS } from './pickerGroups';
 import RootPicker from './RootPicker';
 import ToggleGroup from './ToggleGroup';
+import { ViewLink } from './TheoryNav';
 
 export default function ChordInversions() {
     const [root, setRoot] = useState<string>('C');
@@ -107,6 +108,13 @@ export default function ChordInversions() {
                     <li><strong>Otro color.</strong> La primera inversión suena más ligera; la segunda suena menos firme y suele pedir resolver.</li>
                     <li><strong>Comodidad.</strong> Según el instrumento, una inversión puede ser mucho más fácil de tocar que la posición fundamental.</li>
                 </ul>
+            </section>
+
+            <section className="th-card">
+                <p className="th-muted">
+                    Siguiente: <ViewLink to="chord-voicing" />. Para ver los acordes en el instrumento, usa el{' '}
+                    <ViewLink to="chord-builder" />.
+                </p>
             </section>
 
             <div className="th-folds">

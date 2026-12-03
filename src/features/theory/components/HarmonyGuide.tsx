@@ -19,6 +19,7 @@ import { MoonIcon, SunIcon } from './TheoryIcons';
 import ToggleGroup from './ToggleGroup';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
+import { ViewLink } from './TheoryNav';
 
 const FUNCTIONS: HarmonicFunction[] = ['T', 'SD', 'D'];
 
@@ -103,6 +104,7 @@ export default function HarmonyGuide() {
                     <strong>armadura</strong> son los ♯ o ♭ que van fijos al inicio de la partitura e indican en qué
                     tonalidad estás. Cada tonalidad mayor tiene una <strong>relativa menor</strong> con las mismas
                     notas, por ejemplo {fmt('C')} mayor y {fmt('A')} menor.
+                    La escala se explica en <ViewLink to="scale-rules" />.
                 </p>
             </section>
 
@@ -162,8 +164,8 @@ export default function HarmonyGuide() {
             <section className="th-card">
                 <h3>Funciones armónicas</h3>
                 <p className="th-muted">
-                    Son los tres papeles que ya viste en «Grados»: reposo, movimiento y tensión. Su nombre técnico es
-                    tónica, subdominante y dominante. La música suele moverse entre ellos.
+                    Son los tres papeles que ya viste en <ViewLink to="degrees" />: reposo, movimiento y tensión.
+                    Su nombre técnico es tónica, subdominante y dominante. La música suele moverse entre ellos.
                 </p>
                 <div className="th-grid">
                     {FUNCTIONS.map((fn) => (

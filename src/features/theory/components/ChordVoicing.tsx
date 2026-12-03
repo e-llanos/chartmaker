@@ -14,6 +14,7 @@ import OptionPicker from './OptionPicker';
 import { CHORD_PICKER_GROUPS } from './pickerGroups';
 import RootPicker from './RootPicker';
 import ToggleGroup from './ToggleGroup';
+import { ViewLink } from './TheoryNav';
 import { useInstrument } from './useInstrument';
 
 const DOUBLING_LABEL = { safe: 'Segura', careful: 'Con cuidado', avoid: 'Mejor evitar' } as const;
@@ -171,6 +172,13 @@ export default function ChordVoicing() {
                 )}
                 <p className="th-muted">
                     ¿Cuál usar? El que mejor explique el contexto: el que parte de la nota que suena en el bajo o la que hace de «hogar» en ese momento.
+                </p>
+            </section>
+
+            <section className="th-card">
+                <p className="th-muted">
+                    Si te falta repasar cómo se arma un acorde, vuelve a <ViewLink to="chord-basics" />. Para
+                    probarlo en el instrumento, usa el <ViewLink to="chord-builder" />.
                 </p>
             </section>
 

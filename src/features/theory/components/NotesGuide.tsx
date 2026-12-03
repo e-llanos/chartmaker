@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react';
 import { formatNote, parseNote, type NameStyle } from '@/domain/music/core';
 import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
+import { ViewLink } from './TheoryNav';
 
 /** Las siete notas con nombre, en orden. */
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
@@ -126,8 +127,8 @@ export default function NotesGuide() {
                     <li>Un mismo sonido puede tener dos nombres (enarmonía).</li>
                 </ul>
                 <p className="th-muted">
-                    Siguiente: los <strong>intervalos</strong>, que miden la distancia entre dos notas. Para ver las
-                    notas sobre un piano o un mástil, usa <strong>Notas en el instrumento</strong> en Herramientas.
+                    Siguiente: <ViewLink to="intervals" />, que miden la distancia entre dos notas. Para ver las notas
+                    sobre un piano o un mástil, usa <ViewLink to="notes-instrument" />.
                 </p>
             </section>
         </div>

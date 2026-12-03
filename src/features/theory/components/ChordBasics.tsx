@@ -7,6 +7,7 @@ import { roleName, stackSteps } from '@/domain/music/theory/chord-study';
 import { buildScale } from '@/domain/music/theory/scales';
 import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
+import { ViewLink } from './TheoryNav';
 
 const TRIADS = [
     { id: 'maj', third: 'Mayor', fifth: 'Justa', feel: 'Luminoso y estable' },
@@ -88,6 +89,9 @@ export default function ChordBasics() {
                     <li><span><strong>Tercera.</strong> La del medio: decide si el acorde suena mayor o menor.</span></li>
                     <li><span><strong>Quinta.</strong> La que cierra: le da firmeza.</span></li>
                 </ol>
+                <p className="th-callout">
+                    Pruébalo con cualquier acorde en el <ViewLink to="chord-builder" />.
+                </p>
             </section>
 
             <section className="th-card th-intro">
@@ -95,7 +99,7 @@ export default function ChordBasics() {
                 <p className="th-lead">Una tríada es un acorde de tres notas. Hay cuatro, y solo cambia el tamaño de las terceras.</p>
                 <p className="th-muted">
                     Para compararlas medimos los saltos en <strong>semitonos</strong> (la distancia más pequeña entre
-                    dos notas, que se explica en «Las notas»).
+                    dos notas, que se explica en <ViewLink to="notes-basics" />).
                 </p>
                 <div className="th-table-wrap">
                     <table className="th-table">
@@ -131,7 +135,7 @@ export default function ChordBasics() {
                 <Chain notes={seventh.notes} fmt={fmt} between={() => '3.ª'} />
                 <p className="th-muted">
                     Este es {formatChordSymbol(seventh.symbol, style)}: la tríada mayor más una tercera encima. Los distintos tipos
-                    de séptimas, novenas y otros colores están en la sección <strong>Tipos de acorde</strong>.
+                    de séptimas, novenas y otros colores están en <ViewLink to="chord-types" />.
                 </p>
             </section>
 
@@ -141,8 +145,7 @@ export default function ChordBasics() {
                     <div className="th-fold-body">
                         <p className="th-muted">
                             Raíz y quinta, sin tercera, forman un acorde de quinta: {formatChordSymbol(`${root}5`, style)}.
-                            No es mayor ni menor porque falta la nota que lo decide. Se explica en <strong>Tipos de
-                                acorde</strong>.
+                            No es mayor ni menor porque falta la nota que lo decide. Se explica en <ViewLink to="chord-types" />.
                         </p>
                     </div>
                 </details>
@@ -161,7 +164,7 @@ export default function ChordBasics() {
                     <div className="th-fold-body">
                         <p className="th-muted">
                             La raíz es la nota que da nombre al acorde; la más grave es la que suena abajo. Suelen coincidir, y cuando
-                            no, el acorde está <strong>invertido</strong>. Lo vemos en la sección de Inversiones.
+                            no, el acorde está <strong>invertido</strong>. Lo vemos en <ViewLink to="chord-inversions" />.
                         </p>
                     </div>
                 </details>
