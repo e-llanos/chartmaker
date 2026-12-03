@@ -94,8 +94,8 @@ export default function ChordBasics() {
                 <h3>3. Las cuatro tríadas</h3>
                 <p className="th-lead">Una tríada es un acorde de tres notas. Hay cuatro, y solo cambia el tamaño de las terceras.</p>
                 <p className="th-muted">
-                    Para compararlas medimos los saltos en <strong>semitonos</strong>: el semitono es la distancia más pequeña
-                    entre dos notas (dos teclas vecinas del piano, o un traste de diferencia en la guitarra).
+                    Para compararlas medimos los saltos en <strong>semitonos</strong> (la distancia más pequeña entre
+                    dos notas, que se explica en «Las notas»).
                 </p>
                 <div className="th-table-wrap">
                     <table className="th-table">
@@ -140,9 +140,9 @@ export default function ChordBasics() {
                     <summary>¿Qué pasa con solo dos notas?</summary>
                     <div className="th-fold-body">
                         <p className="th-muted">
-                            Raíz y quinta, sin tercera, forman un «acorde de quinta» (power chord en inglés), y se escribe con un 5:
-                            {' '}{formatChordSymbol(`${root}5`, style)}. No es mayor ni menor, porque falta la nota que lo decide. Se usa mucho en
-                            el rock con distorsión, donde las terceras suenan turbias. Lo encuentras en la sección <strong>Tipos de acorde</strong>.
+                            Raíz y quinta, sin tercera, forman un acorde de quinta: {formatChordSymbol(`${root}5`, style)}.
+                            No es mayor ni menor porque falta la nota que lo decide. Se explica en <strong>Tipos de
+                                acorde</strong>.
                         </p>
                     </div>
                 </details>

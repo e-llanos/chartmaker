@@ -176,14 +176,6 @@ export default function ChordVoicing() {
 
             <div className="th-folds">
                 <details className="th-fold">
-                    <summary>¿Y si dos notas suenan exactamente a la misma altura?</summary>
-                    <div className="th-fold-body">
-                        <p className="th-muted">
-                            Es un unísono: no añade una nota nueva, solo suena con más fuerza o con un efecto de coro. El acorde no cambia.
-                        </p>
-                    </div>
-                </details>
-                <details className="th-fold">
                     <summary>¿Y si toco solo dos notas del acorde?</summary>
                     <div className="th-fold-body">
                         <p className="th-muted">
