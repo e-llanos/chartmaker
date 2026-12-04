@@ -55,36 +55,6 @@
     height: 14px;
 }
 
-/* ---------- Selectores desplegables ---------- */
-.th-select {
-    appearance: none;
-    height: 38px;
-    min-width: 170px;
-    padding: 0 34px 0 12px;
-    border: 1px solid var(--cm-border);
-    border-radius: 8px;
-    background-color: var(--cm-bg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9acb4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 16px;
-    color: var(--cm-text);
-    font: inherit;
-    font-size: 0.9rem;
-    line-height: normal;
-    cursor: pointer;
-}
-
-.th-select:hover {
-    border-color: var(--cm-dim);
-}
-
-.th-select option,
-.th-select optgroup {
-    background: var(--cm-card);
-    color: var(--cm-text);
-}
-
 /* ---------- Botones de opción con icono ---------- */
 .th-toggle {
     display: inline-flex;
@@ -283,31 +253,20 @@
     font-size: 0.85rem;
 }
 
-.th-chip.fn-T {
-    background: color-mix(in srgb, #3fb5a6 22%, transparent);
-    color: #7fe0d3;
-}
-
-.th-chip.fn-SD {
-    background: color-mix(in srgb, #d9a93f 22%, transparent);
-    color: #f0cd7a;
-}
-
-.th-chip.fn-D {
-    background: color-mix(in srgb, #e0684a 22%, transparent);
-    color: #f0a08b;
-}
-
+/* Función armónica y carácter de intervalo comparten paleta: verde azulado / ámbar / coral */
+.th-chip.fn-T,
 .th-chip[data-character='perfect'] {
     background: color-mix(in srgb, #3fb5a6 22%, transparent);
     color: #7fe0d3;
 }
 
+.th-chip.fn-SD,
 .th-chip[data-character='imperfect'] {
     background: color-mix(in srgb, #d9a93f 22%, transparent);
     color: #f0cd7a;
 }
 
+.th-chip.fn-D,
 .th-chip[data-character='dissonant'] {
     background: color-mix(in srgb, #e0684a 22%, transparent);
     color: #f0a08b;
@@ -868,171 +827,6 @@
     vertical-align: middle;
 }
 
-
-/* ---------- Selector de escalas ---------- */
-.th-scale-trigger {
-    display: flex;
-    align-items: center;
-    min-width: 220px;
-    text-align: left;
-}
-
-.th-scale-trigger span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.th-scale-dialog {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    width: 360px;
-    max-width: calc(100vw - 24px);
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--cm-border);
-    border-radius: 14px;
-    background: var(--cm-card);
-    color: var(--cm-text);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-
-.th-scale-dialog[open] {
-    display: flex;
-    flex-direction: column;
-}
-
-.th-scale-dialog::backdrop {
-    background: transparent;
-}
-
-.th-scale-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px;
-    border-bottom: 1px solid var(--cm-border);
-}
-
-.th-scale-search {
-    flex: 1;
-    min-width: 0;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid var(--cm-border);
-    border-radius: 8px;
-    background: var(--cm-bg);
-    color: var(--cm-text);
-    font: inherit;
-    font-size: 0.9rem;
-}
-
-.th-scale-search:focus-visible {
-    outline: 2px solid var(--cm-accent);
-    outline-offset: 1px;
-}
-
-/* "Cerrar" solo se ve en móvil, donde el panel es una hoja inferior */
-.th-scale-close {
-    display: none;
-    height: 34px;
-    padding: 0 0.9rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--cm-accent);
-    color: #fff;
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.th-scale-list {
-    flex: 1;
-    min-height: 0;
-    padding: 0 6px 8px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--cm-dim) 45%, transparent) transparent;
-}
-
-.th-scale-group {
-    position: sticky;
-    top: 0;
-    margin: 0;
-    padding: 10px 8px 4px;
-    background: var(--cm-card);
-    color: var(--cm-dim);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.th-scale-item {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--cm-text);
-    font: inherit;
-    font-size: 0.9rem;
-    text-align: left;
-    cursor: pointer;
-}
-
-.th-scale-item:hover,
-.th-scale-item:focus-visible {
-    background: color-mix(in srgb, var(--cm-accent) 14%, transparent);
-    color: #fff;
-    outline: none;
-}
-
-.th-scale-item[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--cm-accent) 24%, transparent);
-    color: #fff;
-    font-weight: 600;
-}
-
-.th-scale-formula {
-    color: var(--cm-dim);
-    font-size: 0.72rem;
-    font-weight: 400;
-    white-space: nowrap;
-}
-
-.th-scale-empty {
-    padding: 18px 8px;
-    text-align: center;
-}
-
-@media (max-width: 720px) {
-    .th-scale-dialog {
-        inset: auto 0 0 0;
-        width: 100%;
-        max-width: none;
-        max-height: 80dvh;
-        border-width: 1px 0 0;
-        border-radius: 18px 18px 0 0;
-    }
-
-    .th-scale-dialog::backdrop {
-        background: rgba(0, 0, 0, 0.55);
-    }
-
-    .th-scale-close {
-        display: inline-flex;
-        align-items: center;
-    }
-}
-
 /* ---------- Bloques de texto compartidos ---------- */
 .th-cols {
     display: grid;
@@ -1214,7 +1008,6 @@
 
 /* Frase de entrada: lo primero que se lee en cada tema */
 .th-lead {
-    max-width: 70ch;
     margin: 0;
     color: #fff;
     font-size: 1.02rem;
@@ -1438,26 +1231,6 @@ body:has(.navbar) .th-layout {
     color: var(--cm-text-strong);
 }
 
-/* Escalas activa, pero la seleccionada es una de sus subsecciones */
-.th-side-link.has-sub[aria-current='true'] {
-    color: var(--cm-text-strong);
-    font-weight: 600;
-}
-
-.th-side-sub {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 0 0 6px 18px;
-    padding-left: 8px;
-    border-left: 1px solid var(--cm-border);
-}
-
-.th-side-link.is-sub {
-    padding: 7px 10px;
-    font-size: 0.88rem;
-}
-
 /* ---------- Contenido: ocupa todo el ancho que deja el panel ---------- */
 .th-content {
     display: grid;
@@ -1468,12 +1241,20 @@ body:has(.navbar) .th-layout {
     padding: 18px 24px 40px;
 }
 
-/* Barra de ubicación */
+/* Barra de ubicación: queda fija arriba mientras se lee */
 .th-bar {
+    position: sticky;
+    top: var(--th-top);
+    z-index: 4;
     display: flex;
     align-items: center;
     gap: 12px;
     min-height: 38px;
+    /* ocupa todo el ancho del contenido para tapar lo que pasa por debajo */
+    margin: -18px -24px 0;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--cm-border);
+    background: var(--cm-bg);
 }
 
 .th-bar-btn {
@@ -1550,6 +1331,11 @@ body:has(.navbar) .th-layout {
         padding: 14px 12px 32px;
     }
 
+    /* Sin navbar arriba en móvil, la barra de migas se pega al borde */
+    body:has(.navbar) .th-layout {
+        --th-top: 0px;
+    }
+
     .th-layout,
     .th-layout[data-sidebar='closed'] {
         grid-template-columns: minmax(0, 1fr);
@@ -1562,7 +1348,10 @@ body:has(.navbar) .th-layout {
         width: min(300px, 82vw);
         height: 100dvh;
         align-self: stretch;
-        padding-top: calc(var(--topbar-h, 56px) + 8px);
+        /* arriba: sin barra superior; abajo: sitio para la barra inferior y la del navegador */
+        padding-top: calc(env(safe-area-inset-top) + 16px);
+        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 24px);
+        overscroll-behavior: contain;
         background: var(--cm-bg);
         transform: translateX(-100%);
         visibility: hidden;
@@ -1582,6 +1371,11 @@ body:has(.navbar) .th-layout {
         inset: 0;
         z-index: 64;
         background: rgba(0, 0, 0, 0.5);
+    }
+
+    .th-bar {
+        margin: -14px -12px 0;
+        padding: 10px 12px;
     }
 }
 
@@ -1756,7 +1550,6 @@ body:has(.navbar) .th-layout {
     min-width: 0;
     overflow-wrap: anywhere;
 }
-
 
 .th-menu-hint {
     flex-shrink: 0;
