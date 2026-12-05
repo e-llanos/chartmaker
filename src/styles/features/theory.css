@@ -58,6 +58,8 @@
 /* ---------- Botones de opción con icono ---------- */
 .th-toggle {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 3px;
     padding: 3px;
     border: 1px solid var(--cm-border);
@@ -1241,6 +1243,14 @@ body:has(.navbar) .th-layout {
     padding: 18px 24px 40px;
 }
 
+/* Ningún contenido ancho debe ensanchar la página: los hijos pueden encogerse */
+.th-content>*,
+.th-panel,
+.th-card,
+.th-field {
+    min-width: 0;
+}
+
 /* Barra de ubicación: queda fija arriba mientras se lee */
 .th-bar {
     position: sticky;
@@ -1664,4 +1674,47 @@ body:has(.navbar) .th-layout {
 .th-card-body {
     display: grid;
     gap: 2px;
+}
+
+/* Tablas que en móvil pasan a tarjetas (cada fila, un bloque con sus campos) */
+@media (max-width: 720px) {
+    .th-table.stack thead {
+        position: absolute;
+        left: -9999px;
+    }
+
+    .th-table.stack,
+    .th-table.stack tbody,
+    .th-table.stack tr,
+    .th-table.stack td {
+        display: block;
+    }
+
+    .th-table.stack tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--cm-border);
+    }
+
+    .th-table.stack td {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        padding: 4px 0;
+        border: 0;
+    }
+
+    .th-table.stack td::before {
+        content: attr(data-label);
+        flex: 0 0 92px;
+        color: var(--cm-dim);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .th-table.stack td .th-chain {
+        flex: 1;
+        min-width: 0;
+    }
 }

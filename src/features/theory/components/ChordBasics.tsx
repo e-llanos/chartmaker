@@ -102,7 +102,7 @@ export default function ChordBasics() {
                     dos notas, que se explica en <ViewLink to="notes-basics" />).
                 </p>
                 <div className="th-table-wrap">
-                    <table className="th-table">
+                    <table className="th-table stack">
                         <thead>
                             <tr><th>Tríada</th><th>Notas y saltos</th><th>Tercera</th><th>Quinta</th><th>Suena</th></tr>
                         </thead>
@@ -112,11 +112,11 @@ export default function ChordBasics() {
                                 if (!c) return null;
                                 return (
                                     <tr key={t.id}>
-                                        <td><strong>{formatChordSymbol(c.symbol, style)}</strong> <span className="th-dim">{c.quality.name}</span></td>
-                                        <td><Chain notes={c.notes} fmt={fmt} /></td>
-                                        <td>{t.third}</td>
-                                        <td>{t.fifth}</td>
-                                        <td className="th-dim">{t.feel}</td>
+                                        <td data-label="Tríada"><strong>{formatChordSymbol(c.symbol, style)}</strong> <span className="th-dim">{c.quality.name}</span></td>
+                                        <td data-label="Notas y saltos"><Chain notes={c.notes} fmt={fmt} /></td>
+                                        <td data-label="Tercera">{t.third}</td>
+                                        <td data-label="Quinta">{t.fifth}</td>
+                                        <td data-label="Suena" className="th-dim">{t.feel}</td>
                                     </tr>
                                 );
                             })}
