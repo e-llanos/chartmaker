@@ -78,26 +78,26 @@ export default function ChordInversions() {
 
             <section className="th-card">
                 <h2>Todas las inversiones de {base}</h2>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead>
-                            <tr><th>Inversión</th><th>Bajo</th><th>Cifrado</th><th>Bajo cifrado</th></tr>
-                        </thead>
-                        <tbody>
-                            {chord.notes.map((note, i) => (
-                                <tr key={i} className={i === inv ? 'active' : undefined}>
-                                    <td>
-                                        <button type="button" className="th-link" onClick={() => setInversion(i)}>
-                                            {INVERSION_LABELS[i]}
-                                        </button>
-                                    </td>
-                                    <td>{fmt(note.name)} <span className="th-dim">({roleName(note.degree).toLowerCase()})</span></td>
-                                    <td><strong>{withBass(i)}</strong></td>
-                                    <td className="th-dim">{figuredBass(chord, i) ?? '—'}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                <div className="th-invs" role="group" aria-label={`Inversiones de ${base}`}>
+                    {chord.notes.map((note, i) => (
+                        <button
+                            key={i}
+                            type="button"
+                            className="th-inv"
+                            aria-pressed={i === inv}
+                            onClick={() => setInversion(i)}
+                        >
+                            <span className="th-inv-name">{INVERSION_LABELS[i]}</span>
+                            <strong className="th-inv-symbol">{withBass(i)}</strong>
+                            <span className="th-inv-line">
+                                Bajo: <strong>{fmt(note.name)}</strong>{' '}
+                                <span className="th-dim">({roleName(note.degree).toLowerCase()})</span>
+                            </span>
+                            <span className="th-inv-line">
+                                Bajo cifrado: <strong>{figuredBass(chord, i) ?? '—'}</strong>
+                            </span>
+                        </button>
+                    ))}
                 </div>
             </section>
 

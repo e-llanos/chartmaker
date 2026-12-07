@@ -67,6 +67,11 @@
     background: var(--cm-bg);
 }
 
+/* El grupo de botones mide lo que sus opciones, aunque el campo se estire (por ejemplo, dentro de una tarjeta) */
+.th-field>.th-toggle {
+    align-self: flex-start;
+}
+
 .th-toggle-btn {
     display: inline-flex;
     align-items: center;
@@ -1894,6 +1899,65 @@ body:has(.navbar) .th-layout {
 /* En cada tarjeta, la frase final se queda abajo aunque las notas ocupen distinto número de filas */
 .th-quality-feel {
     margin-top: auto;
+}
+
+/* ---------- Inversiones como tarjetas seleccionables ---------- */
+.th-invs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 10px;
+}
+
+.th-inv {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--cm-border);
+    border-radius: 10px;
+    background: var(--cm-bg);
+    color: var(--cm-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.th-inv:hover {
+    border-color: var(--cm-dim);
+}
+
+.th-inv:focus-visible {
+    outline: 2px solid var(--cm-focus);
+    outline-offset: 2px;
+}
+
+.th-inv[aria-pressed='true'] {
+    border-color: var(--cm-accent);
+    background: color-mix(in srgb, var(--cm-accent) 18%, var(--cm-bg));
+}
+
+.th-inv-name {
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.th-inv-symbol {
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1.1;
+}
+
+.th-inv-line {
+    font-size: 0.9rem;
+}
+
+.th-inv-line strong {
+    color: #fff;
 }
 
 /* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
