@@ -582,6 +582,72 @@
     border-color: #e0684a;
 }
 
+/* ---------- Grados como tarjetas ---------- */
+.th-degrees {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+}
+
+.th-degree {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px 14px;
+    border: 1px solid var(--cm-border);
+    border-top: 3px solid var(--cm-border);
+    border-radius: 10px;
+    background: var(--cm-bg);
+}
+
+.th-degree.fn-T {
+    border-top-color: #3fb5a6;
+}
+
+.th-degree.fn-SD {
+    border-top-color: #d9a93f;
+}
+
+.th-degree.fn-D {
+    border-top-color: #e0684a;
+}
+
+.th-degree header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+}
+
+.th-degree-note {
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.th-degree-num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.th-degree h4 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.th-degree .th-chip {
+    margin: 0;
+}
+
+.th-degree p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
 /* ---------- Mástil de guitarra ---------- */
 .fb-wrap {
     overflow-x: auto;

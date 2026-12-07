@@ -107,29 +107,23 @@ export default function DegreesGuide() {
                 </ul>
 
                 <h3>Los grados de {fmt(scale.root)} {modeName}</h3>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead>
-                            <tr><th>Grado</th><th>Nombre</th><th>Se siente como</th><th>Nota</th><th>Qué hace</th></tr>
-                        </thead>
-                        <tbody>
-                            {DEGREE_GUIDE.map((d, i) => {
-                                const n = scale.notes[i];
-                                return (
-                                    <tr key={d.degree}>
-                                        <td>
-                                            <strong>{n?.degree ?? d.degree}</strong>{' '}
-                                            <span className="th-dim">({d.roman})</span>
-                                        </td>
-                                        <td><strong>{nameOf(d)}</strong></td>
-                                        <td><span className={`th-chip fn-${d.fn}`}>{DEGREE_FUNCTION_LABEL[d.fn]}</span></td>
-                                        <td><strong>{n ? fmt(n.name) : ''}</strong></td>
-                                        <td className="th-dim">{d.text[mode].summary}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="th-degrees" role="list" aria-label={`Grados de ${fmt(scale.root)} ${modeName}`}>
+                    {DEGREE_GUIDE.map((d, i) => {
+                        const n = scale.notes[i];
+                        return (
+                            <article key={d.degree} role="listitem" className={`th-degree fn-${d.fn}`}>
+                                <header>
+                                    <strong className="th-degree-note">{n ? fmt(n.name) : ''}</strong>
+                                    <span className="th-degree-num">
+                                        {n?.degree ?? d.degree} <span className="th-dim">({d.roman})</span>
+                                    </span>
+                                </header>
+                                <h4>{nameOf(d)}</h4>
+                                <span className={`th-chip fn-${d.fn}`}>{DEGREE_FUNCTION_LABEL[d.fn]}</span>
+                                <p className="th-muted">{d.text[mode].summary}</p>
+                            </article>
+                        );
+                    })}
                 </div>
                 <p className="th-muted">
                     Entre paréntesis, el número romano de cada grado: otra forma de escribirlos, que se usa con los
