@@ -1828,7 +1828,7 @@ body:has(.navbar) .th-layout {
 }
 
 
-/* ---------- Tarjetas de acorde (tríadas y tipos de acorde) ---------- */
+/* ---------- Tarjetas con borde de color (grados, y notas que se pueden quitar de un acorde) ---------- */
 .th-triads,
 .th-qualities {
     display: grid;

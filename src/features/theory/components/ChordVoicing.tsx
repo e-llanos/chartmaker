@@ -113,23 +113,20 @@ export default function ChordVoicing() {
                 <p className="th-muted">
                     Con pocas cuerdas o dedos hay que dejar alguna nota fuera. No todas valen lo mismo:
                 </p>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead><tr><th>Nota</th><th>Función</th><th>¿Se puede quitar?</th><th>Por qué</th></tr></thead>
-                        <tbody>
-                            {base.map((note, i) => {
-                                const a = omissionAdvice(note);
-                                return (
-                                    <tr key={i}>
-                                        <td><strong>{fmt(note.name)}</strong></td>
-                                        <td>{roleName(note.degree)}</td>
-                                        <td><span className={`th-chip ${OMISSION_CLASS[a.verdict]}`}>{OMISSION_LABEL[a.verdict]}</span></td>
-                                        <td className="th-dim">{a.text}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="th-degrees" role="list" aria-label="Qué nota se puede quitar">
+                    {base.map((note, i) => {
+                        const a = omissionAdvice(note);
+                        return (
+                            <article key={i} role="listitem" className={`th-degree ${OMISSION_CLASS[a.verdict]}`}>
+                                <header>
+                                    <strong className="th-degree-note">{fmt(note.name)}</strong>
+                                    <span className="th-degree-num">{roleName(note.degree)}</span>
+                                </header>
+                                <span className={`th-chip ${OMISSION_CLASS[a.verdict]}`}>{OMISSION_LABEL[a.verdict]}</span>
+                                <p className="th-muted">{a.text}</p>
+                            </article>
+                        );
+                    })}
                 </div>
             </section>
 
