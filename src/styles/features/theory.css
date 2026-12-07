@@ -177,6 +177,12 @@
     background: color-mix(in srgb, var(--cm-accent) 18%, var(--cm-bg));
 }
 
+/* Notas alteradas (teclas negras): borde y fondo ámbar suave */
+.th-note.altered {
+    border-color: color-mix(in srgb, #d9a93f 60%, var(--cm-border));
+    background: color-mix(in srgb, #d9a93f 10%, var(--cm-bg));
+}
+
 /* ---------- Datos ---------- */
 .th-facts {
     display: flex;
@@ -1006,6 +1012,77 @@
 .th-step[data-step='2'] {
     background: color-mix(in srgb, #3fb5a6 22%, transparent);
     color: #7fe0d3;
+}
+
+/* Distancia entre notas: un arco une cada nota con la siguiente y debajo va su medida */
+.th-arcs {
+    display: grid;
+    gap: 4px;
+}
+
+.th-arcs ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.th-arcs-notes {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.th-arcs-notes li {
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Siete arcos: de la mitad de una nota a la mitad de la siguiente (media columna de margen a cada lado) */
+.th-arcs-gaps {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-inline: calc(100% / 16);
+}
+
+.th-arcs-gaps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.th-arc-curve {
+    align-self: stretch;
+    height: 12px;
+    border: 2px solid var(--cm-dim);
+    border-top: 0;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.th-arcs-gaps strong {
+    color: #fff;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.th-arcs-gaps small {
+    color: var(--cm-dim);
+    font-size: 0.7rem;
+}
+
+/* Medio tono: resalta los dos únicos de la serie */
+.th-arcs-gaps li[data-step='1'] .th-arc-curve {
+    border-color: #d9a93f;
+}
+
+.th-arcs-gaps li[data-step='1'] strong {
+    color: #f0cd7a;
+}
+
+/* Siete arcos: de la mitad de una nota a la mitad de la siguiente (media columna de margen a cada lado) */
+.th-arcs .th-arcs-gaps {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-inline: calc(100% / 16);
 }
 
 /* Frase de entrada: lo primero que se lee en cada tema */

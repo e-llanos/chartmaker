@@ -1,15 +1,14 @@
 'use client';
 
-import { Fragment, useState } from 'react';
-import { formatNote, parseNote, type NameStyle } from '@/domain/music/core';
+import { useState } from 'react';
+import { formatNote, type NameStyle } from '@/domain/music/core';
 import NameStyleToggle from './NameStyleToggle';
-import RootPicker from './RootPicker';
 import { ViewLink } from './TheoryNav';
 
-/** Las siete notas con nombre, en orden. */
+/** Las siete notas naturales, en orden. */
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 
-/** Semitonos hasta la siguiente nota con nombre: C→D son 2 … B→C es 1. */
+/** Semitonos hasta la siguiente nota natural: C→D son 2 … B→C es 1. */
 const GAPS = [2, 2, 1, 2, 2, 2, 1] as const;
 
 /** Los 12 sonidos de la octava, nombrados con sostenidos y con bemoles. */
@@ -17,15 +16,8 @@ const SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const;
 
 export default function NotesGuide() {
-    const [root, setRoot] = useState<string>('Db');
     const [style, setStyle] = useState<NameStyle>('symbol');
     const fmt = (n: string) => formatNote(n, style);
-
-    const pc = parseNote(root)?.pc;
-    if (pc === undefined) return null;
-
-    const isNatural = SHARPS[pc] === FLATS[pc];
-    const other = root.includes('#') ? FLATS[pc] : root.includes('b') ? SHARPS[pc] : null;
 
     return (
         <div className="th-panel">
@@ -43,88 +35,138 @@ export default function NotesGuide() {
                 <h3>Los siete nombres</h3>
                 <p className="th-muted">
                     La música occidental usa siete nombres: {LETTERS.map(fmt).join(', ')}. Después de {fmt('B')} vuelve
-                    a empezar en {fmt('C')}, pero más aguda, y la serie se repite una y otra vez.
+                    a empezar en {fmt('C')}, pero más aguda, y la serie se repite una y otra vez. A estas siete se las
+                    llama <strong>notas naturales</strong>.
                 </p>
 
                 <h3>Semitono y tono</h3>
                 <p className="th-muted">
-                    La distancia entre dos notas se mide en <strong>semitonos</strong>: el paso más pequeño que usa esta
-                    música. Dos semitonos forman un <strong>tono</strong>. Entre los siete nombres hay tonos casi
+                    La distancia entre dos notas se mide en <strong>semitonos</strong>, que es el paso más pequeño de este
+                    sistema. Dos semitonos forman un <strong>tono</strong>. Entre las siete naturales hay un tono casi
                     siempre, y solo dos semitonos: entre {fmt('E')} y {fmt('F')}, y entre {fmt('B')} y {fmt('C')}.
                 </p>
 
-                <div className="th-chain" role="group" aria-label="Las siete notas con la distancia entre ellas">
-                    {Array.from({ length: 8 }, (_, i) => (
-                        <Fragment key={i}>
-                            {i > 0 && (
-                                <span className="th-step">{GAPS[i - 1] === 1 ? 'semitono' : 'tono'}</span>
-                            )}
-                            <div className={`th-note${i === 0 || i === 7 ? ' root' : ''}`}>
-                                <strong>{fmt(LETTERS[i % 7] ?? 'C')}</strong>
-                            </div>
-                        </Fragment>
-                    ))}
+                <div className="th-arcs" role="group" aria-label="Las siete notas con la distancia entre ellas">
+                    <ol className="th-arcs-notes">
+                        {Array.from({ length: 8 }, (_, i) => (
+                            <li key={i}>{fmt(LETTERS[i % 7] ?? 'C')}</li>
+                        ))}
+                    </ol>
+                    <ol className="th-arcs-gaps">
+                        {GAPS.map((gap, i) => (
+                            <li key={i} data-step={gap}>
+                                <span className="th-arc-curve" aria-hidden="true" />
+                                <strong>{gap === 1 ? '½' : '1'}</strong>
+                                <small>tono</small>
+                            </li>
+                        ))}
+                    </ol>
                 </div>
             </section>
 
             <section className="th-card th-intro">
-                <h2>Las notas intermedias: sostenidos y bemoles</h2>
-                <p className="th-muted">
-                    Donde hay un tono entero entre dos notas, queda una nota intermedia. Para nombrarla se parte de una
-                    vecina:
+                <h2>Notas naturales y los 12 sonidos de la octava</h2>
+                <p className="th-lead">
+                    Las siete notas naturales no cubren todos los sonidos de la octava. Entre ellas aparecen cinco
+                    sonidos intermedios (que en un piano corresponden a las teclas negras), sumando{' '}
+                    <strong>12 sonidos por octava</strong>.
                 </p>
+
+                <div className="th-cols">
+                    <div className="th-mini">
+                        <strong>Nota natural</strong>
+                        <p className="th-muted">
+                            Es una nota que se nombra solo con su nombre, sin ♯ ni ♭: {LETTERS.map(fmt).join(', ')}.
+                            Son siete, y es la forma «base» de cada nota. En un piano son las teclas blancas.
+                        </p>
+                    </div>
+                    <div className="th-mini">
+                        <strong>Alteración</strong>
+                        <p className="th-muted">
+                            Es el signo que modifica la altura de una nota. El <strong>sostenido (♯)</strong> la sube un
+                            semitono y el <strong>bemol (♭)</strong> la baja un semitono. Algunas notas alteradas, como{' '}
+                            {fmt('E#')}, {fmt('Fb')}, {fmt('B#')} o {fmt('Cb')}, caen en teclas blancas del piano.
+                        </p>
+                    </div>
+                </div>
+
                 <ul className="th-bullets">
-                    <li>El <strong>sostenido (♯)</strong> sube la nota un semitono.</li>
-                    <li>El <strong>bemol (♭)</strong> la baja un semitono.</li>
+                    <li>
+                        El <strong>sostenido (♯)</strong> sube la nota un semitono: {fmt('C')} → {fmt('C#')}.
+                    </li>
+                    <li>
+                        El <strong>bemol (♭)</strong> la baja un semitono: {fmt('D')} → {fmt('Db')}.
+                    </li>
                 </ul>
+
+                <div className="th-notes" role="list" aria-label="Los 12 sonidos de la octava">
+                    {SHARPS.map((sharp, i) => {
+                        const flat = FLATS[i] ?? sharp;
+                        const altered = sharp !== flat;
+                        return (
+                            <div key={sharp} role="listitem" className={`th-note${altered ? ' altered' : ''}`}>
+                                <small>{i}</small>
+                                <strong>{fmt(sharp)}</strong>
+                                {altered && <span className="th-dim">{fmt(flat)}</span>}
+                            </div>
+                        );
+                    })}
+                </div>
+                <p className="th-muted">
+                    Las fichas de color muestran los sonidos con alteraciones sencillas más habituales. El
+                    número de arriba cuenta los semitonos desde {fmt('C')} (del 0 al 11): el siguiente paso es el{' '}
+                    <strong>semitono 12</strong>, donde vuelve a aparecer {fmt('C')} una <strong>octava</strong> más
+                    arriba.
+                </p>
 
                 <h3>Un sonido, dos nombres</h3>
                 <p className="th-muted">
                     La nota entre {fmt('C')} y {fmt('D')} puede llamarse {fmt('C#')} (un semitono sobre {fmt('C')}) o{' '}
                     {fmt('Db')} (un semitono bajo {fmt('D')}). Es el mismo sonido con dos nombres, y a eso se le llama{' '}
-                    <strong>enarmonía</strong>. Cuál se usa depende de la tonalidad en que estés.
+                    <strong>enarmonía</strong>. Cuál se usa depende de la tonalidad: por ejemplo, en {fmt('F')} mayor
+                    suele escribirse {fmt('Bb')} y no {fmt('A#')} para mantener una letra por grado.
                 </p>
 
-                <div className="th-controls">
-                    <RootPicker label="Elige una nota" value={root} onChange={setRoot} style={style} />
-                </div>
-                <p className="th-callout">
-                    {isNatural || !other
-                        ? `${fmt(root)} es una nota natural: no tiene un segundo nombre de uso común.`
-                        : `${fmt(root)} suena igual que ${fmt(other)}.`}
-                </p>
-            </section>
-
-            <section className="th-card">
-                <h2>Los 12 sonidos de la octava</h2>
+                <h3>Dobles alteraciones</h3>
                 <p className="th-muted">
-                    Contando las intermedias hay 12 sonidos distintos. Pasados los 12 semitonos, el sonido número 13 es
-                    la misma nota más aguda: la <strong>octava</strong>.
+                    Una nota también puede llevar dos alteraciones a la vez:
                 </p>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead>
-                            <tr><th>Semitono</th><th>Con sostenido</th><th>Con bemol</th></tr>
-                        </thead>
-                        <tbody>
-                            {SHARPS.map((sharp, i) => (
-                                <tr key={sharp} className={i === pc ? 'active' : undefined}>
-                                    <td>{i}</td>
-                                    <td><strong>{fmt(sharp)}</strong></td>
-                                    <td>{SHARPS[i] === FLATS[i] ? <span className="th-dim">igual</span> : <strong>{fmt(FLATS[i] ?? '')}</strong>}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                <ul className="th-bullets">
+                    <li>
+                        El <strong>doble sostenido (♯♯)</strong> sube la nota dos semitonos (un tono): {fmt('F')}♯♯
+                        suena igual que {fmt('G')}.
+                    </li>
+                    <li>
+                        El <strong>doble bemol (♭♭)</strong> la baja dos semitonos: {fmt('B')}♭♭ suena igual que{' '}
+                        {fmt('A')}.
+                    </li>
+                </ul>
+                <p className="th-muted">
+                    Las alteraciones sencillas también pueden caer sobre una natural: {fmt('E#')} suena como {fmt('F')},{' '}
+                    {fmt('B#')} como {fmt('C')}, {fmt('Cb')} como {fmt('B')} y {fmt('Fb')} como {fmt('E')}. Son justo
+                    los dos puntos donde entre naturales solo hay un semitono.
+                </p>
+                <p className="th-callout">
+                    ¿Para qué sirven? Una escala usa cada letra una sola vez. En {fmt('G#')} mayor las notas son{' '}
+                    {fmt('G#')}, {fmt('A#')}, {fmt('B#')}, {fmt('C#')}, {fmt('D#')}, {fmt('E#')} y {fmt('F')}♯♯: la
+                    séptima se escribe {fmt('F')}♯♯ y no {fmt('G')}, porque la letra {fmt('G')} ya está ocupada por la
+                    primera nota.
+                </p>
             </section>
 
             <section className="th-card">
                 <h2>Recuerda</h2>
                 <ul className="th-bullets">
-                    <li>Hay 7 nombres y 12 sonidos por octava.</li>
-                    <li>Un semitono es el paso más pequeño; un tono son dos semitonos.</li>
-                    <li>Un mismo sonido puede tener dos nombres (enarmonía).</li>
+                    <li>Hay 12 sonidos por octava (7 notas naturales y 5 sonidos intermedios).</li>
+                    <li>
+                        Un semitono es el paso más pequeño; un tono equivale a dos semitonos (una octava son 12
+                        semitonos).
+                    </li>
+                    <li>La enarmonía es tener dos nombres para el mismo sonido, elegido según la tonalidad.</li>
+                    <li>
+                        Las alteraciones simples y dobles (♯, ♭, ♯♯, ♭♭) permiten ajustar alturas y evitar repetir
+                        letras en una escala.
+                    </li>
                 </ul>
                 <p className="th-muted">
                     Siguiente: <ViewLink to="intervals" />, que miden la distancia entre dos notas. Para ver las notas
