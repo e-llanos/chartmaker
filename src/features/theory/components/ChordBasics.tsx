@@ -101,27 +101,34 @@ export default function ChordBasics() {
                     Para compararlas medimos los saltos en <strong>semitonos</strong> (la distancia más pequeña entre
                     dos notas, que se explica en <ViewLink to="notes-basics" />).
                 </p>
-                <div className="th-table-wrap">
-                    <table className="th-table stack">
-                        <thead>
-                            <tr><th>Tríada</th><th>Notas y saltos</th><th>Tercera</th><th>Quinta</th><th>Suena</th></tr>
-                        </thead>
-                        <tbody>
-                            {TRIADS.map((t) => {
-                                const c = buildChord(root, t.id);
-                                if (!c) return null;
-                                return (
-                                    <tr key={t.id}>
-                                        <td data-label="Tríada"><strong>{formatChordSymbol(c.symbol, style)}</strong> <span className="th-dim">{c.quality.name}</span></td>
-                                        <td data-label="Notas y saltos"><Chain notes={c.notes} fmt={fmt} /></td>
-                                        <td data-label="Tercera">{t.third}</td>
-                                        <td data-label="Quinta">{t.fifth}</td>
-                                        <td data-label="Suena" className="th-dim">{t.feel}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="th-triads">
+                    {TRIADS.map((t) => {
+                        const c = buildChord(root, t.id);
+                        if (!c) return null;
+                        const steps = stackSteps(c.notes);
+                        const thirdSemis = steps[0] ?? 0;
+                        const fifthSemis = thirdSemis + (steps[1] ?? 0);
+                        return (
+                            <article key={t.id} className="th-triad">
+                                <header>
+                                    <strong>{formatChordSymbol(c.symbol, style)}</strong>
+                                    <span className="th-dim">{c.quality.name}</span>
+                                </header>
+                                <Chain notes={c.notes} fmt={fmt} />
+                                <dl className="th-triad-facts">
+                                    <div>
+                                        <dt>Tercera</dt>
+                                        <dd>{t.third} <span className="th-dim">· {thirdSemis} semitonos</span></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Quinta</dt>
+                                        <dd>{t.fifth} <span className="th-dim">· {fifthSemis} semitonos</span></dd>
+                                    </div>
+                                </dl>
+                                <p className="th-triad-feel">{t.feel}</p>
+                            </article>
+                        );
+                    })}
                 </div>
                 <ul className="th-bullets">
                     <li><strong>Tercera mayor</strong> = 4 semitonos (luminosa). <strong>Tercera menor</strong> = 3 semitonos (más oscura).</li>

@@ -306,6 +306,18 @@
     font-size: 0.7rem;
 }
 
+.th-chord.fn-T {
+    border-color: #3fb5a6;
+}
+
+.th-chord.fn-SD {
+    border-color: #d9a93f;
+}
+
+.th-chord.fn-D {
+    border-color: #e0684a;
+}
+
 .th-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -570,22 +582,10 @@
     border: 2px solid var(--cm-accent);
 }
 
-.th-chord.fn-T {
-    border-color: #3fb5a6;
-}
-
-.th-chord.fn-SD {
-    border-color: #d9a93f;
-}
-
-.th-chord.fn-D {
-    border-color: #e0684a;
-}
-
 /* ---------- Grados como tarjetas ---------- */
 .th-degrees {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
     gap: 10px;
 }
 
@@ -636,6 +636,7 @@
 
 .th-degree h4 {
     margin: 0;
+    color: #fff;
     font-size: 1rem;
 }
 
@@ -1080,7 +1081,7 @@
     color: #7fe0d3;
 }
 
-/* Distancia entre notas: un arco une cada nota con la siguiente y debajo va su medida */
+/* Distancia entre notas: la fórmula arriba, el nombre de cada nota y, debajo, un arco por salto con su medida */
 .th-arcs {
     display: grid;
     gap: 4px;
@@ -1093,8 +1094,16 @@
     list-style: none;
 }
 
+.th-arcs-degrees,
 .th-arcs-notes {
     grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
+}
+
+.th-arcs-degrees li {
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
 }
 
 .th-arcs-notes li {
@@ -1104,10 +1113,10 @@
     text-align: center;
 }
 
-/* Siete arcos: de la mitad de una nota a la mitad de la siguiente (media columna de margen a cada lado) */
-.th-arcs-gaps {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    margin-inline: calc(100% / 16);
+/* Un arco menos que notas: de la mitad de una nota a la mitad de la siguiente */
+.th-arcs .th-arcs-gaps {
+    grid-template-columns: repeat(calc(var(--cols, 8) - 1), minmax(0, 1fr));
+    margin-inline: calc(100% / (var(--cols, 8) * 2));
 }
 
 .th-arcs-gaps li {
@@ -1136,7 +1145,7 @@
     font-size: 0.7rem;
 }
 
-/* Medio tono: resalta los dos únicos de la serie */
+/* Los semitonos se resaltan en ámbar (cuántos hay depende de la escala) */
 .th-arcs-gaps li[data-step='1'] .th-arc-curve {
     border-color: #d9a93f;
 }
@@ -1145,22 +1154,15 @@
     color: #f0cd7a;
 }
 
-/* Un arco menos que notas: de la mitad de una nota a la mitad de la siguiente */
-.th-arcs .th-arcs-gaps {
-    grid-template-columns: repeat(calc(var(--cols, 8) - 1), minmax(0, 1fr));
-    margin-inline: calc(100% / (var(--cols, 8) * 2));
-}
+/* Con ocho columnas en pantallas angostas, letra algo menor para que no se pisen */
+@media (max-width: 720px) {
+    .th-arcs-notes li {
+        font-size: 1rem;
+    }
 
-/* Fila de la fórmula: la posición de cada nota (1, 2, b3…) */
-.th-arcs-degrees {
-    grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
-}
-
-.th-arcs-degrees li {
-    color: var(--cm-dim);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-align: center;
+    .th-arcs-gaps small {
+        font-size: 0.65rem;
+    }
 }
 
 /* Frase de entrada: lo primero que se lee en cada tema */
@@ -1746,17 +1748,6 @@ body:has(.navbar) .th-layout {
     }
 }
 
-/* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
-@media (prefers-reduced-motion: reduce) {
-
-    .th-layout,
-    .th-side,
-    .th-layout[data-sidebar='closed'] .th-side,
-    .th-layout[data-drawer='open'] .th-side {
-        transition: none;
-    }
-}
-
 
 /* ---------- Escalera de notas (inversiones y posiciones) ---------- */
 .th-ladder-wrap {
@@ -1831,45 +1822,81 @@ body:has(.navbar) .th-layout {
     gap: 2px;
 }
 
-/* Tablas que en móvil pasan a tarjetas (cada fila, un bloque con sus campos) */
-@media (max-width: 720px) {
-    .th-table.stack thead {
-        position: absolute;
-        left: -9999px;
-    }
 
-    .th-table.stack,
-    .th-table.stack tbody,
-    .th-table.stack tr,
-    .th-table.stack td {
-        display: block;
-    }
+/* ---------- Las cuatro tríadas ---------- */
+.th-triads {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 10px;
+}
 
-    .th-table.stack tr {
-        padding: 12px 0;
-        border-bottom: 1px solid var(--cm-border);
-    }
+.th-triad {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--cm-border);
+    border-radius: 10px;
+    background: var(--cm-bg);
+}
 
-    .th-table.stack td {
-        display: flex;
-        align-items: baseline;
-        gap: 12px;
-        padding: 4px 0;
-        border: 0;
-    }
+.th-triad header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
 
-    .th-table.stack td::before {
-        content: attr(data-label);
-        flex: 0 0 92px;
-        color: var(--cm-dim);
-        font-size: 0.7rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-    }
+.th-triad header strong {
+    color: #fff;
+    font-size: 1.15rem;
+}
 
-    .th-table.stack td .th-chain {
-        flex: 1;
-        min-width: 0;
+.th-triad-facts {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+}
+
+.th-triad-facts div {
+    display: flex;
+    gap: 10px;
+}
+
+.th-triad-facts dt {
+    flex: 0 0 4.5rem;
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.6;
+}
+
+.th-triad-facts dd {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.th-triad-feel {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--cm-border);
+    color: var(--cm-dim);
+    font-size: 0.9rem;
+}
+
+/* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
+@media (prefers-reduced-motion: reduce) {
+
+    .th-layout,
+    .th-side,
+    .th-layout[data-sidebar='closed'] .th-side,
+    .th-layout[data-drawer='open'] .th-side,
+    .th-toggle-btn,
+    .th-root-btn,
+    .th-pick-chevron,
+    .cf-node circle {
+        transition: none;
     }
 }
