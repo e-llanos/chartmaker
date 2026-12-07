@@ -1028,7 +1028,7 @@
 }
 
 .th-arcs-notes {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
 }
 
 .th-arcs-notes li {
@@ -1079,10 +1079,22 @@
     color: #f0cd7a;
 }
 
-/* Siete arcos: de la mitad de una nota a la mitad de la siguiente (media columna de margen a cada lado) */
+/* Un arco menos que notas: de la mitad de una nota a la mitad de la siguiente */
 .th-arcs .th-arcs-gaps {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    margin-inline: calc(100% / 16);
+    grid-template-columns: repeat(calc(var(--cols, 8) - 1), minmax(0, 1fr));
+    margin-inline: calc(100% / (var(--cols, 8) * 2));
+}
+
+/* Fila de la fórmula: la posición de cada nota (1, 2, b3…) */
+.th-arcs-degrees {
+    grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
+}
+
+.th-arcs-degrees li {
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
 }
 
 /* Frase de entrada: lo primero que se lee en cada tema */
