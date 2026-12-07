@@ -1,23 +1,44 @@
 'use client';
 
 import type { IconType } from 'react-icons';
-import { LuCompass, LuHash, LuLayers, LuMusic, LuTrendingUp } from 'react-icons/lu';
-import { THEORY_GROUPS, THEORY_VIEWS, type TheoryGroup, type TheoryView } from '../tabs';
+import {
+    LuArrowUpDown,
+    LuAudioWaveform,
+    LuBlocks,
+    LuGuitar,
+    LuHash,
+    LuLayers,
+    LuLayoutGrid,
+    LuListOrdered,
+    LuMusic2,
+    LuRepeat,
+    LuRuler,
+    LuWaypoints,
+    LuWrench,
+} from 'react-icons/lu';
+import { THEORY_GROUPS, THEORY_VIEWS, type TheoryView } from '../tabs';
 
-const GROUP_ICONS: Record<TheoryGroup, IconType> = {
-    foundations: LuMusic,
-    scales: LuTrendingUp,
-    chords: LuLayers,
-    harmony: LuCompass,
-    reference: LuHash,
-    tools: LuMusic,
-};
-
-/** En Herramientas cada entrada usa el icono del tema que trabaja. */
-const VIEW_ICONS: Partial<Record<TheoryView, IconType>> = {
-    'scale-explorer': LuTrendingUp,
-    'chord-builder': LuLayers,
-    'notes-instrument': LuMusic,
+/** Un icono por vista. Sin Partial: TS avisa si falta alguna. */
+const VIEW_ICONS: Record<TheoryView, IconType> = {
+    // Fundamentos
+    'notes-basics': LuMusic2,
+    intervals: LuRuler,
+    // Escalas
+    'scale-rules': LuBlocks,
+    degrees: LuListOrdered,
+    // Acordes
+    'chord-basics': LuLayers,
+    'chord-types': LuLayoutGrid,
+    'chord-inversions': LuArrowUpDown,
+    'chord-voicing': LuRepeat,
+    // Armonía
+    harmony: LuWaypoints,
+    // Referencia
+    symbols: LuHash,
+    // Herramientas
+    'scale-explorer': LuAudioWaveform,
+    'chord-builder': LuWrench,
+    'notes-instrument': LuGuitar,
 };
 
 interface TheorySidebarProps {
@@ -35,7 +56,7 @@ export default function TheorySidebar({ view, onSelect }: TheorySidebarProps) {
                 <div key={g.id} className="th-side-group">
                     <p className="th-side-label">{g.label}</p>
                     {THEORY_VIEWS.filter((v) => v.group === g.id).map((v) => {
-                        const Icon = VIEW_ICONS[v.id] ?? GROUP_ICONS[g.id];
+                        const Icon = VIEW_ICONS[v.id];
                         return (
                             <button
                                 key={v.id}
