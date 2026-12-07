@@ -50,27 +50,29 @@ export default function ChordTypes() {
                 <section key={g.id} className="th-card">
                     <h2>{g.label}</h2>
                     <p className="th-muted">{GROUP_INTRO[g.id]}</p>
-                    <div className="th-table-wrap">
-                        <table className="th-table">
-                            <thead>
-                                <tr><th>Cifrado</th><th>Nombre</th><th>Fórmula</th><th>Notas</th><th>Cómo suena</th></tr>
-                            </thead>
-                            <tbody>
-                                {CHORD_QUALITIES.filter((q) => q.group === g.id).map((q) => {
-                                    const c = buildChord(root, q.id);
-                                    if (!c) return null;
-                                    return (
-                                        <tr key={q.id}>
-                                            <td><strong>{formatChordSymbol(c.symbol, style)}</strong></td>
-                                            <td>{q.name}</td>
-                                            <td className="th-dim">{q.formula.join(' ')}</td>
-                                            <td className="th-dim">{c.notes.map((n) => fmt(n.name)).join(' – ')}</td>
-                                            <td className="th-dim">{QUALITY_FEEL[q.id] ?? ''}</td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
+                    <div className="th-qualities">
+                        {CHORD_QUALITIES.filter((q) => q.group === g.id).map((q) => {
+                            const c = buildChord(root, q.id);
+                            if (!c) return null;
+                            const feel = QUALITY_FEEL[q.id];
+                            return (
+                                <article key={q.id} className="th-quality">
+                                    <header>
+                                        <strong>{formatChordSymbol(c.symbol, style)}</strong>
+                                        <span className="th-dim">{q.name}</span>
+                                    </header>
+                                    <div className="th-chain" role="group" aria-label={`Notas de ${formatChordSymbol(c.symbol, style)}`}>
+                                        {c.notes.map((n, i) => (
+                                            <div key={i} className={`th-note${i === 0 ? ' root' : ''}`}>
+                                                <small>{q.formula[i] ?? n.degree}</small>
+                                                <strong>{fmt(n.name)}</strong>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {feel && <p className="th-quality-feel">{feel}</p>}
+                                </article>
+                            );
+                        })}
                     </div>
                 </section>
             ))}

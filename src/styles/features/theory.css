@@ -1823,14 +1823,16 @@ body:has(.navbar) .th-layout {
 }
 
 
-/* ---------- Las cuatro tríadas ---------- */
-.th-triads {
+/* ---------- Tarjetas de acorde (tríadas y tipos de acorde) ---------- */
+.th-triads,
+.th-qualities {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: 10px;
 }
 
-.th-triad {
+.th-triad,
+.th-quality {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -1841,13 +1843,15 @@ body:has(.navbar) .th-layout {
     background: var(--cm-bg);
 }
 
-.th-triad header {
+.th-triad header,
+.th-quality header {
     display: flex;
     align-items: baseline;
     gap: 8px;
 }
 
-.th-triad header strong {
+.th-triad header strong,
+.th-quality header strong {
     color: #fff;
     font-size: 1.15rem;
 }
@@ -1878,12 +1882,18 @@ body:has(.navbar) .th-layout {
     font-size: 0.9rem;
 }
 
-.th-triad-feel {
+.th-triad-feel,
+.th-quality-feel {
     margin: 0;
     padding-top: 10px;
     border-top: 1px solid var(--cm-border);
     color: var(--cm-dim);
     font-size: 0.9rem;
+}
+
+/* En cada tarjeta, la frase final se queda abajo aunque las notas ocupen distinto número de filas */
+.th-quality-feel {
+    margin-top: auto;
 }
 
 /* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
