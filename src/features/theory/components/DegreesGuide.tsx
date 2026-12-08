@@ -16,6 +16,7 @@ import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
 import { ScaleIcon } from './TheoryIcons';
 import ToggleGroup from './ToggleGroup';
+import { ViewLink } from './TheoryNav';
 
 const FUNCTIONS: readonly DegreeFunction[] = ['T', 'SD', 'D'];
 
@@ -60,13 +61,12 @@ export default function DegreesGuide() {
             <section className="th-card th-intro">
                 <h2>Los grados de la escala</h2>
                 <p className="th-lead">
-                    Una escala es una serie de notas ordenadas. El grado es el lugar que ocupa cada nota en esa serie,
-                    numerado desde la primera.
+                    Cada nota de una escala ocupa un lugar, y ese lugar es su grado: se numera desde la primera nota.
                 </p>
                 <p className="th-muted">
-                    La primera nota se llama <strong>tónica</strong>: es el grado 1, la nota «casa» desde la que parte la
-                    escala y la que le da su nombre. La escala de {fmt(scale.root)} {modeName} tiene siete notas, así
-                    que sus grados van del 1 al 7. Cómo se arma una escala se explica en «Cómo se construyen».
+                    La primera nota es la <strong>tónica</strong>, el grado 1: la nota «casa» que da nombre a la
+                    escala. {fmt(scale.root)} {modeName} tiene siete notas, así que sus grados van del 1 al 7.
+                    Cómo se arma una escala está en <ViewLink to="scale-rules" />.
                 </p>
 
                 <div className="th-chain" role="group" aria-label={`Grados de ${fmt(scale.root)} ${modeName}`}>
@@ -80,7 +80,7 @@ export default function DegreesGuide() {
 
                 <h3>Un grado es un intervalo</h3>
                 <p className="th-muted">
-                    El número del grado es el mismo número de los intervalos, medido desde la tónica. El grado 3 de{' '}
+                    El número del grado es el mismo de los intervalos (<ViewLink to="intervals" />), medido desde la tónica. El grado 3 de{' '}
                     {fmt(scale.root)} {modeName} es {fmt(third.name)}, porque {fmt(third.name)} está a una 3.ª{' '}
                     {thirdQuality} de {fmt(scale.root)}.
                     {minor
@@ -107,29 +107,23 @@ export default function DegreesGuide() {
                 </ul>
 
                 <h3>Los grados de {fmt(scale.root)} {modeName}</h3>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead>
-                            <tr><th>Grado</th><th>Nombre</th><th>Se siente como</th><th>Nota</th><th>Qué hace</th></tr>
-                        </thead>
-                        <tbody>
-                            {DEGREE_GUIDE.map((d, i) => {
-                                const n = scale.notes[i];
-                                return (
-                                    <tr key={d.degree}>
-                                        <td>
-                                            <strong>{n?.degree ?? d.degree}</strong>{' '}
-                                            <span className="th-dim">({d.roman})</span>
-                                        </td>
-                                        <td><strong>{nameOf(d)}</strong></td>
-                                        <td><span className={`th-chip fn-${d.fn}`}>{DEGREE_FUNCTION_LABEL[d.fn]}</span></td>
-                                        <td><strong>{n ? fmt(n.name) : ''}</strong></td>
-                                        <td className="th-dim">{d.text[mode].summary}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="th-degrees" role="list" aria-label={`Grados de ${fmt(scale.root)} ${modeName}`}>
+                    {DEGREE_GUIDE.map((d, i) => {
+                        const n = scale.notes[i];
+                        return (
+                            <article key={d.degree} role="listitem" className={`th-degree fn-${d.fn}`}>
+                                <header>
+                                    <strong className="th-degree-note">{n ? fmt(n.name) : ''}</strong>
+                                    <span className="th-degree-num">
+                                        {n?.degree ?? d.degree} <span className="th-dim">({d.roman})</span>
+                                    </span>
+                                </header>
+                                <h4>{nameOf(d)}</h4>
+                                <span className={`th-chip fn-${d.fn}`}>{DEGREE_FUNCTION_LABEL[d.fn]}</span>
+                                <p className="th-muted">{d.text[mode].summary}</p>
+                            </article>
+                        );
+                    })}
                 </div>
                 <p className="th-muted">
                     Entre paréntesis, el número romano de cada grado: otra forma de escribirlos, que se usa con los
@@ -173,22 +167,17 @@ export default function DegreesGuide() {
             </section>
 
             <section className="th-card">
-                <h3>Para ir más a fondo</h3>
+                <h2>Para ir más a fondo</h2>
                 <div className="th-folds">
                     <details className="th-fold">
-                        <summary>Grados con b o #: b3, #4, b7…</summary>
+                        <summary>La fórmula de esta escala</summary>
                         <div className="th-fold-body">
                             <p className="th-muted">
-                                Es el grado de la escala mayor, subido (<strong>#</strong>) o bajado (<strong>b</strong>)
-                                un semitono. Es la misma idea que la cualidad de los intervalos: la <strong>b3</strong> es
-                                una 3.ª menor y la <strong>3</strong> es una 3.ª mayor. Así se escribe la fórmula de
-                                cualquier escala o acorde sin depender de la tónica.
-                            </p>
-                            <p className="th-muted">
-                                La fórmula de esta escala es <strong>{scale.def.formula.join(' ')}</strong>:{' '}
+                                Es <strong>{scale.def.formula.join(' ')}</strong>. Cada b o # compara el grado con la
+                                escala mayor (se explica en <ViewLink to="scale-rules" />):{' '}
                                 {minor
-                                    ? 'respecto a la mayor lleva bajados los grados 3, 6 y 7.'
-                                    : 'es la referencia con la que se comparan todas las demás, así que ninguno de sus grados lleva b ni #.'}
+                                    ? 'respecto a la mayor, la menor natural lleva bajados los grados 3, 6 y 7.'
+                                    : 'la mayor es la referencia, así que ninguno de sus grados lleva b ni #.'}
                             </p>
                         </div>
                     </details>
@@ -217,12 +206,8 @@ export default function DegreesGuide() {
                         <summary>Grados y acordes</summary>
                         <div className="th-fold-body">
                             <p className="th-muted">
-                                Sobre cada grado se puede armar un acorde. Se nombran con números romanos:{' '}
-                                <strong>mayúscula</strong> para los mayores (I, IV, V), <strong>minúscula</strong> para
-                                los menores (ii, iii, vi) y un círculo para el disminuido (<strong>vii°</strong>).
-                            </p>
-                            <p className="th-muted">
-                                Como no dependen de la tónica, la progresión I–V–vi–IV sirve en cualquier tonalidad.
+                                Sobre cada grado se puede armar un acorde. Los números romanos y las progresiones se
+                                explican en <ViewLink to="harmony" />
                             </p>
                         </div>
                     </details>

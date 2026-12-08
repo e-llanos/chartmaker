@@ -2,7 +2,7 @@
  * Tipos de acorde: ÚNICA fuente de verdad.
  *
  * De esta tabla salen: el catálogo de la sección de teoría, los alias que reconoce el parser,
- * el sufijo de los números romanos y las tríadas y cuatríadas que aparecen al apilar terceras.
+ * el sufijo de los números romanos y las tríadas y acordes de séptima que aparecen al apilar terceras.
  * Para añadir un tipo de acorde basta una línea aquí.
  */
 import { degreeSemitones, parseDegree } from './interval';
@@ -62,7 +62,7 @@ for (const q of CHORD_QUALITIES) {
 /** Tipo de acorde de un sufijo escrito de cualquier forma ("Δ7" -> maj7), o null si no se reconoce. */
 export const qualityBySuffix = (suffix: string): ChordQuality | null => BY_SUFFIX.get(suffix.trim()) ?? null;
 
-/** Un acorde "apilado por terceras" tiene los grados 1-3-5 (tríada) o 1-3-5-7 (cuatríada). */
+/** Un acorde "apilado por terceras" tiene los grados 1-3-5 (tríada) o 1-3-5-7 (séptima). */
 const isStackedThirds = (formula: string[]): boolean => {
     const degrees = formula.map((t) => parseDegree(t)?.degree).join();
     return degrees === '1,3,5' || degrees === '1,3,5,7';

@@ -7,6 +7,7 @@ import { roleName, stackSteps } from '@/domain/music/theory/chord-study';
 import { buildScale } from '@/domain/music/theory/scales';
 import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
+import { ViewLink } from './TheoryNav';
 
 const TRIADS = [
     { id: 'maj', third: 'Mayor', fifth: 'Justa', feel: 'Luminoso y estable' },
@@ -60,7 +61,7 @@ export default function ChordBasics() {
             </div>
 
             <section className="th-card th-intro">
-                <h3>1. Qué es un acorde</h3>
+                <h2>1. Qué es un acorde</h2>
                 <p className="th-lead">
                     Un acorde es un grupo de notas que suenan a la vez. Con dos notas tienes un intervalo; con tres o más,
                     un acorde.
@@ -73,7 +74,7 @@ export default function ChordBasics() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>2. La receta: apilar terceras</h3>
+                <h2>2. La receta: apilar terceras</h2>
                 <p className="th-lead">
                     Casi todos los acordes se construyen igual: eliges una nota de partida y le apilas otras saltando de una en una.
                 </p>
@@ -88,36 +89,46 @@ export default function ChordBasics() {
                     <li><span><strong>Tercera.</strong> La del medio: decide si el acorde suena mayor o menor.</span></li>
                     <li><span><strong>Quinta.</strong> La que cierra: le da firmeza.</span></li>
                 </ol>
+                <p className="th-callout">
+                    Pruébalo con cualquier acorde en el <ViewLink to="chord-builder" />.
+                </p>
             </section>
 
             <section className="th-card th-intro">
-                <h3>3. Las cuatro tríadas</h3>
+                <h2>3. Las cuatro tríadas</h2>
                 <p className="th-lead">Una tríada es un acorde de tres notas. Hay cuatro, y solo cambia el tamaño de las terceras.</p>
                 <p className="th-muted">
-                    Para compararlas medimos los saltos en <strong>semitonos</strong>: el semitono es la distancia más pequeña
-                    entre dos notas (dos teclas vecinas del piano, o un traste de diferencia en la guitarra).
+                    Para compararlas medimos los saltos en <strong>semitonos</strong> (la distancia más pequeña entre
+                    dos notas, que se explica en <ViewLink to="notes-basics" />).
                 </p>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead>
-                            <tr><th>Tríada</th><th>Notas y saltos</th><th>Tercera</th><th>Quinta</th><th>Suena</th></tr>
-                        </thead>
-                        <tbody>
-                            {TRIADS.map((t) => {
-                                const c = buildChord(root, t.id);
-                                if (!c) return null;
-                                return (
-                                    <tr key={t.id}>
-                                        <td><strong>{formatChordSymbol(c.symbol, style)}</strong> <span className="th-dim">{c.quality.name}</span></td>
-                                        <td><Chain notes={c.notes} fmt={fmt} /></td>
-                                        <td>{t.third}</td>
-                                        <td>{t.fifth}</td>
-                                        <td className="th-dim">{t.feel}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="th-triads">
+                    {TRIADS.map((t) => {
+                        const c = buildChord(root, t.id);
+                        if (!c) return null;
+                        const steps = stackSteps(c.notes);
+                        const thirdSemis = steps[0] ?? 0;
+                        const fifthSemis = thirdSemis + (steps[1] ?? 0);
+                        return (
+                            <article key={t.id} className="th-triad">
+                                <header>
+                                    <strong>{formatChordSymbol(c.symbol, style)}</strong>
+                                    <span className="th-dim">{c.quality.name}</span>
+                                </header>
+                                <Chain notes={c.notes} fmt={fmt} />
+                                <dl className="th-triad-facts">
+                                    <div>
+                                        <dt>Tercera</dt>
+                                        <dd>{t.third} <span className="th-dim">· {thirdSemis} semitonos</span></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Quinta</dt>
+                                        <dd>{t.fifth} <span className="th-dim">· {fifthSemis} semitonos</span></dd>
+                                    </div>
+                                </dl>
+                                <p className="th-triad-feel">{t.feel}</p>
+                            </article>
+                        );
+                    })}
                 </div>
                 <ul className="th-bullets">
                     <li><strong>Tercera mayor</strong> = 4 semitonos (luminosa). <strong>Tercera menor</strong> = 3 semitonos (más oscura).</li>
@@ -126,12 +137,12 @@ export default function ChordBasics() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>4. Más allá de tres notas</h3>
+                <h2>4. Más allá de tres notas</h2>
                 <p className="th-lead">Si sigues apilando terceras, cada nota nueva añade color: la séptima (4 notas), la novena (5)…</p>
                 <Chain notes={seventh.notes} fmt={fmt} between={() => '3.ª'} />
                 <p className="th-muted">
                     Este es {formatChordSymbol(seventh.symbol, style)}: la tríada mayor más una tercera encima. Los distintos tipos
-                    de séptimas, novenas y otros colores están en la sección <strong>Tipos de acorde</strong>.
+                    de séptimas, novenas y otros colores están en <ViewLink to="chord-types" />.
                 </p>
             </section>
 
@@ -140,9 +151,8 @@ export default function ChordBasics() {
                     <summary>¿Qué pasa con solo dos notas?</summary>
                     <div className="th-fold-body">
                         <p className="th-muted">
-                            Raíz y quinta, sin tercera, forman un «acorde de quinta» (power chord en inglés), y se escribe con un 5:
-                            {' '}{formatChordSymbol(`${root}5`, style)}. No es mayor ni menor, porque falta la nota que lo decide. Se usa mucho en
-                            el rock con distorsión, donde las terceras suenan turbias. Lo encuentras en la sección <strong>Tipos de acorde</strong>.
+                            Raíz y quinta, sin tercera, forman un acorde de quinta: {formatChordSymbol(`${root}5`, style)}.
+                            No es mayor ni menor porque falta la nota que lo decide. Se explica en <ViewLink to="chord-types" />.
                         </p>
                     </div>
                 </details>
@@ -161,7 +171,7 @@ export default function ChordBasics() {
                     <div className="th-fold-body">
                         <p className="th-muted">
                             La raíz es la nota que da nombre al acorde; la más grave es la que suena abajo. Suelen coincidir, y cuando
-                            no, el acorde está <strong>invertido</strong>. Lo vemos en la sección de Inversiones.
+                            no, el acorde está <strong>invertido</strong>. Lo vemos en <ViewLink to="chord-inversions" />.
                         </p>
                     </div>
                 </details>

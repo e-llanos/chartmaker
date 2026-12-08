@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { containedChords, diatonicChords } from '@/domain/music/theory/chords';
 import { formatChordSymbol, formatNote, type NameStyle } from '@/domain/music/core';
 import { buildScale, modesOf, parentOf, stepLabel } from '@/domain/music/theory/scales';
+import { overAltered, simplerScale } from '@/domain/music/theory/spelling';
 import DiatonicTable from './DiatonicTable';
 import NameStyleToggle from './NameStyleToggle';
 import InstrumentControls from './InstrumentControls';
@@ -12,7 +13,7 @@ import { useInstrument } from './useInstrument';
 import RootPicker from './RootPicker';
 import SpellingNotice from './SpellingNotice';
 import ScalePicker from './ScalePicker';
-import { overAltered, simplerScale } from '@/domain/music/theory/spelling';
+import { ViewLink } from './TheoryNav';
 
 export default function ScaleBuilder() {
     const [root, setRoot] = useState<string>('C');
@@ -38,6 +39,9 @@ export default function ScaleBuilder() {
                 <ScalePicker value={scaleId} onChange={setScaleId} />
                 <NameStyleToggle value={style} onChange={setStyle} />
             </div>
+            <p className="th-muted">
+                Para entender qué estás viendo: <ViewLink to="scale-rules" /> y <ViewLink to="degrees" />.
+            </p>
 
             {simpler && (
                 <SpellingNotice actionLabel={`Ver desde ${fmt(simpler.root)}`} onAction={() => setRoot(simpler.root)}>
@@ -77,7 +81,7 @@ export default function ScaleBuilder() {
 
             {parent && (
                 <section className="th-card">
-                    <h3>De dónde sale</h3>
+                    <h2>De dónde sale</h2>
                     <p className="th-muted">
                         Es el grado {parent.degree} de <strong>{fmt(parent.root)} {parent.name.toLowerCase()}</strong> ({parent.family}):
                         tiene las mismas notas, pero empieza en {fmt(scale.root)}.
@@ -87,55 +91,50 @@ export default function ScaleBuilder() {
 
             {modes && (
                 <section className="th-card">
-                    <h3>Modos de esta escala</h3>
+                    <h2>Modos de esta escala</h2>
                     <p className="th-muted">Al empezar en cada nota se obtiene un modo distinto, con las mismas notas.</p>
-                    <div className="th-table-wrap">
-                        <table className="th-table">
-                            <thead><tr><th>Grado</th><th>Modo</th><th>Tónica</th><th>Notas</th></tr></thead>
-                            <tbody>
-                                {modes.map((m) => (
-                                    <tr key={m.degree}>
-                                        <td>{m.degree}</td>
-                                        <td>{m.name}</td>
-                                        <td><strong>{fmt(m.root)}</strong></td>
-                                        <td className="th-dim">{m.notes.map(fmt).join(' – ')}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div className="th-degrees" role="list" aria-label="Modos de esta escala">
+                        {modes.map((m) => (
+                            <article key={m.degree} role="listitem" className="th-degree">
+                                <header>
+                                    <strong className="th-degree-note">{fmt(m.root)}</strong>
+                                    <span className="th-degree-num">grado {m.degree}</span>
+                                </header>
+                                <h4>{m.name}</h4>
+                                <p className="th-muted">{m.notes.map(fmt).join(' – ')}</p>
+                            </article>
+                        ))}
                     </div>
                 </section>
             )}
 
             {chords ? (
                 <section className="th-card">
-                    <h3>Acordes de la escala</h3>
+                    <h2>Acordes de la escala</h2>
                     <p className="th-muted">Se obtienen apilando terceras sobre cada grado. Los números romanos son independientes de la tónica.</p>
                     <DiatonicTable chords={chords} style={style} />
                 </section>
             ) : (
                 <section className="th-card">
-                    <h3>Acordes que caben en la escala</h3>
+                    <h2>Acordes que caben en la escala</h2>
                     <p className="th-muted">
                         Esta escala no tiene siete notas, así que no genera acordes por terceras. Estos son los acordes
                         cuyas notas están todas dentro de ella:
                     </p>
-                    <div className="th-table-wrap">
-                        <table className="th-table">
-                            <thead><tr><th>Sobre</th><th>Acordes</th></tr></thead>
-                            <tbody>
-                                {contained.map((g) => (
-                                    <tr key={g.root}>
-                                        <td><strong>{fmt(g.root)}</strong></td>
-                                        <td>
-                                            {g.chords.map((c) => (
-                                                <span key={c.symbol} className="th-chip">{formatChordSymbol(c.symbol, style)}</span>
-                                            ))}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div className="th-degrees" role="list" aria-label="Acordes que caben en la escala">
+                        {contained.map((g) => (
+                            <article key={g.root} role="listitem" className="th-degree">
+                                <header>
+                                    <strong className="th-degree-note">{fmt(g.root)}</strong>
+                                    <span className="th-degree-num th-dim">sobre</span>
+                                </header>
+                                <div className="th-chips">
+                                    {g.chords.map((c) => (
+                                        <span key={c.symbol} className="th-chip">{formatChordSymbol(c.symbol, style)}</span>
+                                    ))}
+                                </div>
+                            </article>
+                        ))}
                     </div>
                 </section>
             )}

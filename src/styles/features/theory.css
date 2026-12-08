@@ -55,44 +55,21 @@
     height: 14px;
 }
 
-/* ---------- Selectores desplegables ---------- */
-.th-select {
-    appearance: none;
-    height: 38px;
-    min-width: 170px;
-    padding: 0 34px 0 12px;
-    border: 1px solid var(--cm-border);
-    border-radius: 8px;
-    background-color: var(--cm-bg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9acb4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 16px;
-    color: var(--cm-text);
-    font: inherit;
-    font-size: 0.9rem;
-    line-height: normal;
-    cursor: pointer;
-}
-
-.th-select:hover {
-    border-color: var(--cm-dim);
-}
-
-.th-select option,
-.th-select optgroup {
-    background: var(--cm-card);
-    color: var(--cm-text);
-}
-
 /* ---------- Botones de opción con icono ---------- */
 .th-toggle {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 3px;
     padding: 3px;
     border: 1px solid var(--cm-border);
     border-radius: 10px;
     background: var(--cm-bg);
+}
+
+/* El grupo de botones mide lo que sus opciones, aunque el campo se estire (por ejemplo, dentro de una tarjeta) */
+.th-field>.th-toggle {
+    align-self: flex-start;
 }
 
 .th-toggle-btn {
@@ -155,6 +132,10 @@
     font-size: 1rem;
 }
 
+.th-card .th-circle-info h3 {
+    font-size: 1.25rem;
+}
+
 .th-muted {
     margin: 0;
     color: var(--cm-dim);
@@ -199,6 +180,12 @@
 .th-note.root {
     border-color: var(--cm-accent);
     background: color-mix(in srgb, var(--cm-accent) 18%, var(--cm-bg));
+}
+
+/* Notas alteradas (teclas negras): borde y fondo ámbar suave */
+.th-note.altered {
+    border-color: color-mix(in srgb, #d9a93f 60%, var(--cm-border));
+    background: color-mix(in srgb, #d9a93f 10%, var(--cm-bg));
 }
 
 /* ---------- Datos ---------- */
@@ -279,17 +266,21 @@
     font-size: 0.85rem;
 }
 
-.th-chip.fn-T {
+/* Función armónica y carácter de intervalo comparten paleta: verde azulado / ámbar / coral */
+.th-chip.fn-T,
+.th-chip[data-character='perfect'] {
     background: color-mix(in srgb, #3fb5a6 22%, transparent);
     color: #7fe0d3;
 }
 
-.th-chip.fn-SD {
+.th-chip.fn-SD,
+.th-chip[data-character='imperfect'] {
     background: color-mix(in srgb, #d9a93f 22%, transparent);
     color: #f0cd7a;
 }
 
-.th-chip.fn-D {
+.th-chip.fn-D,
+.th-chip[data-character='dissonant'] {
     background: color-mix(in srgb, #e0684a 22%, transparent);
     color: #f0a08b;
 }
@@ -318,6 +309,18 @@
 .th-chord small {
     color: var(--cm-dim);
     font-size: 0.7rem;
+}
+
+.th-chord.fn-T {
+    border-color: #3fb5a6;
+}
+
+.th-chord.fn-SD {
+    border-color: #d9a93f;
+}
+
+.th-chord.fn-D {
+    border-color: #e0684a;
 }
 
 .th-grid {
@@ -584,16 +587,124 @@
     border: 2px solid var(--cm-accent);
 }
 
-.th-chord.fn-T {
-    border-color: #3fb5a6;
+/* ---------- Grados como tarjetas ---------- */
+.th-degrees {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+    gap: 10px;
 }
 
-.th-chord.fn-SD {
-    border-color: #d9a93f;
+.th-degree {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px 14px;
+    border: 1px solid var(--cm-border);
+    border-top: 3px solid var(--cm-border);
+    border-radius: 10px;
+    background: var(--cm-bg);
 }
 
-.th-chord.fn-D {
-    border-color: #e0684a;
+.th-degree.fn-T {
+    border-top-color: #3fb5a6;
+}
+
+.th-degree.fn-SD {
+    border-top-color: #d9a93f;
+}
+
+.th-degree.fn-D {
+    border-top-color: #e0684a;
+}
+
+.th-degree header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+}
+
+.th-degree-note {
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.th-degree-num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.th-degree h4 {
+    margin: 0;
+    color: #fff;
+    font-size: 1rem;
+}
+
+.th-degree .th-chip {
+    margin: 0;
+}
+
+.th-degree p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* Lista de acordes (etiquetas) dentro de una tarjeta */
+.th-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.th-chips .th-chip {
+    margin: 0;
+}
+
+/* Acordes de un grado dentro de su tarjeta: tríada y con séptima, cada uno con sus notas debajo */
+/* Esta cuadrícula necesita tarjetas más anchas: dentro caben dos acordes en columnas */
+.th-degrees.th-dia-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+/* Número de grado y etiqueta de función centrados en vertical */
+.th-dia-grid .th-degree header {
+    align-items: center;
+}
+
+/* Tríada y con séptima, una al lado de la otra */
+.th-dia-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    width: 100%;
+    margin: 0;
+}
+
+.th-dia-rows dt {
+    color: var(--cm-dim);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.th-dia-rows dd {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+}
+
+.th-dia-rows dd strong {
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.th-dia-notes {
+    display: block;
 }
 
 /* ---------- Mástil de guitarra ---------- */
@@ -849,171 +960,6 @@
     vertical-align: middle;
 }
 
-
-/* ---------- Selector de escalas ---------- */
-.th-scale-trigger {
-    display: flex;
-    align-items: center;
-    min-width: 220px;
-    text-align: left;
-}
-
-.th-scale-trigger span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.th-scale-dialog {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    width: 360px;
-    max-width: calc(100vw - 24px);
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--cm-border);
-    border-radius: 14px;
-    background: var(--cm-card);
-    color: var(--cm-text);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-
-.th-scale-dialog[open] {
-    display: flex;
-    flex-direction: column;
-}
-
-.th-scale-dialog::backdrop {
-    background: transparent;
-}
-
-.th-scale-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px;
-    border-bottom: 1px solid var(--cm-border);
-}
-
-.th-scale-search {
-    flex: 1;
-    min-width: 0;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid var(--cm-border);
-    border-radius: 8px;
-    background: var(--cm-bg);
-    color: var(--cm-text);
-    font: inherit;
-    font-size: 0.9rem;
-}
-
-.th-scale-search:focus-visible {
-    outline: 2px solid var(--cm-accent);
-    outline-offset: 1px;
-}
-
-/* "Cerrar" solo se ve en móvil, donde el panel es una hoja inferior */
-.th-scale-close {
-    display: none;
-    height: 34px;
-    padding: 0 0.9rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--cm-accent);
-    color: #fff;
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.th-scale-list {
-    flex: 1;
-    min-height: 0;
-    padding: 0 6px 8px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--cm-dim) 45%, transparent) transparent;
-}
-
-.th-scale-group {
-    position: sticky;
-    top: 0;
-    margin: 0;
-    padding: 10px 8px 4px;
-    background: var(--cm-card);
-    color: var(--cm-dim);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.th-scale-item {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--cm-text);
-    font: inherit;
-    font-size: 0.9rem;
-    text-align: left;
-    cursor: pointer;
-}
-
-.th-scale-item:hover,
-.th-scale-item:focus-visible {
-    background: color-mix(in srgb, var(--cm-accent) 14%, transparent);
-    color: #fff;
-    outline: none;
-}
-
-.th-scale-item[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--cm-accent) 24%, transparent);
-    color: #fff;
-    font-weight: 600;
-}
-
-.th-scale-formula {
-    color: var(--cm-dim);
-    font-size: 0.72rem;
-    font-weight: 400;
-    white-space: nowrap;
-}
-
-.th-scale-empty {
-    padding: 18px 8px;
-    text-align: center;
-}
-
-@media (max-width: 720px) {
-    .th-scale-dialog {
-        inset: auto 0 0 0;
-        width: 100%;
-        max-width: none;
-        max-height: 80dvh;
-        border-width: 1px 0 0;
-        border-radius: 18px 18px 0 0;
-    }
-
-    .th-scale-dialog::backdrop {
-        background: rgba(0, 0, 0, 0.55);
-    }
-
-    .th-scale-close {
-        display: inline-flex;
-        align-items: center;
-    }
-}
-
 /* ---------- Bloques de texto compartidos ---------- */
 .th-cols {
     display: grid;
@@ -1193,9 +1139,92 @@
     color: #7fe0d3;
 }
 
+/* Distancia entre notas: la fórmula arriba, el nombre de cada nota y, debajo, un arco por salto con su medida */
+.th-arcs {
+    display: grid;
+    gap: 4px;
+}
+
+.th-arcs ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.th-arcs-degrees,
+.th-arcs-notes {
+    grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
+}
+
+.th-arcs-degrees li {
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.th-arcs-notes li {
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Un arco menos que notas: de la mitad de una nota a la mitad de la siguiente */
+.th-arcs .th-arcs-gaps {
+    grid-template-columns: repeat(calc(var(--cols, 8) - 1), minmax(0, 1fr));
+    margin-inline: calc(100% / (var(--cols, 8) * 2));
+}
+
+.th-arcs-gaps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.th-arc-curve {
+    align-self: stretch;
+    height: 12px;
+    border: 2px solid var(--cm-dim);
+    border-top: 0;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.th-arcs-gaps strong {
+    color: #fff;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.th-arcs-gaps small {
+    color: var(--cm-dim);
+    font-size: 0.7rem;
+}
+
+/* Los semitonos se resaltan en ámbar (cuántos hay depende de la escala) */
+.th-arcs-gaps li[data-step='1'] .th-arc-curve {
+    border-color: #d9a93f;
+}
+
+.th-arcs-gaps li[data-step='1'] strong {
+    color: #f0cd7a;
+}
+
+/* Con ocho columnas en pantallas angostas, letra algo menor para que no se pisen */
+@media (max-width: 720px) {
+    .th-arcs-notes li {
+        font-size: 1rem;
+    }
+
+    .th-arcs-gaps small {
+        font-size: 0.65rem;
+    }
+}
+
 /* Frase de entrada: lo primero que se lee en cada tema */
 .th-lead {
-    max-width: 70ch;
     margin: 0;
     color: #fff;
     font-size: 1.02rem;
@@ -1349,18 +1378,23 @@ body:has(.navbar) .th-layout {
     padding: 20px 12px;
     overflow-x: hidden;
     overflow-y: auto;
+    scrollbar-width: none;
     border-right: 1px solid var(--cm-border);
     transition: padding 0.2s ease, border-width 0.2s ease;
 }
 
+.th-side::-webkit-scrollbar {
+    display: none;
+}
+
 .th-side h2 {
-    margin: 0 0 18px 8px;
+    margin: 0 0 12px 8px;
     color: var(--cm-text-strong);
     font-size: 1.1rem;
 }
 
 .th-side-label {
-    margin: 16px 8px 6px;
+    margin: 14px 8px 4px;
     color: var(--cm-dim);
     font-size: 0.7rem;
     letter-spacing: 0.08em;
@@ -1377,17 +1411,27 @@ body:has(.navbar) .th-layout {
     display: flex;
     align-items: center;
     gap: 10px;
+    box-sizing: border-box;
     width: 100%;
-    padding: 9px 10px;
+    padding: 8px 10px;
     border: 0;
     border-radius: 10px;
     background: transparent;
     color: var(--cm-text);
     font: inherit;
     font-size: 0.92rem;
+    line-height: 1.3;
     text-align: left;
-    white-space: nowrap;
     cursor: pointer;
+}
+
+.th-side-link svg {
+    flex-shrink: 0;
+}
+
+.th-side-link span {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .th-side-link:hover {
@@ -1404,26 +1448,6 @@ body:has(.navbar) .th-layout {
     color: var(--cm-text-strong);
 }
 
-/* Escalas activa, pero la seleccionada es una de sus subsecciones */
-.th-side-link.has-sub[aria-current='true'] {
-    color: var(--cm-text-strong);
-    font-weight: 600;
-}
-
-.th-side-sub {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 0 0 6px 18px;
-    padding-left: 8px;
-    border-left: 1px solid var(--cm-border);
-}
-
-.th-side-link.is-sub {
-    padding: 7px 10px;
-    font-size: 0.88rem;
-}
-
 /* ---------- Contenido: ocupa todo el ancho que deja el panel ---------- */
 .th-content {
     display: grid;
@@ -1434,12 +1458,28 @@ body:has(.navbar) .th-layout {
     padding: 18px 24px 40px;
 }
 
-/* Barra de ubicación */
+/* Ningún contenido ancho debe ensanchar la página: los hijos pueden encogerse */
+.th-content>*,
+.th-panel,
+.th-card,
+.th-field {
+    min-width: 0;
+}
+
+/* Barra de ubicación: queda fija arriba mientras se lee */
 .th-bar {
+    position: sticky;
+    top: var(--th-top);
+    z-index: 4;
     display: flex;
     align-items: center;
     gap: 12px;
     min-height: 38px;
+    /* ocupa todo el ancho del contenido para tapar lo que pasa por debajo */
+    margin: -18px -24px 0;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--cm-border);
+    background: var(--cm-bg);
 }
 
 .th-bar-btn {
@@ -1516,6 +1556,11 @@ body:has(.navbar) .th-layout {
         padding: 14px 12px 32px;
     }
 
+    /* Sin navbar arriba en móvil, la barra de migas se pega al borde */
+    body:has(.navbar) .th-layout {
+        --th-top: 0px;
+    }
+
     .th-layout,
     .th-layout[data-sidebar='closed'] {
         grid-template-columns: minmax(0, 1fr);
@@ -1528,7 +1573,10 @@ body:has(.navbar) .th-layout {
         width: min(300px, 82vw);
         height: 100dvh;
         align-self: stretch;
-        padding-top: calc(var(--topbar-h, 56px) + 8px);
+        /* arriba: sin barra superior; abajo: sitio para la barra inferior y la del navegador */
+        padding-top: calc(env(safe-area-inset-top) + 16px);
+        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 24px);
+        overscroll-behavior: contain;
         background: var(--cm-bg);
         transform: translateX(-100%);
         visibility: hidden;
@@ -1548,6 +1596,11 @@ body:has(.navbar) .th-layout {
         inset: 0;
         z-index: 64;
         background: rgba(0, 0, 0, 0.5);
+    }
+
+    .th-bar {
+        margin: -14px -12px 0;
+        padding: 10px 12px;
     }
 }
 
@@ -1723,7 +1776,6 @@ body:has(.navbar) .th-layout {
     overflow-wrap: anywhere;
 }
 
-
 .th-menu-hint {
     flex-shrink: 0;
     padding-top: 2px;
@@ -1754,22 +1806,13 @@ body:has(.navbar) .th-layout {
     }
 }
 
-/* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
-@media (prefers-reduced-motion: reduce) {
-
-    .th-layout,
-    .th-side,
-    .th-layout[data-sidebar='closed'] .th-side,
-    .th-layout[data-drawer='open'] .th-side {
-        transition: none;
-    }
-}
-
 
 /* ---------- Escalera de notas (inversiones y posiciones) ---------- */
 .th-ladder-wrap {
     display: grid;
     gap: 6px;
+    width: fit-content;
+    max-width: 100%;
 }
 
 .th-ladder {
@@ -1820,12 +1863,167 @@ body:has(.navbar) .th-layout {
 .th-ladder-axis {
     display: flex;
     justify-content: space-between;
+    gap: 16px;
     margin: 0;
     color: var(--cm-dim);
     font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+/* En columnas de distinta altura, las flechas se alinean abajo */
+.th-stack>.th-ladder-wrap {
+    margin-top: auto;
 }
 
 .th-card-body {
     display: grid;
     gap: 2px;
+}
+
+
+/* ---------- Tarjetas con borde de color (grados, modos, notas que se pueden quitar, acordes de una tonalidad) ---------- */
+.th-triads,
+.th-qualities {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 10px;
+}
+
+.th-triad,
+.th-quality {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--cm-border);
+    border-radius: 10px;
+    background: var(--cm-bg);
+}
+
+.th-triad header,
+.th-quality header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.th-triad header strong,
+.th-quality header strong {
+    color: #fff;
+    font-size: 1.15rem;
+}
+
+.th-triad-facts {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+}
+
+.th-triad-facts div {
+    display: flex;
+    gap: 10px;
+}
+
+.th-triad-facts dt {
+    flex: 0 0 4.5rem;
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.6;
+}
+
+.th-triad-facts dd {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.th-triad-feel,
+.th-quality-feel {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--cm-border);
+    color: var(--cm-dim);
+    font-size: 0.9rem;
+}
+
+/* En cada tarjeta, la frase final se queda abajo aunque las notas ocupen distinto número de filas */
+.th-quality-feel {
+    margin-top: auto;
+}
+
+/* ---------- Tarjetas seleccionables (inversiones y tipos de acorde) ---------- */
+.th-invs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 10px;
+}
+
+.th-inv {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--cm-border);
+    border-radius: 10px;
+    background: var(--cm-bg);
+    color: var(--cm-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.th-inv:hover {
+    border-color: var(--cm-dim);
+}
+
+.th-inv:focus-visible {
+    outline: 2px solid var(--cm-focus);
+    outline-offset: 2px;
+}
+
+.th-inv[aria-pressed='true'] {
+    border-color: var(--cm-accent);
+    background: color-mix(in srgb, var(--cm-accent) 18%, var(--cm-bg));
+}
+
+.th-inv-name {
+    color: var(--cm-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.th-inv-symbol {
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1.1;
+}
+
+.th-inv-line {
+    font-size: 0.9rem;
+}
+
+.th-inv-line strong {
+    color: #fff;
+}
+
+/* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
+@media (prefers-reduced-motion: reduce) {
+
+    .th-layout,
+    .th-side,
+    .th-layout[data-sidebar='closed'] .th-side,
+    .th-layout[data-drawer='open'] .th-side,
+    .th-toggle-btn,
+    .th-root-btn,
+    .th-pick-chevron,
+    .cf-node circle {
+        transition: none;
+    }
 }

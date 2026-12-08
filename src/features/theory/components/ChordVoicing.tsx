@@ -14,6 +14,7 @@ import OptionPicker from './OptionPicker';
 import { CHORD_PICKER_GROUPS } from './pickerGroups';
 import RootPicker from './RootPicker';
 import ToggleGroup from './ToggleGroup';
+import { ViewLink } from './TheoryNav';
 import { useInstrument } from './useInstrument';
 
 const DOUBLING_LABEL = { safe: 'Segura', careful: 'Con cuidado', avoid: 'Mejor evitar' } as const;
@@ -63,7 +64,7 @@ export default function ChordVoicing() {
             </div>
 
             <section className="th-card th-intro">
-                <h3>Una nota puede sonar más de una vez</h3>
+                <h2>Una nota puede sonar más de una vez</h2>
                 <p className="th-lead">
                     El nombre de un acorde depende de <strong>qué notas distintas</strong> lleva (y de cuál suena más grave), no de cuántas
                     veces suenan. Repetir una nota no lo convierte en otro acorde.
@@ -85,7 +86,7 @@ export default function ChordVoicing() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Qué nota conviene repetir</h3>
+                <h2>Qué nota conviene repetir</h2>
                 <p className="th-muted">
                     Elige una nota para repetirla una octava más arriba (aparece con borde punteado) y mira qué conviene.
                 </p>
@@ -108,32 +109,29 @@ export default function ChordVoicing() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Qué nota se puede quitar</h3>
+                <h2>Qué nota se puede quitar</h2>
                 <p className="th-muted">
                     Con pocas cuerdas o dedos hay que dejar alguna nota fuera. No todas valen lo mismo:
                 </p>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead><tr><th>Nota</th><th>Función</th><th>¿Se puede quitar?</th><th>Por qué</th></tr></thead>
-                        <tbody>
-                            {base.map((note, i) => {
-                                const a = omissionAdvice(note);
-                                return (
-                                    <tr key={i}>
-                                        <td><strong>{fmt(note.name)}</strong></td>
-                                        <td>{roleName(note.degree)}</td>
-                                        <td><span className={`th-chip ${OMISSION_CLASS[a.verdict]}`}>{OMISSION_LABEL[a.verdict]}</span></td>
-                                        <td className="th-dim">{a.text}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="th-degrees" role="list" aria-label="Qué nota se puede quitar">
+                    {base.map((note, i) => {
+                        const a = omissionAdvice(note);
+                        return (
+                            <article key={i} role="listitem" className={`th-degree ${OMISSION_CLASS[a.verdict]}`}>
+                                <header>
+                                    <strong className="th-degree-note">{fmt(note.name)}</strong>
+                                    <span className="th-degree-num">{roleName(note.degree)}</span>
+                                </header>
+                                <span className={`th-chip ${OMISSION_CLASS[a.verdict]}`}>{OMISSION_LABEL[a.verdict]}</span>
+                                <p className="th-muted">{a.text}</p>
+                            </article>
+                        );
+                    })}
                 </div>
             </section>
 
             <section className="th-card th-intro">
-                <h3>Posición cerrada y abierta</h3>
+                <h2>Posición cerrada y abierta</h2>
                 <p className="th-muted">
                     Las mismas notas se pueden tocar juntas o repartidas. Ninguna es mejor: cambia el carácter.
                 </p>
@@ -152,7 +150,7 @@ export default function ChordVoicing() {
             </section>
 
             <section className="th-card th-intro">
-                <h3>Mismas notas, otro nombre</h3>
+                <h2>Mismas notas, otro nombre</h2>
                 <p className="th-muted">
                     Un mismo grupo de notas se puede nombrar de más de una forma; cambia qué nota se siente como raíz.
                     Con las notas de {formatChordSymbol(chord.symbol, style)} ({base.map((x) => fmt(x.name)).join(' ')}) también puedes escribir:
@@ -174,15 +172,14 @@ export default function ChordVoicing() {
                 </p>
             </section>
 
+            <section className="th-card">
+                <p className="th-muted">
+                    Si te falta repasar cómo se arma un acorde, vuelve a <ViewLink to="chord-basics" />. Para
+                    probarlo en el instrumento, usa el <ViewLink to="chord-builder" />.
+                </p>
+            </section>
+
             <div className="th-folds">
-                <details className="th-fold">
-                    <summary>¿Y si dos notas suenan exactamente a la misma altura?</summary>
-                    <div className="th-fold-body">
-                        <p className="th-muted">
-                            Es un unísono: no añade una nota nueva, solo suena con más fuerza o con un efecto de coro. El acorde no cambia.
-                        </p>
-                    </div>
-                </details>
                 <details className="th-fold">
                     <summary>¿Y si toco solo dos notas del acorde?</summary>
                     <div className="th-fold-body">

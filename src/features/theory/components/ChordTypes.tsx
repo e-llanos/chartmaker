@@ -6,6 +6,7 @@ import { buildChord, CHORD_GROUPS, CHORD_QUALITIES } from '@/domain/music/theory
 import { GROUP_INTRO, QUALITY_FEEL } from '../chord-guide';
 import NameStyleToggle from './NameStyleToggle';
 import RootPicker from './RootPicker';
+import { ViewLink } from './TheoryNav';
 
 export default function ChordTypes() {
     const [root, setRoot] = useState<string>('C');
@@ -24,7 +25,7 @@ export default function ChordTypes() {
             </div>
 
             <section className="th-card th-intro">
-                <h3>Cómo leer el nombre de un acorde</h3>
+                <h2>Cómo leer el nombre de un acorde</h2>
                 <p className="th-lead">
                     El nombre tiene dos partes: la letra es la raíz y lo que va detrás dice qué se le añade o cambia.
                 </p>
@@ -39,33 +40,39 @@ export default function ChordTypes() {
                     {dominant.notes.map((n) => fmt(n.name)).join(' ')}); la séptima <em>mayor</em> se escribe con maj7 (
                     {formatChordSymbol(major7.symbol, style)}: {major7.notes.map((n) => fmt(n.name)).join(' ')}). Suenan muy distinto.
                 </p>
+                <p className="th-muted">
+                    Para ver cualquiera de estos acordes en el piano o la guitarra, usa el{' '}
+                    <ViewLink to="chord-builder" />.
+                </p>
             </section>
 
             {CHORD_GROUPS.map((g) => (
                 <section key={g.id} className="th-card">
-                    <h3>{g.label}</h3>
+                    <h2>{g.label}</h2>
                     <p className="th-muted">{GROUP_INTRO[g.id]}</p>
-                    <div className="th-table-wrap">
-                        <table className="th-table">
-                            <thead>
-                                <tr><th>Cifrado</th><th>Nombre</th><th>Fórmula</th><th>Notas</th><th>Cómo suena</th></tr>
-                            </thead>
-                            <tbody>
-                                {CHORD_QUALITIES.filter((q) => q.group === g.id).map((q) => {
-                                    const c = buildChord(root, q.id);
-                                    if (!c) return null;
-                                    return (
-                                        <tr key={q.id}>
-                                            <td><strong>{formatChordSymbol(c.symbol, style)}</strong></td>
-                                            <td>{q.name}</td>
-                                            <td className="th-dim">{q.formula.join(' ')}</td>
-                                            <td className="th-dim">{c.notes.map((n) => fmt(n.name)).join(' – ')}</td>
-                                            <td className="th-dim">{QUALITY_FEEL[q.id] ?? ''}</td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
+                    <div className="th-qualities">
+                        {CHORD_QUALITIES.filter((q) => q.group === g.id).map((q) => {
+                            const c = buildChord(root, q.id);
+                            if (!c) return null;
+                            const feel = QUALITY_FEEL[q.id];
+                            return (
+                                <article key={q.id} className="th-quality">
+                                    <header>
+                                        <strong>{formatChordSymbol(c.symbol, style)}</strong>
+                                        <span className="th-dim">{q.name}</span>
+                                    </header>
+                                    <div className="th-chain" role="group" aria-label={`Notas de ${formatChordSymbol(c.symbol, style)}`}>
+                                        {c.notes.map((n, i) => (
+                                            <div key={i} className={`th-note${i === 0 ? ' root' : ''}`}>
+                                                <small>{q.formula[i] ?? n.degree}</small>
+                                                <strong>{fmt(n.name)}</strong>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {feel && <p className="th-quality-feel">{feel}</p>}
+                                </article>
+                            );
+                        })}
                     </div>
                 </section>
             ))}
