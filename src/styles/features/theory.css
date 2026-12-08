@@ -654,6 +654,17 @@
     font-size: 0.9rem;
 }
 
+/* Lista de acordes (etiquetas) dentro de una tarjeta */
+.th-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.th-chips .th-chip {
+    margin: 0;
+}
+
 /* Acordes de un grado dentro de su tarjeta: tríada y con séptima, cada uno con sus notas debajo */
 /* Esta cuadrícula necesita tarjetas más anchas: dentro caben dos acordes en columnas */
 .th-degrees.th-dia-grid {
@@ -1870,7 +1881,7 @@ body:has(.navbar) .th-layout {
 }
 
 
-/* ---------- Tarjetas con borde de color (grados, y notas que se pueden quitar de un acorde) ---------- */
+/* ---------- Tarjetas con borde de color (grados, modos, notas que se pueden quitar, acordes de una tonalidad) ---------- */
 .th-triads,
 .th-qualities {
     display: grid;
@@ -1943,7 +1954,7 @@ body:has(.navbar) .th-layout {
     margin-top: auto;
 }
 
-/* ---------- Inversiones como tarjetas seleccionables ---------- */
+/* ---------- Tarjetas seleccionables (inversiones y tipos de acorde) ---------- */
 .th-invs {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));

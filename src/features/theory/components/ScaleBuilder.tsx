@@ -93,20 +93,17 @@ export default function ScaleBuilder() {
                 <section className="th-card">
                     <h2>Modos de esta escala</h2>
                     <p className="th-muted">Al empezar en cada nota se obtiene un modo distinto, con las mismas notas.</p>
-                    <div className="th-table-wrap">
-                        <table className="th-table">
-                            <thead><tr><th>Grado</th><th>Modo</th><th>Tónica</th><th>Notas</th></tr></thead>
-                            <tbody>
-                                {modes.map((m) => (
-                                    <tr key={m.degree}>
-                                        <td>{m.degree}</td>
-                                        <td>{m.name}</td>
-                                        <td><strong>{fmt(m.root)}</strong></td>
-                                        <td className="th-dim">{m.notes.map(fmt).join(' – ')}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div className="th-degrees" role="list" aria-label="Modos de esta escala">
+                        {modes.map((m) => (
+                            <article key={m.degree} role="listitem" className="th-degree">
+                                <header>
+                                    <strong className="th-degree-note">{fmt(m.root)}</strong>
+                                    <span className="th-degree-num">grado {m.degree}</span>
+                                </header>
+                                <h4>{m.name}</h4>
+                                <p className="th-muted">{m.notes.map(fmt).join(' – ')}</p>
+                            </article>
+                        ))}
                     </div>
                 </section>
             )}
@@ -124,22 +121,20 @@ export default function ScaleBuilder() {
                         Esta escala no tiene siete notas, así que no genera acordes por terceras. Estos son los acordes
                         cuyas notas están todas dentro de ella:
                     </p>
-                    <div className="th-table-wrap">
-                        <table className="th-table">
-                            <thead><tr><th>Sobre</th><th>Acordes</th></tr></thead>
-                            <tbody>
-                                {contained.map((g) => (
-                                    <tr key={g.root}>
-                                        <td><strong>{fmt(g.root)}</strong></td>
-                                        <td>
-                                            {g.chords.map((c) => (
-                                                <span key={c.symbol} className="th-chip">{formatChordSymbol(c.symbol, style)}</span>
-                                            ))}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div className="th-degrees" role="list" aria-label="Acordes que caben en la escala">
+                        {contained.map((g) => (
+                            <article key={g.root} role="listitem" className="th-degree">
+                                <header>
+                                    <strong className="th-degree-note">{fmt(g.root)}</strong>
+                                    <span className="th-degree-num th-dim">sobre</span>
+                                </header>
+                                <div className="th-chips">
+                                    {g.chords.map((c) => (
+                                        <span key={c.symbol} className="th-chip">{formatChordSymbol(c.symbol, style)}</span>
+                                    ))}
+                                </div>
+                            </article>
+                        ))}
                     </div>
                 </section>
             )}

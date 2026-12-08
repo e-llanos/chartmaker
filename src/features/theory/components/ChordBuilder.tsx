@@ -80,28 +80,25 @@ export default function ChordBuilder() {
 
             <section className="th-card">
                 <h2>Todos los tipos sobre {fmt(root)}</h2>
-                <div className="th-table-wrap">
-                    <table className="th-table">
-                        <thead><tr><th>Cifrado</th><th>Nombre</th><th>Fórmula</th><th>Notas</th></tr></thead>
-                        <tbody>
-                            {CHORD_QUALITIES.map((q) => {
-                                const c = buildChord(root, q.id);
-                                if (!c) return null;
-                                return (
-                                    <tr key={q.id} className={q.id === quality ? 'active' : undefined}>
-                                        <td>
-                                            <button type="button" className="th-link" onClick={() => setQuality(q.id)}>
-                                                {formatChordSymbol(c.symbol, style)}
-                                            </button>
-                                        </td>
-                                        <td>{q.name}</td>
-                                        <td className="th-dim">{q.formula.join(' ')}</td>
-                                        <td className="th-dim">{c.notes.map((n) => fmt(n.name)).join(' – ')}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                <div className="th-invs" role="group" aria-label={`Tipos de acorde sobre ${fmt(root)}`}>
+                    {CHORD_QUALITIES.map((q) => {
+                        const c = buildChord(root, q.id);
+                        if (!c) return null;
+                        return (
+                            <button
+                                key={q.id}
+                                type="button"
+                                className="th-inv"
+                                aria-pressed={q.id === quality}
+                                onClick={() => setQuality(q.id)}
+                            >
+                                <span className="th-inv-name">{q.name}</span>
+                                <strong className="th-inv-symbol">{formatChordSymbol(c.symbol, style)}</strong>
+                                <span className="th-inv-line">{c.notes.map((n) => fmt(n.name)).join(' – ')}</span>
+                                <span className="th-inv-line th-dim">Fórmula: {q.formula.join(' ')}</span>
+                            </button>
+                        );
+                    })}
                 </div>
             </section>
         </div>
