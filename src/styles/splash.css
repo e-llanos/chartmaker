@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Pantalla de arranque: el logo late tres veces y se desvanece (unos 3,4 s).
+   ========================================================================== */
+.splash {
+    display: none;
+}
+
+@media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
+    .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: var(--cm-bg, #16171a);
+        pointer-events: none;
+        animation: splash-out 0.4s ease 3s forwards;
+    }
+
+    /* Resplandor morado que respira con cada latido */
+    .splash::before {
+        content: '';
+        position: absolute;
+        width: min(110vw, 560px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--cm-accent, #8a74e8) 40%, transparent) 0%, transparent 62%);
+        animation: splash-glow 1s ease-in-out 3;
+    }
+
+    /* Anillo que sale del logo y se desvanece con cada latido */
+    .splash::after {
+        content: '';
+        position: absolute;
+        width: min(46vw, 220px);
+        aspect-ratio: 1;
+        border: 2px solid var(--cm-accent, #8a74e8);
+        border-radius: 28%;
+        opacity: 0;
+        animation: splash-ring 1s ease-out 3;
+    }
+
+    .splash-logo {
+        position: relative;
+        width: min(46vw, 220px);
+        height: auto;
+        fill: #fff;
+        animation: splash-pulse 1s ease-in-out 3;
+    }
+
+    .splash-frame {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 55;
+    }
+}
+
+@keyframes splash-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    40% {
+        transform: scale(1.12);
+    }
+}
+
+@keyframes splash-glow {
+
+    0%,
+    100% {
+        opacity: 0.25;
+        transform: scale(0.9);
+    }
+
+    40% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes splash-ring {
+    0% {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.8);
+    }
+}
+
+@keyframes splash-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}

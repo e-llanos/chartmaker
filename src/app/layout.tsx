@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { APP_NAME, APP_DESCRIPTION } from '@/config/app';
+import Splash from './_components/Splash';
 import '@/styles/global.css';
 
 export const metadata: Metadata = {
@@ -10,10 +11,18 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
 };
 
+/** Barra de estado y de navegación del sistema con el mismo color que la app. */
+export const viewport: Viewport = {
+  themeColor: '#16171a',
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es">
-      <body className="app-body">{children}</body>
+      <body className="app-body">
+        <Splash />
+        {children}
+      </body>
     </html>
   );
 }
