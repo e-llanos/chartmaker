@@ -46,8 +46,8 @@
 }
 
 .ghost-btn.danger:hover {
-    border-color: #c45b5b;
-    color: #e08a8a;
+    border-color: var(--cm-danger-border);
+    color: var(--cm-danger-text);
 }
 
 .chip {
@@ -404,7 +404,7 @@ button.badge:hover {
 }
 
 .oauth-btn:hover:not(:disabled) {
-    background: rgba(138, 116, 232, 0.14);
+    background: color-mix(in srgb, var(--cm-accent) 14%, transparent);
 }
 
 .oauth-btn:disabled {
@@ -413,7 +413,7 @@ button.badge:hover {
 }
 
 .login-error {
-    color: #ff8a8a;
+    color: var(--cm-danger-strong);
     margin: 0;
 }
 

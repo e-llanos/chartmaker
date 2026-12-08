@@ -1,37 +1,6 @@
 /* ==========================================================================
-   Base: variables de diseño, reset y estilos globales de elementos
+   Base: reset y estilos globales de elementos. Colores y tipografías: ver tokens.css
    ========================================================================== */
-
-:root {
-    /* Superficies y texto */
-    --cm-bg: #16171a;
-    --cm-card: #1d1e22;
-    --cm-border: #34363c;
-    --cm-text: #c8cad0;
-    --cm-text-strong: #e6e7ea;
-    --cm-dim: #8b8e96;
-    --cm-chord: #ffffff;
-
-    /* Iconos y bordes de apoyo */
-    --cm-icon: #a9acb4;
-    --cm-icon-dim: #6b6e76;
-    --cm-dashed: #4a4d55;
-
-    /* Acentos */
-    --cm-accent: #8a74e8;
-    --cm-focus: var(--cm-accent);
-
-    /* Peligro (eliminar) */
-    --cm-danger: #e0684a;
-    --cm-danger-text: #e58f8f;
-    --cm-danger-border: #5a3a3a;
-    --cm-danger-bg: #2a1d1d;
-    --cm-danger-strong: #ff7472;
-
-    /* Tipografía */
-    --cm-font: 'Lato', 'Nunito Sans', system-ui, sans-serif;
-    --cm-mono: 'IBM Plex Mono', ui-monospace, monospace;
-}
 
 * {
     box-sizing: border-box;

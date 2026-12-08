@@ -346,8 +346,8 @@
 }
 
 .score-measure-actions .danger:hover {
-    border-color: #c45b5b;
-    color: #e08a8a;
+    border-color: var(--cm-danger-border);
+    color: var(--cm-danger-text);
 }
 
 .score-measure-grid {
@@ -507,8 +507,8 @@
 .tile-volta {
     height: 16px;
     padding-left: 4px;
-    border-top: 1.5px solid #c8cad0;
-    border-left: 1.5px solid #c8cad0;
+    border-top: 1.5px solid var(--cm-text);
+    border-left: 1.5px solid var(--cm-text);
     font-size: 0.65rem;
     line-height: 14px;
 }
@@ -578,7 +578,7 @@
     height: 50px;
     display: grid;
     place-items: center;
-    border: 1px dashed #4a4d55;
+    border: 1px dashed var(--cm-dashed);
     border-radius: 8px;
     background: none;
     color: var(--cm-dim);

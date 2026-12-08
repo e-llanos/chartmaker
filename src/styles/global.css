@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
+@import './tokens.css';
 @import './base.css';
+@import './typography.css';
 @import './layout.css';
 @import './components.css';
 @import './splash.css';

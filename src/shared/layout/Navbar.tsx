@@ -24,7 +24,7 @@ export default function Navbar({ userMenu, bottomTrailing }: NavbarProps) {
         <>
             <header className="navbar">
                 <nav className="navbar-inner" aria-label="Principal">
-                    <Link href="/" className="navbar-brand">{APP_NAME}</Link>
+                    <Link href="/" className="navbar-brand cm-display">{APP_NAME}</Link>
                     <ul className="navbar-links">
                         {LINKS.map((l) => (
                             <li key={l.href}>

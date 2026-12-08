@@ -127,8 +127,8 @@
 }
 
 .measure-field-actions .danger:hover {
-    border-color: #c45b5b;
-    color: #e08a8a;
+    border-color: var(--cm-danger-border);
+    color: var(--cm-danger-text);
 }
 
 .add-measure {
@@ -226,7 +226,7 @@
     justify-content: center;
     gap: 6px;
     min-height: 84px;
-    border: 1px dashed #4a4d55;
+    border: 1px dashed var(--cm-dashed);
     border-radius: 10px;
     background: none;
     color: var(--cm-dim);

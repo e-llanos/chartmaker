@@ -184,8 +184,8 @@
 
 /* Notas alteradas (teclas negras): borde y fondo ámbar suave */
 .th-note.altered {
-    border-color: color-mix(in srgb, #d9a93f 60%, var(--cm-border));
-    background: color-mix(in srgb, #d9a93f 10%, var(--cm-bg));
+    border-color: color-mix(in srgb, var(--cm-motion) 60%, var(--cm-border));
+    background: color-mix(in srgb, var(--cm-motion) 10%, var(--cm-bg));
 }
 
 /* ---------- Datos ---------- */
@@ -269,20 +269,20 @@
 /* Función armónica y carácter de intervalo comparten paleta: verde azulado / ámbar / coral */
 .th-chip.fn-T,
 .th-chip[data-character='perfect'] {
-    background: color-mix(in srgb, #3fb5a6 22%, transparent);
-    color: #7fe0d3;
+    background: color-mix(in srgb, var(--cm-rest) 22%, transparent);
+    color: var(--cm-rest-text);
 }
 
 .th-chip.fn-SD,
 .th-chip[data-character='imperfect'] {
-    background: color-mix(in srgb, #d9a93f 22%, transparent);
-    color: #f0cd7a;
+    background: color-mix(in srgb, var(--cm-motion) 22%, transparent);
+    color: var(--cm-motion-text);
 }
 
 .th-chip.fn-D,
 .th-chip[data-character='dissonant'] {
-    background: color-mix(in srgb, #e0684a 22%, transparent);
-    color: #f0a08b;
+    background: color-mix(in srgb, var(--cm-tension) 22%, transparent);
+    color: var(--cm-tension-text);
 }
 
 .th-chords {
@@ -312,15 +312,15 @@
 }
 
 .th-chord.fn-T {
-    border-color: #3fb5a6;
+    border-color: var(--cm-rest);
 }
 
 .th-chord.fn-SD {
-    border-color: #d9a93f;
+    border-color: var(--cm-motion);
 }
 
 .th-chord.fn-D {
-    border-color: #e0684a;
+    border-color: var(--cm-tension);
 }
 
 .th-grid {
@@ -437,7 +437,7 @@
 }
 
 .sym-row strong {
-    color: var(--cm-text-strong, #e6e7ea);
+    color: var(--cm-text-strong);
 }
 
 .volta-demo {
@@ -530,7 +530,7 @@
 }
 
 .cf-node.role text {
-    fill: #16171a;
+    fill: var(--cm-ink);
 }
 
 .cf-node.role circle.cf-ring,
@@ -608,15 +608,15 @@
 }
 
 .th-degree.fn-T {
-    border-top-color: #3fb5a6;
+    border-top-color: var(--cm-rest);
 }
 
 .th-degree.fn-SD {
-    border-top-color: #d9a93f;
+    border-top-color: var(--cm-motion);
 }
 
 .th-degree.fn-D {
-    border-top-color: #e0684a;
+    border-top-color: var(--cm-tension);
 }
 
 .th-degree header {
@@ -806,7 +806,7 @@
 }
 
 .kb-label.dark {
-    fill: #16171a;
+    fill: var(--cm-ink);
 }
 
 .kb-label.lite {
@@ -906,7 +906,7 @@
     padding: 10px 14px;
     border: 1px solid var(--cm-accent);
     border-radius: 10px;
-    background: rgba(138, 116, 232, 0.1);
+    background: color-mix(in srgb, var(--cm-accent) 10%, transparent);
     color: var(--cm-text);
 }
 
@@ -940,7 +940,7 @@
 }
 
 .th-notice-action:hover {
-    background: rgba(138, 116, 232, 0.2);
+    background: color-mix(in srgb, var(--cm-accent) 20%, transparent);
 }
 
 .th-notice-action:focus-visible {
@@ -954,7 +954,7 @@
     margin-left: 8px;
     padding: 1px 8px;
     border-radius: 999px;
-    background: rgba(138, 116, 232, 0.2);
+    background: color-mix(in srgb, var(--cm-accent) 20%, transparent);
     color: var(--cm-text-strong);
     font-size: 0.75rem;
     vertical-align: middle;
@@ -1019,15 +1019,15 @@
 }
 
 .th-int-btn[data-character='perfect'] {
-    --int-color: #3fb5a6;
+    --int-color: var(--cm-rest);
 }
 
 .th-int-btn[data-character='imperfect'] {
-    --int-color: #d9a93f;
+    --int-color: var(--cm-motion);
 }
 
 .th-int-btn[data-character='dissonant'] {
-    --int-color: #e0684a;
+    --int-color: var(--cm-tension);
 }
 
 .th-int-btn strong {
@@ -1130,13 +1130,13 @@
 }
 
 .th-step[data-step='1'] {
-    background: color-mix(in srgb, #d9a93f 22%, transparent);
-    color: #f0cd7a;
+    background: color-mix(in srgb, var(--cm-motion) 22%, transparent);
+    color: var(--cm-motion-text);
 }
 
 .th-step[data-step='2'] {
-    background: color-mix(in srgb, #3fb5a6 22%, transparent);
-    color: #7fe0d3;
+    background: color-mix(in srgb, var(--cm-rest) 22%, transparent);
+    color: var(--cm-rest-text);
 }
 
 /* Distancia entre notas: la fórmula arriba, el nombre de cada nota y, debajo, un arco por salto con su medida */
@@ -1205,11 +1205,11 @@
 
 /* Los semitonos se resaltan en ámbar (cuántos hay depende de la escala) */
 .th-arcs-gaps li[data-step='1'] .th-arc-curve {
-    border-color: #d9a93f;
+    border-color: var(--cm-motion);
 }
 
 .th-arcs-gaps li[data-step='1'] strong {
-    color: #f0cd7a;
+    color: var(--cm-motion-text);
 }
 
 /* Con ocho columnas en pantallas angostas, letra algo menor para que no se pisen */
@@ -1316,15 +1316,15 @@
 }
 
 .th-dot[data-character='perfect'] {
-    --int-color: #3fb5a6;
+    --int-color: var(--cm-rest);
 }
 
 .th-dot[data-character='imperfect'] {
-    --int-color: #d9a93f;
+    --int-color: var(--cm-motion);
 }
 
 .th-dot[data-character='dissonant'] {
-    --int-color: #e0684a;
+    --int-color: var(--cm-tension);
 }
 
 /* Las reglas «para ir más a fondo» siguen la numeración de las básicas (empiezan en 4) */
