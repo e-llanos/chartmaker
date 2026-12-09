@@ -239,8 +239,16 @@ a.page-link:hover {
     padding: 14px 20px 0;
 }
 
+/* Dentro de la biblioteca las migas quedan fijas arriba, también en desktop. */
 .lib-main .crumbs-bar {
-    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    /* Cancela el relleno de .lib-main (18px 24px) para que la barra llegue a los bordes. */
+    margin: -18px -24px 0;
+    padding: 10px 24px;
+    background: var(--cm-bg);
+    border-bottom: 1px solid var(--cm-border);
 }
 
 .crumbs-sep {
@@ -311,12 +319,27 @@ a.page-link:hover {
     font-weight: 600;
 }
 
-/* En móvil no hay migas; queda el botón que abre la biblioteca */
 @media (max-width: 720px) {
+    .lib-main .crumbs-bar {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        /* En móvil .lib-main tiene relleno 14px 12px. */
+        margin: -14px -12px 0;
+        padding: 10px 12px;
+    }
 
-    .crumbs,
     .crumbs-sep {
         display: none;
+    }
+
+    .crumbs {
+        flex: 1 1 0;
+    }
+
+    /* La barra de opciones de la canción pasa debajo, a todo el ancho. */
+    .crumbs-tools {
+        flex: 1 1 100%;
+        margin-left: 0;
     }
 }
 
@@ -470,6 +493,14 @@ a.page-link:hover {
     content: '';
     position: absolute;
     inset: 0;
+}
+
+/* El corazón queda por encima del enlace que cubre toda la fila. */
+.cat-row-fav {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
 }
 
 .cat-row-sub {

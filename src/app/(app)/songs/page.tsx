@@ -35,5 +35,5 @@ async function SongsContent({ searchParams }: PageProps) {
         const allowed = library.view === 'saved' || (library.view === 'all' && canManage);
         if (allowed) return <LibraryView query={library} user={user} />;
     }
-    return <CatalogView query={parseSongQuery(raw, CATALOG_DEFAULTS)} withCrumbs={Boolean(user)} />;
+    return <CatalogView query={parseSongQuery(raw, CATALOG_DEFAULTS)} user={user} />;
 }

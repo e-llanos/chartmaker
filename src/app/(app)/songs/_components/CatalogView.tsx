@@ -16,18 +16,21 @@ import Pagination from '@/features/songs/components/Pagination';
 import SearchBar from '@/features/songs/components/SearchBar';
 import SongsBreadcrumbs from '@/features/songs/components/SongsBreadcrumbs';
 import SortMenu from '@/features/songs/components/SortMenu';
+import type { CurrentUser } from '@/server/auth/session';
 import { getAlbumInfo, getArtistName, listAlbums, listArtists, searchSongs } from '@/server/songs/catalog';
+import { toggleFavoriteAction } from '../actions';
 
 export const CATALOG_DEFAULTS: SortDefaults = { sort: 'created' };
 const CATALOG_SORTS: readonly SongSort[] = ['created', 'title', 'artist'];
 
 interface CatalogViewProps {
     query: SongQuery;
-    /** Con sesión el catálogo vive dentro de la biblioteca: lleva migas y usa todo el ancho. */
-    withCrumbs?: boolean;
+    /** Con sesión el catálogo vive dentro de la biblioteca: migas, todo el ancho y favoritos. */
+    user?: CurrentUser | null;
 }
 
-export default async function CatalogView({ query, withCrumbs = false }: CatalogViewProps) {
+export default async function CatalogView({ query, user = null }: CatalogViewProps) {
+    const withCrumbs = Boolean(user);
     const isHome = query.tab === 'all' && !query.q && !query.artist && !query.album && query.page === 1;
     const keep = Object.fromEntries(songsParams({ ...query, q: '' }, {}, CATALOG_DEFAULTS));
     const crumbs =
@@ -57,13 +60,13 @@ export default async function CatalogView({ query, withCrumbs = false }: Catalog
                 </nav>
 
                 {isHome ? (
-                    <CatalogHome query={query} />
+                    <CatalogHome query={query} user={user} />
                 ) : query.tab === 'artists' ? (
                     <ArtistsResults query={query} />
                 ) : query.tab === 'albums' ? (
                     <AlbumsResults query={query} />
                 ) : (
-                    <SongResults query={query} />
+                    <SongResults query={query} user={user} />
                 )}
             </div>
         </>
@@ -74,12 +77,13 @@ function artistLink(query: SongQuery, artist: ArtistSummary): string {
     return songsHref(query, { tab: 'songs', artist: artist.id, album: '', q: '' }, CATALOG_DEFAULTS);
 }
 
-async function CatalogHome({ query }: { query: SongQuery }) {
+async function CatalogHome({ query, user }: { query: SongQuery; user: CurrentUser | null }) {
     const [recent, albums, artists] = await Promise.all([
-        searchSongs({ ...query, sort: 'created', dir: 'desc' }, { pageSize: 6 }),
+        searchSongs({ ...query, sort: 'created', dir: 'desc' }, { pageSize: 6, userId: user?.id }),
         listAlbums({ limit: 7 }),
         listArtists({ limit: 14 }),
     ]);
+    const favoriteAction = user ? toggleFavoriteAction : undefined;
 
     if (recent.total === 0) return <p className="cat-empty">Aún no hay canciones en el catálogo.</p>;
 
@@ -92,7 +96,7 @@ async function CatalogHome({ query }: { query: SongQuery }) {
                 </header>
                 <div className="cat-grid">
                     {recent.items.map((song) => (
-                        <CatalogSongRow key={song.id} song={song} showMeta={false} />
+                        <CatalogSongRow key={song.id} song={song} showMeta={false} favoriteAction={favoriteAction} />
                     ))}
                 </div>
             </section>
@@ -192,14 +196,15 @@ async function AlbumsResults({ query }: { query: SongQuery }) {
     );
 }
 
-async function SongResults({ query }: { query: SongQuery }) {
+async function SongResults({ query, user }: { query: SongQuery; user: CurrentUser | null }) {
     const [page, artistMatches, artistName, albumInfo] = await Promise.all([
-        searchSongs(query),
+        searchSongs(query, { userId: user?.id }),
         query.tab === 'all' && query.q ? listArtists({ q: query.q, limit: 7 }) : Promise.resolve<ArtistSummary[]>([]),
         query.artist ? getArtistName(query.artist) : Promise.resolve(null),
         query.album ? getAlbumInfo(query.album) : Promise.resolve(null),
     ]);
     const sorts = query.q ? (['relevance', ...CATALOG_SORTS] as const) : CATALOG_SORTS;
+    const favoriteAction = user ? toggleFavoriteAction : undefined;
 
     return (
         <section className="cat-section">
@@ -240,7 +245,7 @@ async function SongResults({ query }: { query: SongQuery }) {
                 <>
                     <div className="cat-list">
                         {page.items.map((song) => (
-                            <CatalogSongRow key={song.id} song={song} />
+                            <CatalogSongRow key={song.id} song={song} favoriteAction={favoriteAction} />
                         ))}
                     </div>
                     <Pagination
