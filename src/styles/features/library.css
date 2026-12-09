@@ -525,6 +525,17 @@ a.page-link:hover {
     opacity: 0.3;
 }
 
+.res-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--cm-icon);
+}
+
+.res-icons .is-off {
+    opacity: 0.3;
+}
+
 .cat-row-tempo {
     color: var(--cm-dim);
     font-size: 0.8rem;
@@ -1065,6 +1076,15 @@ a.lib-side-link:hover {
 .col-actions {
     white-space: nowrap;
     text-align: right;
+}
+
+.col-actions .res-icons {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin-right: 14px;
+    vertical-align: middle;
 }
 
 .col-actions>* {

@@ -104,7 +104,7 @@ export default async function LibraryView({ query, user }: { query: SongQuery; u
                     </div>
                 ) : (
                     <>
-                        <SongsTable songs={page.items} canEdit={canEdit} favoriteAction={toggleFavoriteAction} />
+                        <SongsTable songs={page.items} favoriteAction={toggleFavoriteAction} />
                         <Pagination
                             page={page.page}
                             pageCount={page.pageCount}
