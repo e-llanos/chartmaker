@@ -23,7 +23,7 @@ export const CATALOG_TAB_LABELS: Record<CatalogTab, string> = {
     albums: 'Álbumes',
 };
 
-export const LIBRARY_VIEWS = ['all', 'saved'] as const;
+export const LIBRARY_VIEWS = ['home', 'all', 'saved'] as const;
 export type LibraryView = (typeof LIBRARY_VIEWS)[number];
 
 export const PAGE_SIZE = 20;
@@ -85,7 +85,7 @@ export function parseSongQuery(raw: RawParams, defaults: SortDefaults): SongQuer
         key: first(raw.key).slice(0, 4),
         withChart: first(raw.chart) === '1',
         tab: oneOf(CATALOG_TABS, first(raw.tab), 'all'),
-        view: oneOf(LIBRARY_VIEWS, first(raw.view), 'all'),
+        view: oneOf(LIBRARY_VIEWS, first(raw.view), 'home'),
     };
 }
 
@@ -101,7 +101,7 @@ export function songsParams(current: SongQuery, patch: Partial<SongQuery>, defau
     const params = new URLSearchParams();
     if (next.q) params.set('q', next.q);
     if (next.tab !== 'all') params.set('tab', next.tab);
-    if (next.view !== 'all') params.set('view', next.view);
+    if (next.view !== 'home') params.set('view', next.view);
     if (next.artist) params.set('artist', next.artist);
     if (next.album) params.set('album', next.album);
     if (next.key) params.set('key', next.key);

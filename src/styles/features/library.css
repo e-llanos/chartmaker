@@ -330,6 +330,14 @@ a.page-link:hover {
     gap: 24px;
 }
 
+/* Dentro de la biblioteca el margen lateral lo pone .lib-main y el contenido usa todo el ancho. */
+.cat-page.is-wide {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 24px;
+}
+
 .chips {
     display: flex;
     flex-wrap: wrap;

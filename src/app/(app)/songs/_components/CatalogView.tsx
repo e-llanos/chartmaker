@@ -14,44 +14,59 @@ import ArtistAvatar from '@/features/songs/components/ArtistAvatar';
 import CatalogSongRow from '@/features/songs/components/CatalogSongRow';
 import Pagination from '@/features/songs/components/Pagination';
 import SearchBar from '@/features/songs/components/SearchBar';
+import SongsBreadcrumbs from '@/features/songs/components/SongsBreadcrumbs';
 import SortMenu from '@/features/songs/components/SortMenu';
 import { getAlbumInfo, getArtistName, listAlbums, listArtists, searchSongs } from '@/server/songs/catalog';
 
 export const CATALOG_DEFAULTS: SortDefaults = { sort: 'created' };
 const CATALOG_SORTS: readonly SongSort[] = ['created', 'title', 'artist'];
 
-export default async function CatalogView({ query }: { query: SongQuery }) {
+interface CatalogViewProps {
+    query: SongQuery;
+    /** Con sesión el catálogo vive dentro de la biblioteca: lleva migas y usa todo el ancho. */
+    withCrumbs?: boolean;
+}
+
+export default async function CatalogView({ query, withCrumbs = false }: CatalogViewProps) {
     const isHome = query.tab === 'all' && !query.q && !query.artist && !query.album && query.page === 1;
     const keep = Object.fromEntries(songsParams({ ...query, q: '' }, {}, CATALOG_DEFAULTS));
+    const crumbs =
+        query.tab === 'all'
+            ? [{ label: 'Canciones' }]
+            : [{ label: 'Canciones', href: '/songs' }, { label: CATALOG_TAB_LABELS[query.tab] }];
 
     return (
-        <div className="cat-page">
-            <h1 className="sr-only">Canciones</h1>
-            <SearchBar placeholder="Busca canciones, artistas o álbumes" defaultValue={query.q} keep={keep} />
+        <>
+            {withCrumbs && <SongsBreadcrumbs items={crumbs} />}
 
-            <nav className="chips" aria-label="Qué buscar">
-                {CATALOG_TABS.map((tab) => (
-                    <Link
-                        key={tab}
-                        href={songsHref(query, { tab, artist: '', album: '' }, CATALOG_DEFAULTS)}
-                        className="chip"
-                        aria-current={query.tab === tab ? 'page' : undefined}
-                    >
-                        {CATALOG_TAB_LABELS[tab]}
-                    </Link>
-                ))}
-            </nav>
+            <div className={withCrumbs ? 'cat-page is-wide' : 'cat-page'}>
+                <h1 className="sr-only">Canciones</h1>
+                <SearchBar placeholder="Busca canciones, artistas o álbumes" defaultValue={query.q} keep={keep} />
 
-            {isHome ? (
-                <CatalogHome query={query} />
-            ) : query.tab === 'artists' ? (
-                <ArtistsResults query={query} />
-            ) : query.tab === 'albums' ? (
-                <AlbumsResults query={query} />
-            ) : (
-                <SongResults query={query} />
-            )}
-        </div>
+                <nav className="chips" aria-label="Qué buscar">
+                    {CATALOG_TABS.map((tab) => (
+                        <Link
+                            key={tab}
+                            href={songsHref(query, { tab, artist: '', album: '' }, CATALOG_DEFAULTS)}
+                            className="chip"
+                            aria-current={query.tab === tab ? 'page' : undefined}
+                        >
+                            {CATALOG_TAB_LABELS[tab]}
+                        </Link>
+                    ))}
+                </nav>
+
+                {isHome ? (
+                    <CatalogHome query={query} />
+                ) : query.tab === 'artists' ? (
+                    <ArtistsResults query={query} />
+                ) : query.tab === 'albums' ? (
+                    <AlbumsResults query={query} />
+                ) : (
+                    <SongResults query={query} />
+                )}
+            </div>
+        </>
     );
 }
 
