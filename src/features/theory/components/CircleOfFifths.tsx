@@ -13,7 +13,7 @@ const R_LABEL = 238;
 const NODE_OUTER = 29;
 const NODE_INNER = 21;
 
-const FUNCTION_COLORS: Record<HarmonicFunction, string> = { T: '#3fb5a6', SD: '#d9a93f', D: '#e0684a' };
+const FUNCTION_COLORS: Record<HarmonicFunction, string> = { T: 'var(--cm-rest)', SD: 'var(--cm-motion)', D: 'var(--cm-tension)' };
 const LEGEND: HarmonicFunction[] = ['T', 'SD', 'D'];
 
 const round = (n: number): number => Math.round(n * 100) / 100;

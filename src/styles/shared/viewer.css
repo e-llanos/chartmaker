@@ -814,7 +814,7 @@ a.pref-row {
     /* pre-wrap conserva los espacios del cifrado y deja que la letra baje de línea */
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    font-size: 0.82rem;
+    font-size: 0.82em;
     color: var(--cm-text);
 }
 

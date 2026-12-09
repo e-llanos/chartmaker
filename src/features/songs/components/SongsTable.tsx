@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { LuPencil } from 'react-icons/lu';
-import { songEditPath } from '@/config/routes';
+import { LuFileText, LuLayoutGrid } from 'react-icons/lu';
 import { albumHref, artistHref, type SongListItem } from '@/domain/song/query';
 import { timeAgo } from '@/shared/ui/relative-time';
 import FavoriteButton from './FavoriteButton';
@@ -8,11 +7,10 @@ import SongCover from './SongCover';
 
 interface SongsTableProps {
     songs: SongListItem[];
-    canEdit: boolean;
     favoriteAction: (formData: FormData) => void | Promise<void>;
 }
 
-export default function SongsTable({ songs, canEdit, favoriteAction }: SongsTableProps) {
+export default function SongsTable({ songs, favoriteAction }: SongsTableProps) {
     return (
         <div className="lib-table-wrap">
             <table className="lib-table">
@@ -24,7 +22,7 @@ export default function SongsTable({ songs, canEdit, favoriteAction }: SongsTabl
                         <th className="col-key">Tonal.</th>
                         <th className="col-tempo">Tempo</th>
                         <th className="col-date">Modificada</th>
-                        <th><span className="sr-only">Acciones</span></th>
+                        <th className="col-actions">Recursos</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -34,14 +32,7 @@ export default function SongsTable({ songs, canEdit, favoriteAction }: SongsTabl
                                 <Link href={`/songs/${song.id}`} className="lib-title">
                                     <SongCover src={song.imageUrl} size={36} />
                                     <span className="lib-title-text">
-                                        <span className="lib-title-name">
-                                            {song.title}
-                                            {song.hasChart && (
-                                                <span className="mini-tag">
-                                                    {song.chartStyle === 'advanced' ? 'Avanzado' : 'Chart'}
-                                                </span>
-                                            )}
-                                        </span>
+                                        <span className="lib-title-name">{song.title}</span>
                                         {song.artist && <span className="lib-title-artist">{song.artist}</span>}
                                     </span>
                                 </Link>
@@ -64,17 +55,16 @@ export default function SongsTable({ songs, canEdit, favoriteAction }: SongsTabl
                             <td className="col-tempo">{song.tempo}</td>
                             <td className="col-date">{timeAgo(song.updatedAt)}</td>
                             <td className="col-actions">
+                                <span className="res-icons">
+                                    <LuFileText size={18} title="Tiene cifrado" aria-label="Tiene cifrado" />
+                                    <LuLayoutGrid
+                                        size={18}
+                                        className={song.hasChart ? undefined : 'is-off'}
+                                        title={song.hasChart ? 'Tiene chart' : 'Sin chart'}
+                                        aria-label={song.hasChart ? 'Tiene chart' : 'Sin chart'}
+                                    />
+                                </span>
                                 <FavoriteButton songId={song.id} isFavorite={song.isFavorite} action={favoriteAction} />
-                                {canEdit && (
-                                    <Link
-                                        href={songEditPath(song.id, 'cifrado')}
-                                        className="icon-btn"
-                                        aria-label={`Editar ${song.title}`}
-                                        title="Editar"
-                                    >
-                                        <LuPencil size={16} aria-hidden="true" />
-                                    </Link>
-                                )}
                             </td>
                         </tr>
                     ))}

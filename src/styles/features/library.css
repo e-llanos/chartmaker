@@ -239,8 +239,16 @@ a.page-link:hover {
     padding: 14px 20px 0;
 }
 
+/* Dentro de la biblioteca las migas quedan fijas arriba, también en desktop. */
 .lib-main .crumbs-bar {
-    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    /* Cancela el relleno de .lib-main (18px 24px) para que la barra llegue a los bordes. */
+    margin: -18px -24px 0;
+    padding: 10px 24px;
+    background: var(--cm-bg);
+    border-bottom: 1px solid var(--cm-border);
 }
 
 .crumbs-sep {
@@ -311,12 +319,27 @@ a.page-link:hover {
     font-weight: 600;
 }
 
-/* En móvil no hay migas; queda el botón que abre la biblioteca */
 @media (max-width: 720px) {
+    .lib-main .crumbs-bar {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        /* En móvil .lib-main tiene relleno 14px 12px. */
+        margin: -14px -12px 0;
+        padding: 10px 12px;
+    }
 
-    .crumbs,
     .crumbs-sep {
         display: none;
+    }
+
+    .crumbs {
+        flex: 1 1 0;
+    }
+
+    /* La barra de opciones de la canción pasa debajo, a todo el ancho. */
+    .crumbs-tools {
+        flex: 1 1 100%;
+        margin-left: 0;
     }
 }
 
@@ -328,6 +351,14 @@ a.page-link:hover {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+}
+
+/* Dentro de la biblioteca el margen lateral lo pone .lib-main y el contenido usa todo el ancho. */
+.cat-page.is-wide {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 24px;
 }
 
 .chips {
@@ -464,6 +495,14 @@ a.page-link:hover {
     inset: 0;
 }
 
+/* El corazón queda por encima del enlace que cubre toda la fila. */
+.cat-row-fav {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+}
+
 .cat-row-sub {
     color: var(--cm-dim);
     font-size: 0.85rem;
@@ -483,6 +522,17 @@ a.page-link:hover {
 }
 
 .cat-row-meta .is-off {
+    opacity: 0.3;
+}
+
+.res-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--cm-icon);
+}
+
+.res-icons .is-off {
     opacity: 0.3;
 }
 
@@ -1026,6 +1076,15 @@ a.lib-side-link:hover {
 .col-actions {
     white-space: nowrap;
     text-align: right;
+}
+
+.col-actions .res-icons {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin-right: 14px;
+    vertical-align: middle;
 }
 
 .col-actions>* {

@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Tokens de diseño: la única fuente de colores y tipografías de la app.
+   1. Paleta: valores en bruto. Para cambiar la apariencia, edita solo este bloque.
+   2. Roles de color: lo que significa cada color. El resto del CSS usa únicamente roles (--cm-*).
+   3. Tipografía: qué fuente usa cada rol. Qué fuentes se cargan se decide en src/app/fonts.ts.
+   ========================================================================== */
+:root {
+    /* ---------- 1. Paleta ---------- */
+    --palette-white: #ffffff;
+    --palette-gray-100: #f5f5f5;
+    --palette-gray-200: #d4d4d4;
+    --palette-gray-300: #b4b4b4;
+    --palette-gray-400: #a0a0a0;
+    --palette-gray-500: #7c7c7c;
+    --palette-gray-600: #5c5c5c;
+    --palette-gray-700: #474747;
+    --palette-gray-750: #3d3d3d;
+    --palette-gray-800: #262626;
+    --palette-gray-900: #1e1e1e;
+
+    --palette-pink-500: #fd105e;
+
+    --palette-teal-500: #3fb5a6;
+    --palette-teal-300: #7fe0d3;
+    --palette-amber-500: #d9a93f;
+    --palette-amber-300: #f0cd7a;
+    --palette-coral-500: #e0684a;
+    --palette-coral-300: #f0a08b;
+
+    --palette-red-400: #ff7472;
+    --palette-red-300: #e58f8f;
+    --palette-red-800: #5a3a3a;
+    --palette-red-900: #2a1d1d;
+
+    /* ---------- 2. Roles de color ---------- */
+
+    /* Superficies, bordes y texto */
+    --cm-bg: var(--palette-gray-900);
+    --cm-card: var(--palette-gray-800);
+    --cm-border: var(--palette-gray-700);
+    --cm-border-soft: var(--palette-gray-750);
+    --cm-dashed: var(--palette-gray-600);
+    --cm-text: var(--palette-gray-200);
+    --cm-text-strong: var(--palette-gray-100);
+    --cm-dim: var(--palette-gray-400);
+    --cm-chord: var(--palette-white);
+    --cm-ink: var(--palette-gray-900);
+    /* texto oscuro sobre colores claros */
+
+    /* Iconos */
+    --cm-icon: var(--palette-gray-300);
+    --cm-icon-dim: var(--palette-gray-500);
+
+    /* Acento de la marca */
+    --cm-accent: var(--palette-pink-500);
+    --cm-focus: var(--cm-accent);
+
+    /* Señales de la teoría: reposo / movimiento / tensión.
+       Las usan las funciones armónicas, el carácter de los intervalos y los avisos de qué nota se puede quitar. */
+    --cm-rest: var(--palette-teal-500);
+    --cm-rest-text: var(--palette-teal-300);
+    --cm-motion: var(--palette-amber-500);
+    --cm-motion-text: var(--palette-amber-300);
+    --cm-tension: var(--palette-coral-500);
+    --cm-tension-text: var(--palette-coral-300);
+
+    /* Peligro (eliminar) */
+    --cm-danger: var(--palette-coral-500);
+    --cm-danger-text: var(--palette-red-300);
+    --cm-danger-border: var(--palette-red-800);
+    --cm-danger-bg: var(--palette-red-900);
+    --cm-danger-strong: var(--palette-red-400);
+
+    /* ---------- 3. Tipografía ---------- */
+    --cm-font: var(--next-font-text), system-ui, sans-serif;
+    /* texto de la interfaz */
+    --cm-font-display: var(--next-font-display), Impact, 'Arial Narrow', sans-serif;
+    /* títulos */
+    --cm-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --cm-display-weight: 400;
+    /* Anton solo existe en peso normal */
+}

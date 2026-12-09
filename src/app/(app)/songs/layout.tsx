@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { Suspense, type ReactNode } from 'react';
+import { can } from '@/domain/auth/roles';
 import LibraryShell from '@/features/songs/components/LibraryShell';
 import LibrarySidebar from '@/features/songs/components/LibrarySidebar';
 import { getCurrentUser } from '@/server/auth/session';
@@ -18,11 +19,16 @@ async function SongsShell({ children }: { children: ReactNode }) {
     const user = await getCurrentUser();
     if (!user) return <>{children}</>;
 
-    const [total, saved, store] = await Promise.all([countSongs(), countSaved(user.id), cookies()]);
+    const canManage = can(user.role, 'song:create') || can(user.role, 'song:update');
+    const [total, saved, store] = await Promise.all([
+        canManage ? countSongs() : Promise.resolve(0),
+        countSaved(user.id),
+        cookies(),
+    ]);
     return (
         <LibraryShell
             initialOpen={store.get('lib-side')?.value !== 'closed'}
-            sidebar={<LibrarySidebar total={total} saved={saved} />}
+            sidebar={<LibrarySidebar total={total} saved={saved} canManage={canManage} />}
         >
             {children}
         </LibraryShell>

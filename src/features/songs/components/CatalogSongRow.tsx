@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { LuFileText, LuLayoutGrid } from 'react-icons/lu';
 import { albumHref, artistHref, type SongListItem } from '@/domain/song/query';
 import SongCover from './SongCover';
+import FavoriteButton from './FavoriteButton';
 
 /** Enlace si existe el registro (artista o álbum); si no, solo el texto. */
 function MetaLink({ href, children }: { href?: string; children: ReactNode }) {
@@ -13,9 +14,12 @@ interface CatalogSongRowProps {
     song: SongListItem;
     /** Álbum, tonalidad, tempo y recursos a la derecha (en el listado completo). */
     showMeta?: boolean;
+    /** Con sesión: acción que guarda o quita la canción de favoritas. */
+    favoriteAction?: (formData: FormData) => void | Promise<void>;
 }
 
-export default function CatalogSongRow({ song, showMeta = true }: CatalogSongRowProps) {
+
+export default function CatalogSongRow({ song, showMeta = true, favoriteAction }: CatalogSongRowProps) {
     const artistLink = song.artistId ? artistHref(song.artistId) : undefined;
     const albumLink = song.albumId ? albumHref(song.albumId) : undefined;
 
@@ -50,6 +54,11 @@ export default function CatalogSongRow({ song, showMeta = true }: CatalogSongRow
                         />
                     </span>
                 </>
+            )}
+            {favoriteAction && (
+                <span className="cat-row-fav">
+                    <FavoriteButton songId={song.id} isFavorite={song.isFavorite} action={favoriteAction} />
+                </span>
             )}
         </div>
     );

@@ -476,7 +476,7 @@
 .pdf-preview {
     position: absolute;
     inset: 0;
-    background: #26262b;
+    background: var(--cm-card);
     border-left: 1px solid var(--cm-border);
 }
 

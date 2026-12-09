@@ -1,0 +1,24 @@
+/* ==========================================================================
+   Roles tipográficos. Las familias están en tokens.css.
+   ========================================================================== */
+
+/* Títulos de página y de sección en la fuente de títulos.
+   :where() les quita especificidad: cualquier regla de clase, como la vista de exportación, puede cambiarla sin pelear. */
+:where(h1, h2) {
+    font-family: var(--cm-font-display);
+    font-weight: var(--cm-display-weight);
+    font-synthesis-weight: none;
+}
+
+/* Para cualquier otro elemento que deba verse como título (la marca, cifras grandes). */
+.cm-display {
+    font-family: var(--cm-font-display);
+    font-weight: var(--cm-display-weight);
+    font-synthesis-weight: none;
+}
+
+/* Para devolver un título a la fuente de texto en un caso concreto. */
+.cm-body {
+    font-family: var(--cm-font);
+    font-weight: inherit;
+}
