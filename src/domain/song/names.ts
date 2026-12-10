@@ -10,3 +10,6 @@ export function nameKey(text: string): string {
         .replace(/\s+/g, ' ')
         .trim();
 }
+
+/** Tipos de registro del catálogo que se pueden buscar y crear desde el formulario de canción. */
+export type CatalogKind = 'artist' | 'album' | 'genre';

@@ -6,6 +6,7 @@ import { updateSongInfoAction } from '@/app/(app)/songs/actions';
 import { TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
 import type { SongInfo } from '@/domain/song/types';
 import KeyPicker from '@/shared/viewer/KeyPicker';
+import SongCatalogFields from './SongCatalogFields';
 import CompasPicker from './CompasPicker';
 import TempoStepper from './TempoStepper';
 
@@ -78,16 +79,14 @@ function InfoForm({ id, info, onClose }: Omit<SongInfoDialogProps, 'open'>) {
                 <input className="tool-input" value={form.title} autoFocus required
                     onChange={(e) => set('title', e.target.value)} />
             </label>
-            <label className="tool-field">
-                <span className="tool-label">Artista</span>
-                <input className="tool-input" value={form.artist}
-                    onChange={(e) => set('artist', e.target.value)} />
-            </label>
-            <label className="tool-field">
-                <span className="tool-label">Álbum</span>
-                <input className="tool-input" value={form.album}
-                    onChange={(e) => set('album', e.target.value)} />
-            </label>
+            <SongCatalogFields
+                artist={form.artist}
+                album={form.album}
+                genres={form.genres ?? []}
+                onArtistChange={(v) => set('artist', v)}
+                onAlbumChange={(v) => set('album', v)}
+                onGenresChange={(v) => set('genres', v)}
+            />
             <label className="tool-field">
                 <span className="tool-label">URL de la portada</span>
                 <input className="tool-input" type="url" value={form.imageUrl ?? ''} placeholder="https://…"

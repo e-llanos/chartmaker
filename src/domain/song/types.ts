@@ -15,12 +15,14 @@ export interface Song {
     chart?: Chart;
     /** Quién la creó (id del usuario); las anteriores al login no tienen propietario. */
     ownerId?: string;
+    /** Estilos musicales (nombres). */
+    genres?: string[];
     createdAt: string;
     updatedAt: string;
 }
 
 /** Datos que aporta el usuario al crear una canción. */
-export type SongInput = Pick<Song, 'title' | 'artist' | 'album' | 'imageUrl' | 'key' | 'tempo' | 'compas' | 'body'>;
+export type SongInput = Pick<Song, 'title' | 'artist' | 'album' | 'imageUrl' | 'key' | 'tempo' | 'compas' | 'body' | 'genres'>;
 
 /** Los datos básicos de una canción: todo lo editable salvo la letra. */
 export type SongInfo = Omit<SongInput, 'body'>;

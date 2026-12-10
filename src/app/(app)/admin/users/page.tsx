@@ -4,6 +4,7 @@ import { ROLE_LABELS, ROLES } from '@/domain/auth/roles';
 import { authorizePage } from '@/server/auth/guard';
 import { listUsers } from '@/server/users';
 import Forbidden from '@/shared/ui/Forbidden';
+import AdminNav from '@/features/admin/components/AdminNav';
 import { updateRole } from './actions';
 
 export const metadata: Metadata = { title: 'Usuarios' };
@@ -12,6 +13,7 @@ export default function AdminUsersPage() {
     return (
         <main className="page-container">
             <h1>Usuarios</h1>
+            <AdminNav />
             <Suspense fallback={<p>Cargando usuarios…</p>}>
                 <UsersTable />
             </Suspense>

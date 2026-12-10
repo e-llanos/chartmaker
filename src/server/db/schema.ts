@@ -74,3 +74,22 @@ export const songFavorites = pgTable(
 
 export type SongRow = typeof songs.$inferSelect;
 export type NewSongRow = typeof songs.$inferInsert;
+
+/** Estilos musicales (alabanza, balada, rock…). */
+export const genres = pgTable('genres', {
+    id: text('id').primaryKey().$defaultFn(() => randomUUID()),
+    name: text('name').notNull(),
+    /** Nombre sin tildes ni mayúsculas: dos escrituras del mismo estilo comparten esta clave. */
+    nameKey: text('name_key').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Estilos de cada canción (una canción puede tener varios). */
+export const songGenres = pgTable(
+    'song_genres',
+    {
+        songId: text('song_id').notNull().references(() => songs.id, { onDelete: 'cascade' }),
+        genreId: text('genre_id').notNull().references(() => genres.id, { onDelete: 'cascade' }),
+    },
+    (t) => [primaryKey({ columns: [t.songId, t.genreId] }), index('song_genres_genre_idx').on(t.genreId)],
+);
