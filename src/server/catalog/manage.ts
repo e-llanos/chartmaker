@@ -10,6 +10,11 @@ import type { Result } from '@/validation/result';
 const MAX_NAME = 120;
 const IMAGE_URL = /^(https?:\/\/|\/(?!\/))/i;
 
+/** La gestión de administradores solo toca la biblioteca general: sin dueño personal ni de equipo. */
+const generalArtist = and(isNull(artists.ownerUserId), isNull(artists.ownerTeamId));
+const generalAlbum = and(isNull(albums.ownerUserId), isNull(albums.ownerTeamId));
+const generalSong = and(isNull(songs.ownerUserId), isNull(songs.ownerTeamId));
+
 type Done = Result<{ id: string }>;
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
 
@@ -30,7 +35,8 @@ export async function listArtistRows(): Promise<CatalogRowData[]> {
     const rows = await getDb()
         .select({ id: artists.id, name: artists.name, imageUrl: artists.imageUrl, songs: songCount })
         .from(artists)
-        .leftJoin(songs, eq(songs.artistId, artists.id))
+        .leftJoin(songs, and(eq(songs.artistId, artists.id), generalSong))
+        .where(generalArtist)
         .groupBy(artists.id)
         .orderBy(asc(artists.name));
     return rows.map((r) => ({
@@ -42,7 +48,11 @@ export async function listArtistRows(): Promise<CatalogRowData[]> {
 }
 
 export async function listArtistOptions(): Promise<{ id: string; name: string }[]> {
-    return getDb().select({ id: artists.id, name: artists.name }).from(artists).orderBy(asc(artists.name));
+    return getDb()
+        .select({ id: artists.id, name: artists.name })
+        .from(artists)
+        .where(generalArtist)
+        .orderBy(asc(artists.name));
 }
 
 export async function listAlbumRows(): Promise<CatalogRowData[]> {
@@ -57,7 +67,8 @@ export async function listAlbumRows(): Promise<CatalogRowData[]> {
         })
         .from(albums)
         .leftJoin(artists, eq(albums.artistId, artists.id))
-        .leftJoin(songs, eq(songs.albumId, albums.id))
+        .leftJoin(songs, and(eq(songs.albumId, albums.id), generalSong))
+        .where(generalAlbum)
         .groupBy(albums.id, artists.name)
         .orderBy(asc(albums.title));
     return rows.map((r) => ({
@@ -88,7 +99,11 @@ export async function createArtist(fields: CatalogFields): Promise<Done> {
     const { name, key, imageUrl } = checked.value;
     const db = getDb();
 
-    const [dupe] = await db.select({ id: artists.id }).from(artists).where(eq(artists.nameKey, key)).limit(1);
+    const [dupe] = await db
+        .select({ id: artists.id })
+        .from(artists)
+        .where(and(eq(artists.nameKey, key), generalArtist))
+        .limit(1);
     if (dupe) return fail('Ya existe un grupo con ese nombre');
 
     const [row] = await db.insert(artists).values({ name, nameKey: key, imageUrl }).returning({ id: artists.id });
@@ -101,28 +116,39 @@ export async function updateArtist(id: string, fields: CatalogFields): Promise<D
     const { name, key, imageUrl } = checked.value;
     const db = getDb();
 
-    const [dupe] = await db.select({ id: artists.id }).from(artists).where(eq(artists.nameKey, key)).limit(1);
+    const [dupe] = await db
+        .select({ id: artists.id })
+        .from(artists)
+        .where(and(eq(artists.nameKey, key), generalArtist))
+        .limit(1);
     if (dupe && dupe.id !== id) return fail('Ya existe un grupo con ese nombre');
 
     await db.transaction(async (tx) => {
-        await tx.update(artists).set({ name, nameKey: key, imageUrl }).where(eq(artists.id, id));
-        // El nombre también se guarda en cada canción: se mantiene al día.
-        await tx.update(songs).set({ artist: name }).where(eq(songs.artistId, id));
+        await tx.update(artists).set({ name, nameKey: key, imageUrl }).where(and(eq(artists.id, id), generalArtist));
+        // El nombre también se guarda en cada canción general. Las copias de otros usuarios no se tocan.
+        await tx.update(songs).set({ artist: name }).where(and(eq(songs.artistId, id), generalSong));
     });
     return { ok: true, value: { id } };
 }
 
 export async function deleteArtist(id: string): Promise<Done> {
     const db = getDb();
-    const [withSongs] = await db.select({ total: count() }).from(songs).where(eq(songs.artistId, id));
+    // Solo cuentan las canciones y álbumes generales: las copias de otros usuarios conservan su nombre.
+    const [withSongs] = await db
+        .select({ total: count() })
+        .from(songs)
+        .where(and(eq(songs.artistId, id), generalSong));
     if (withSongs && withSongs.total > 0) {
         return fail(`Tiene ${withSongs.total} canciones asociadas; cámbialas de grupo antes de eliminarlo`);
     }
-    const [withAlbums] = await db.select({ total: count() }).from(albums).where(eq(albums.artistId, id));
+    const [withAlbums] = await db
+        .select({ total: count() })
+        .from(albums)
+        .where(and(eq(albums.artistId, id), generalAlbum));
     if (withAlbums && withAlbums.total > 0) {
         return fail(`Tiene ${withAlbums.total} álbumes asociados; elimínalos antes de borrar el grupo`);
     }
-    await db.delete(artists).where(eq(artists.id, id));
+    await db.delete(artists).where(and(eq(artists.id, id), generalArtist));
     return { ok: true, value: { id } };
 }
 
@@ -132,7 +158,13 @@ async function albumTaken(db: Database, key: string, artistId: string | null, ex
     const [row] = await db
         .select({ id: albums.id })
         .from(albums)
-        .where(and(eq(albums.titleKey, key), artistId ? eq(albums.artistId, artistId) : isNull(albums.artistId)))
+        .where(
+            and(
+                eq(albums.titleKey, key),
+                artistId ? eq(albums.artistId, artistId) : isNull(albums.artistId),
+                generalAlbum,
+            ),
+        )
         .limit(1);
     return Boolean(row && row.id !== exceptId);
 }
@@ -145,7 +177,11 @@ export async function createAlbum(fields: CatalogFields): Promise<Done> {
     const artistId = fields.artistId || null;
 
     if (artistId) {
-        const [artist] = await db.select({ id: artists.id }).from(artists).where(eq(artists.id, artistId)).limit(1);
+        const [artist] = await db
+            .select({ id: artists.id })
+            .from(artists)
+            .where(and(eq(artists.id, artistId), generalArtist))
+            .limit(1);
         if (!artist) return fail('El grupo elegido ya no existe');
     }
     if (await albumTaken(db, key, artistId)) return fail('Ese grupo ya tiene un álbum con ese título');
@@ -163,24 +199,35 @@ export async function updateAlbum(id: string, fields: CatalogFields): Promise<Do
     const { name, key, imageUrl } = checked.value;
     const db = getDb();
 
-    const [current] = await db.select({ artistId: albums.artistId }).from(albums).where(eq(albums.id, id)).limit(1);
+    const [current] = await db
+        .select({ artistId: albums.artistId })
+        .from(albums)
+        .where(and(eq(albums.id, id), generalAlbum))
+        .limit(1);
     if (!current) return fail('El álbum ya no existe');
     if (await albumTaken(db, key, current.artistId, id)) return fail('Ese grupo ya tiene un álbum con ese título');
 
     await db.transaction(async (tx) => {
-        await tx.update(albums).set({ title: name, titleKey: key, imageUrl }).where(eq(albums.id, id));
-        await tx.update(songs).set({ album: name }).where(eq(songs.albumId, id));
+        await tx
+            .update(albums)
+            .set({ title: name, titleKey: key, imageUrl })
+            .where(and(eq(albums.id, id), generalAlbum));
+        // Solo las canciones generales; las copias de otros usuarios conservan el nombre que tenían.
+        await tx.update(songs).set({ album: name }).where(and(eq(songs.albumId, id), generalSong));
     });
     return { ok: true, value: { id } };
 }
 
 export async function deleteAlbum(id: string): Promise<Done> {
     const db = getDb();
-    const [withSongs] = await db.select({ total: count() }).from(songs).where(eq(songs.albumId, id));
+    const [withSongs] = await db
+        .select({ total: count() })
+        .from(songs)
+        .where(and(eq(songs.albumId, id), generalSong));
     if (withSongs && withSongs.total > 0) {
         return fail(`Tiene ${withSongs.total} canciones asociadas; cámbialas de álbum antes de eliminarlo`);
     }
-    await db.delete(albums).where(eq(albums.id, id));
+    await db.delete(albums).where(and(eq(albums.id, id), generalAlbum));
     return { ok: true, value: { id } };
 }
 
