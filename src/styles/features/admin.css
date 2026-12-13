@@ -1,0 +1,194 @@
+/* ---------- Administración del catálogo ---------- */
+.admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 20px;
+}
+
+.admin-catalog {
+    display: grid;
+    gap: 16px;
+}
+
+.admin-create {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--cm-border);
+    border-radius: 12px;
+    background: var(--cm-card);
+}
+
+.admin-create .tool-field {
+    flex: 1 1 200px;
+}
+
+.admin-filter {
+    max-width: 360px;
+}
+
+.admin-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.admin-row-main {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-row-main strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--cm-text-strong);
+}
+
+.admin-row-sub {
+    color: var(--cm-dim);
+    font-size: 0.85rem;
+}
+
+.admin-edit {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-edit .tool-input {
+    flex: 1 1 180px;
+}
+
+.admin-row-actions {
+    display: flex;
+    gap: 4px;
+}
+
+/* ---------- Selectores con sugerencias (grupo, álbum, estilos) ---------- */
+.suggest {
+    position: relative;
+}
+
+.suggest-list {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 30;
+    display: grid;
+    margin: 4px 0 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid var(--cm-border);
+    border-radius: 10px;
+    background: var(--cm-card);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    max-height: 168px;
+    overflow-y: auto;
+}
+
+.suggest-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--cm-text);
+    cursor: pointer;
+}
+
+.suggest-item:hover,
+.suggest-item[aria-selected='true'] {
+    background: var(--cm-border);
+    color: var(--cm-text-strong);
+}
+
+.suggest-item.is-create {
+    color: var(--cm-accent);
+}
+
+.genres-field {
+    display: grid;
+    gap: 8px;
+}
+
+.genre-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.genre-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 12px;
+    border: 1px solid var(--cm-border);
+    border-radius: 999px;
+    color: var(--cm-text);
+    font-size: 0.85rem;
+}
+
+.genre-chip button {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.genre-chip button:hover {
+    background: var(--cm-border);
+}
+
+.genre-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.genre-option {
+    padding: 6px 14px;
+    border: 1px solid var(--cm-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cm-text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.genre-option:hover {
+    border-color: var(--cm-accent);
+}
+
+.genre-option[aria-pressed='true'] {
+    border-color: var(--cm-accent);
+    background: var(--cm-accent);
+    color: #fff;
+}
+
+.genre-picker-note {
+    margin: 0;
+    color: var(--cm-dim);
+    font-size: 0.85rem;
+}

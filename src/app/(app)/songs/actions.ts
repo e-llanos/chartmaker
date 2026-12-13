@@ -1,6 +1,9 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { can } from '@/domain/auth/roles';
+import type { CatalogKind } from '@/domain/song/names';
+import { listGenreNames, searchCatalogNames } from '@/server/catalog/search';
 import { getCurrentUser } from '@/server/auth/session';
 import { getSongById } from '@/server/songs';
 import { toggleFavorite } from '@/server/songs/favorites';
@@ -33,4 +36,20 @@ export async function updateSongInfoAction(id: string, data: unknown): Promise<A
     revalidatePath(`/songs/${id}`, 'layout');
     revalidatePath('/songs');
     return { ok: true };
+}
+
+
+/** Sugerencias para los selectores del formulario de canción (solo para quien puede crearlas o editarlas). */
+export async function searchCatalogAction(kind: CatalogKind, q: string, artistName = ''): Promise<string[]> {
+    const user = await getCurrentUser();
+    if (!user || !(can(user.role, 'song:create') || can(user.role, 'song:update'))) return [];
+    if (kind !== 'artist' && kind !== 'album' && kind !== 'genre') return [];
+    return searchCatalogNames(kind, String(q).slice(0, 100), String(artistName).slice(0, 200));
+}
+
+/** Estilos disponibles para el selector del formulario de canción. */
+export async function listGenresAction(): Promise<string[]> {
+    const user = await getCurrentUser();
+    if (!user || !(can(user.role, 'song:create') || can(user.role, 'song:update'))) return [];
+    return listGenreNames();
 }

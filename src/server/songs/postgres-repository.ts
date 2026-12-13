@@ -1,21 +1,22 @@
 import 'server-only';
 
-import { desc, eq, sql } from 'drizzle-orm';
+import { asc, desc, eq, sql } from 'drizzle-orm';
 import type { ChartStyle } from '@/domain/chart/types';
 import { SCHEMA_VERSION } from '@/domain/song/migrate';
 import type { Song, SongSummary } from '@/domain/song/types';
-import { getDb } from '@/server/db/client';
-import { songs, type NewSongRow, type SongRow } from '@/server/db/schema';
-import { resolveAlbum, resolveArtist } from '@/server/db/entities';
+import { getDb, type Database } from '@/server/db/client';
+import { genres, songGenres, songs, type NewSongRow, type SongRow } from '@/server/db/schema';
+import { resolveAlbum, resolveArtist, resolveGenre } from '@/server/db/entities';
 import type { SongRepository } from './repository';
 
-function toSong(row: SongRow): Song {
+function toSong(row: SongRow, genreNames: string[]): Song {
     return {
         schemaVersion: row.schemaVersion,
         id: row.id,
         title: row.title,
         artist: row.artist,
         album: row.album,
+        genres: genreNames,
         ...(row.imageUrl ? { imageUrl: row.imageUrl } : {}),
         key: row.key,
         tempo: row.tempo,
@@ -26,6 +27,29 @@ function toSong(row: SongRow): Song {
         createdAt: row.createdAt.toISOString(),
         updatedAt: row.updatedAt.toISOString(),
     };
+}
+
+async function genreNames(db: Database, songId: string): Promise<string[]> {
+    const rows = await db
+        .select({ name: genres.name })
+        .from(songGenres)
+        .innerJoin(genres, eq(songGenres.genreId, genres.id))
+        .where(eq(songGenres.songId, songId))
+        .orderBy(asc(genres.name));
+    return rows.map((r) => r.name);
+}
+
+/** Reemplaza los estilos de la canción; los que no existen se crean. */
+async function setSongGenres(db: Database, songId: string, names: string[]): Promise<void> {
+    const ids = new Set<string>();
+    for (const name of names) {
+        const id = await resolveGenre(db, name);
+        if (id) ids.add(id);
+    }
+    await db.delete(songGenres).where(eq(songGenres.songId, songId));
+    if (ids.size > 0) {
+        await db.insert(songGenres).values([...ids].map((genreId) => ({ songId, genreId })));
+    }
 }
 
 /** Repositorio sobre PostgreSQL. La conexión se abre al primer uso. */
@@ -64,8 +88,9 @@ export function createPostgresSongRepository(): SongRepository {
         },
 
         async get(id) {
-            const [row] = await getDb().select().from(songs).where(eq(songs.id, id)).limit(1);
-            return row ? toSong(row) : null;
+            const db = getDb();
+            const [row] = await db.select().from(songs).where(eq(songs.id, id)).limit(1);
+            return row ? toSong(row, await genreNames(db, id)) : null;
         },
 
         async create(input, ownerId) {
@@ -91,12 +116,13 @@ export function createPostgresSongRepository(): SongRepository {
                 })
                 .returning();
             if (!row) throw new Error('No se pudo crear la canción');
-            return toSong(row);
+            await setSongGenres(db, row.id, input.genres ?? []);
+            return toSong(row, await genreNames(db, row.id));
         },
 
         async update(id, changes) {
             const db = getDb();
-            const { chart, imageUrl, ...fields } = changes;
+            const { chart, imageUrl, genres: genreList, ...fields } = changes;
             const values: Partial<NewSongRow> = { ...fields, updatedAt: new Date() };
             if (imageUrl !== undefined) values.imageUrl = imageUrl || null; // '' = quitar la imagen
             if (chart !== undefined) values.chart = chart; // null elimina el chart
@@ -115,7 +141,9 @@ export function createPostgresSongRepository(): SongRepository {
             }
 
             const [row] = await db.update(songs).set(values).where(eq(songs.id, id)).returning();
-            return row ? toSong(row) : null;
+            if (!row) return null;
+            if (genreList !== undefined) await setSongGenres(db, id, genreList);
+            return toSong(row, await genreNames(db, id));
         },
 
         async remove(id) {

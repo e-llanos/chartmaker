@@ -8,6 +8,7 @@ import { COMPAS_OPTIONS, TEMPO_MAX, TEMPO_MIN } from '@/domain/song/constants';
 import type { SectionType } from '@/domain/sections/section-types';
 import { REPEAT_MAX, REPEAT_MIN, type SectionRepeatInfo } from '@/domain/chordsheet/section-text';
 import type { ChordSheetData } from '@/features/chordsheet/components/ChordSheetEditor';
+import SongCatalogFields from '@/features/songs/components/SongCatalogFields';
 import AddSectionsDialog from '@/shared/editor/AddSectionsDialog';
 import { countSections } from '@/domain/chordsheet/section-text';
 
@@ -60,16 +61,14 @@ export default function ChordSheetToolbar({
                             <input className="tool-input" value={data.title}
                                 onChange={(e) => onFieldChange('title', e.target.value)} />
                         </label>
-                        <label className="tool-field">
-                            <span className="tool-label">Artista</span>
-                            <input className="tool-input" value={data.artist}
-                                onChange={(e) => onFieldChange('artist', e.target.value)} />
-                        </label>
-                        <label className="tool-field">
-                            <span className="tool-label">Álbum</span>
-                            <input className="tool-input" value={data.album}
-                                onChange={(e) => onFieldChange('album', e.target.value)} />
-                        </label>
+                        <SongCatalogFields
+                            artist={data.artist}
+                            album={data.album}
+                            genres={data.genres ?? []}
+                            onArtistChange={(v) => onFieldChange('artist', v)}
+                            onAlbumChange={(v) => onFieldChange('album', v)}
+                            onGenresChange={(v) => onFieldChange('genres', v)}
+                        />
                         <label className="tool-field">
                             <span className="tool-label">URL de la portada</span>
                             <input className="tool-input" type="url" value={data.imageUrl ?? ''}

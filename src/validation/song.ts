@@ -19,6 +19,7 @@ export const songInputSchema = z.object({
     title: text('title').refine((s) => s.trim() !== '', 'El título no puede estar vacío'),
     artist: text('artist'),
     album: text('album'),
+    genres: z.array(z.string().trim().min(1).max(60)).max(12, 'Máximo 12 estilos por canción').optional(),
     // '' = quitar la imagen; si no, http(s):// o una ruta local con un solo "/" ("//dominio" es externo).
     imageUrl: z
         .string()

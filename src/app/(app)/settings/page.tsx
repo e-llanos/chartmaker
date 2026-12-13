@@ -31,6 +31,12 @@ async function SettingsContent() {
                     <span>Cambia el rol de cada persona del equipo.</span>
                 </Link>
             )}
+            {can(user.role, 'catalog:manage') && (
+                <Link href="/admin/artists" className="settings-card">
+                    <strong>Catálogo musical</strong>
+                    <span>Gestiona grupos, álbumes y estilos musicales.</span>
+                </Link>
+            )}
             <div className="settings-card is-soon">
                 <strong>Preferencias</strong>
                 <span>Próximamente: tema, notación por defecto y tonalidad.</span>
