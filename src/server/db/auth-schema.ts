@@ -7,7 +7,7 @@ export const user = pgTable('user', {
     emailVerified: boolean('email_verified').notNull().default(false),
     image: text('image'),
     /** Rol de la aplicación (ver domain/auth/roles.ts). Solo lo escribe el servidor. */
-    role: text('role').default('musician'),
+    role: text('role').default('user'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

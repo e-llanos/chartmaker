@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, asc, count, desc, eq, isNotNull, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNotNull, isNull, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import type { ChartStyle } from '@/domain/chart/types';
 import {
     PAGE_SIZE,
@@ -11,7 +11,7 @@ import {
     type SongQuery,
 } from '@/domain/song/query';
 import { getDb } from '@/server/db/client';
-import { albums, artists, songFavorites, songs } from '@/server/db/schema';
+import { albums, artists, songFavorites, songs, songVersions } from '@/server/db/schema';
 
 /** Los comodines de LIKE (% _ \) se escriben tal cual en lo que busca el usuario. */
 const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
@@ -22,6 +22,12 @@ const norm = (value: AnyColumn | SQL | string) => sql`unaccent(lower(${value}::t
 /** Las palabras de 4 letras o más también admiten pequeños errores. Sube el umbral para ser más estricto. */
 const MIN_FUZZY_LENGTH = 4;
 const FUZZY_THRESHOLD = 0.45;
+
+/** Las canciones de la biblioteca general: sin dueño personal ni de equipo. */
+const generalSongs = and(isNull(songs.ownerUserId), isNull(songs.ownerTeamId));
+
+/** Une cada canción con su versión por defecto: de ahí salen la tonalidad, el tempo y la letra. */
+const defaultVersion = and(eq(songVersions.songId, songs.id), eq(songVersions.isDefault, true));
 
 /** Cada palabra de la búsqueda debe aparecer en alguna de las columnas (y, si se pide, en la letra). */
 function matchText(q: string, columns: AnyColumn[], lyrics?: AnyColumn): SQL | undefined {
@@ -56,11 +62,11 @@ const SORT_COLUMNS = {
     recent: songs.updatedAt,
     title: songs.title,
     artist: songs.artist,
-    key: songs.key,
-    tempo: songs.tempo,
+    key: songVersions.key,
+    tempo: songVersions.tempo,
 } as const;
 
-const sectionCount = sql<number>`coalesce(jsonb_array_length(${songs.chart} -> 'sections'), 0)`;
+const sectionCount = sql<number>`coalesce(jsonb_array_length(${songVersions.chart} -> 'sections'), 0)`;
 
 export interface SearchOptions {
     /** Usuario que consulta: activa las canciones guardadas. */
@@ -77,15 +83,21 @@ export async function searchSongs(query: SongQuery, options: SearchOptions = {})
     const joinOn = and(eq(songFavorites.songId, songs.id), userId ? eq(songFavorites.userId, userId) : sql`false`);
 
     const where = and(
-        matchText(query.q, [songs.title, songs.artist, songs.album], includeLyrics ? songs.body : undefined),
+        matchText(query.q, [songs.title, songs.artist, songs.album], includeLyrics ? songVersions.body : undefined),
+        generalSongs,
         query.artist ? eq(songs.artistId, query.artist) : undefined,
         query.album ? eq(songs.albumId, query.album) : undefined,
-        query.key ? eq(songs.key, query.key) : undefined,
+        query.key ? eq(songVersions.key, query.key) : undefined,
         query.withChart ? sql`${sectionCount} > 0` : undefined,
         query.view === 'saved' ? isNotNull(songFavorites.songId) : undefined,
     );
 
-    const [counted] = await db.select({ total: count() }).from(songs).leftJoin(songFavorites, joinOn).where(where);
+    const [counted] = await db
+        .select({ total: count() })
+        .from(songs)
+        .innerJoin(songVersions, defaultVersion)
+        .leftJoin(songFavorites, joinOn)
+        .where(where);
     const total = counted?.total ?? 0;
     const pageCount = Math.max(1, Math.ceil(total / pageSize));
     const page = Math.min(query.page, pageCount);
@@ -102,16 +114,17 @@ export async function searchSongs(query: SongQuery, options: SearchOptions = {})
             artistId: songs.artistId,
             albumId: songs.albumId,
             imageUrl: songs.imageUrl,
-            key: songs.key,
-            tempo: songs.tempo,
-            compas: songs.compas,
+            key: songVersions.key,
+            tempo: songVersions.tempo,
+            compas: songVersions.compas,
             createdAt: songs.createdAt,
             updatedAt: songs.updatedAt,
             sections: sectionCount,
-            chartStyle: sql<string | null>`${songs.chart} ->> 'style'`,
+            chartStyle: sql<string | null>`${songVersions.chart} ->> 'style'`,
             isFavorite: sql<boolean>`${songFavorites.songId} is not null`,
         })
         .from(songs)
+        .innerJoin(songVersions, defaultVersion)
         .leftJoin(songFavorites, joinOn)
         .where(where)
         .orderBy(query.dir === 'desc' ? desc(sortExpression) : asc(sortExpression), asc(songs.title), asc(songs.id))
@@ -146,7 +159,7 @@ export async function listArtists(options: { q?: string; limit?: number } = {}):
     const rows = await getDb()
         .select({ id: artists.id, name: artists.name, imageUrl: artists.imageUrl, songs: songCount })
         .from(artists)
-        .innerJoin(songs, eq(songs.artistId, artists.id))
+        .innerJoin(songs, and(eq(songs.artistId, artists.id), generalSongs))
         .where(matchText(q, [artists.name]))
         .groupBy(artists.id)
         .orderBy(desc(songCount), asc(artists.name))
@@ -173,7 +186,7 @@ export async function listAlbums(options: { q?: string; limit?: number } = {}): 
             songs: songCount,
         })
         .from(albums)
-        .innerJoin(songs, eq(songs.albumId, albums.id))
+        .innerJoin(songs, and(eq(songs.albumId, albums.id), generalSongs))
         .leftJoin(artists, eq(albums.artistId, artists.id))
         .where(matchText(q, [albums.title, artists.name]))
         .groupBy(albums.id, artists.name)
@@ -205,11 +218,16 @@ export async function getAlbumInfo(id: string): Promise<{ title: string; artistN
 }
 
 export async function countSongs(): Promise<number> {
-    const [row] = await getDb().select({ total: count() }).from(songs);
+    const [row] = await getDb().select({ total: count() }).from(songs).where(generalSongs);
     return row?.total ?? 0;
 }
 
+/** Cuenta las guardadas que se ven en la biblioteca: así coincide con el listado "Guardadas". */
 export async function countSaved(userId: string): Promise<number> {
-    const [row] = await getDb().select({ total: count() }).from(songFavorites).where(eq(songFavorites.userId, userId));
+    const [row] = await getDb()
+        .select({ total: count() })
+        .from(songFavorites)
+        .innerJoin(songs, eq(songs.id, songFavorites.songId))
+        .where(and(eq(songFavorites.userId, userId), generalSongs));
     return row?.total ?? 0;
 }
