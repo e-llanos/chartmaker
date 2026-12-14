@@ -1,19 +1,19 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { can, isRole } from '@/domain/auth/roles';
-import { getCurrentUser } from '@/server/auth/session';
+import { isRole } from '@/domain/auth/roles';
+import { authorizeAction } from '@/server/auth/guard';
 import { setUserRole } from '@/server/users';
 
 export async function updateRole(formData: FormData): Promise<void> {
-    const me = await getCurrentUser();
-    if (!me || !can(me.role, 'user:manage')) throw new Error('No tienes permiso');
+    const auth = await authorizeAction('user:manage');
+    if (!auth.ok) throw new Error(auth.error);
 
     const userId = formData.get('userId');
     const role = formData.get('role');
     if (typeof userId !== 'string' || !isRole(role)) throw new Error('Datos inválidos');
-    // Nadie puede quitarse su propio rol: así siempre queda al menos un administrador.
-    if (userId === me.id) throw new Error('No puedes cambiar tu propio rol');
+    // Quien cambia roles es administrador y no puede tocar el suyo, así que siempre queda al menos uno.
+    if (userId === auth.user.id) throw new Error('No puedes cambiar tu propio rol');
 
     await setUserRole(userId, role);
     revalidatePath('/admin/users');

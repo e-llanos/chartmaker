@@ -5,8 +5,9 @@ import SongsBreadcrumbs from '@/features/songs/components/SongsBreadcrumbs';
 import ViewSkeleton from '@/shared/ui/ViewSkeleton';
 import { getSongById } from '@/server/songs';
 import { parseView } from '@/config/routes';
-import { can } from '@/domain/auth/roles';
+import { canSong } from '@/domain/auth/song-access';
 import { getCurrentUser } from '@/server/auth/session';
+import { getActor, getSongOwner } from '@/server/auth/song-access';
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -30,8 +31,13 @@ export default function SongPage({ params, searchParams }: PageProps) {
 async function SongLoader({ params, searchParams }: PageProps) {
     const { id } = await params;
     const { view } = await searchParams;
-    const [song, user] = await Promise.all([getSongById(id), getCurrentUser()]);
-    if (!song) notFound();
+    const [song, owner, user] = await Promise.all([getSongById(id), getSongOwner(id), getCurrentUser()]);
+    if (!song || !owner) notFound();
+
+    const actor = user ? await getActor(user) : null;
+    // Una canción privada de otra persona se comporta como si no existiera.
+    if (!canSong('view', actor, owner)) notFound();
+
     return (
         <>
             {/* Fuera de la columna centrada: arriba a la izquierda del área principal */}
@@ -40,9 +46,9 @@ async function SongLoader({ params, searchParams }: PageProps) {
                 <SongWorkspace
                     song={song}
                     initialView={parseView(view)}
-                    canEdit={can(user?.role, 'song:update')}
-                    canDelete={can(user?.role, 'song:delete')}
-                    canExportFile={can(user?.role, 'song:export')}
+                    canEdit={canSong('edit', actor, owner)}
+                    canDelete={canSong('delete', actor, owner)}
+                    canExportFile={canSong('export', actor, owner)}
                 />
             </main>
         </>

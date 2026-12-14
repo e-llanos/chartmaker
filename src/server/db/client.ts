@@ -15,7 +15,11 @@ function connect(): Database {
     const client = postgres(url, {
         // Los proveedores con pooler de conexiones (Neon, Supabase) no admiten sentencias preparadas.
         prepare: false,
-        max: process.env.NODE_ENV === 'production' ? 10 : 3,
+        max: process.env.NODE_ENV === 'production' ? 10 : 5,
+        // El pooler corta las conexiones inactivas: se cierran antes por nuestra parte para no usar una muerta.
+        idle_timeout: 20,
+        max_lifetime: 60 * 10,
+        connect_timeout: 10,
     });
     return drizzle(client, { schema });
 }

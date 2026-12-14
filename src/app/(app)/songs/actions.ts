@@ -5,10 +5,9 @@ import { can } from '@/domain/auth/roles';
 import type { CatalogKind } from '@/domain/song/names';
 import { listGenreNames, searchCatalogNames } from '@/server/catalog/search';
 import { getCurrentUser } from '@/server/auth/session';
-import { getSongById } from '@/server/songs';
-import { toggleFavorite } from '@/server/songs/favorites';
-import { authorizeAction } from '@/server/auth/guard';
+import { authorizeSong, canViewSongById } from '@/server/auth/song-access';
 import { updateSong } from '@/server/songs';
+import { toggleFavorite } from '@/server/songs/favorites';
 import { parseSongInfo } from '@/validation/song';
 import type { ActionResult } from '@/validation/result';
 
@@ -17,15 +16,16 @@ export async function toggleFavoriteAction(formData: FormData): Promise<void> {
     if (!user) throw new Error('Inicia sesión para guardar canciones');
 
     const songId = formData.get('songId');
-    if (typeof songId !== 'string' || !(await getSongById(songId))) return;
+    // Solo se pueden guardar canciones que la persona puede ver.
+    if (typeof songId !== 'string' || !(await canViewSongById(songId))) return;
 
     await toggleFavorite(user.id, songId);
     revalidatePath('/songs', 'layout');
 }
 
 export async function updateSongInfoAction(id: string, data: unknown): Promise<ActionResult> {
-    const auth = await authorizeAction('song:update');
-    if (!auth.ok) return auth;
+    const access = await authorizeSong('edit', id);
+    if (!access.ok) return { ok: false, error: access.error };
 
     const parsed = parseSongInfo(data);
     if (!parsed.ok) return parsed;

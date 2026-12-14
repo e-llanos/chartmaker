@@ -1,29 +1,40 @@
-export const ROLES = ['admin', 'leader', 'musician'] as const;
+export const ROLES = ['admin', 'user'] as const;
 export type Role = (typeof ROLES)[number];
 
 /** Rol de quien se registra por primera vez. */
-export const DEFAULT_ROLE: Role = 'musician';
+export const DEFAULT_ROLE: Role = 'user';
 
 export const ROLE_LABELS: Record<Role, string> = {
     admin: 'Administrador',
-    leader: 'Líder',
-    musician: 'Músico',
+    user: 'Usuario',
 };
 
 export const isRole = (value: unknown): value is Role =>
     typeof value === 'string' && (ROLES as readonly string[]).includes(value);
 
-/** Un valor desconocido o ausente cuenta como el rol por defecto. */
-export const toRole = (value: unknown): Role => (isRole(value) ? value : DEFAULT_ROLE);
+/**
+ * Solo 'admin' es administrador. Cualquier otro valor (ausente, desconocido o de los roles
+ * antiguos 'leader' y 'musician') cuenta como usuario, así que un dato raro nunca da más permisos.
+ */
+export const toRole = (value: unknown): Role => (value === 'admin' ? 'admin' : 'user');
 
 export type Permission =
-    | 'song:create' | 'song:update' | 'song:delete' | 'song:export'
-    | 'user:manage' | 'catalog:manage';
+    | 'admin:access'
+    | 'song:create'
+    | 'song:update'
+    | 'song:delete'
+    | 'song:export'
+    | 'user:manage'
+    | 'catalog:manage';
 
+/**
+ * Qué puede hacer cada rol de la plataforma. Los permisos `song:*` son sobre la biblioteca
+ * general. Para una canción concreta (personal o de un equipo) se usa `canSong`, que mira
+ * quién es el dueño. Para cambiar una regla, edita esta tabla.
+ */
 const PERMISSIONS: Record<Role, readonly Permission[]> = {
-    admin: ['song:create', 'song:update', 'song:delete', 'song:export', 'user:manage', 'catalog:manage'],
-    leader: ['song:create', 'song:update', 'song:delete'],
-    musician: [],
+    admin: ['admin:access', 'song:create', 'song:update', 'song:delete', 'song:export', 'user:manage', 'catalog:manage'],
+    user: [],
 };
 
 export function can(role: Role | null | undefined, permission: Permission): boolean {

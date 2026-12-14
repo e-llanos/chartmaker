@@ -2,7 +2,9 @@ import { notFound } from 'next/navigation';
 import { isSongView, songEditPath, songPath, VIEW_LABELS, type SongView } from '@/config/routes';
 import SongsBreadcrumbs from '@/features/songs/components/SongsBreadcrumbs';
 import FormatEditorPage from '@/features/songs/components/FormatEditorPage';
-import { authorizePage } from '@/server/auth/guard';
+import { requireUser } from '@/server/auth/guard';
+import { canSong } from '@/domain/auth/song-access';
+import { getActor, getSongOwner } from '@/server/auth/song-access';
 import { getSongById } from '@/server/songs';
 import Forbidden from '@/shared/ui/Forbidden';
 
@@ -18,12 +20,15 @@ export default async function EditorLoader({ params, format }: EditorParams) {
     const view = format ?? slug;
     if (!isSongView(view)) notFound();
 
-    // Sin sesión lleva al login; sin rol de líder o administrador muestra el aviso.
-    const user = await authorizePage('song:update', songEditPath(id, view));
-    if (!user) return <Forbidden />;
+    // Sin sesión lleva al login. Sin permiso sobre esta canción muestra el aviso.
+    const user = await requireUser(songEditPath(id, view));
+    const [song, owner] = await Promise.all([getSongById(id), getSongOwner(id)]);
+    if (!song || !owner) notFound();
 
-    const song = await getSongById(id);
-    if (!song) notFound();
+    const actor = await getActor(user);
+    if (!canSong('view', actor, owner)) notFound();
+    if (!canSong('edit', actor, owner)) return <Forbidden />;
+
     return (
         <>
             <SongsBreadcrumbs
