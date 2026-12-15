@@ -18,13 +18,13 @@ export async function authorizePage(permission: Permission, next: string): Promi
 
 export type ApiAuth = { ok: true; user: CurrentUser } | { ok: false; response: NextResponse };
 
-/** Para rutas de la API: responde 401 sin sesión y 403 sin permiso. */
-export async function authorizeApi(permission: Permission): Promise<ApiAuth> {
+/** Para rutas de la API: responde 401 sin sesión y, si se pide un permiso, 403 sin él. */
+export async function authorizeApi(permission?: Permission): Promise<ApiAuth> {
     const user = await getCurrentUser();
     if (!user) {
         return { ok: false, response: NextResponse.json({ error: 'Inicia sesión para continuar' }, { status: 401 }) };
     }
-    if (!can(user.role, permission)) {
+    if (permission && !can(user.role, permission)) {
         return { ok: false, response: NextResponse.json({ error: 'No tienes permiso para esta acción' }, { status: 403 }) };
     }
     return { ok: true, user };

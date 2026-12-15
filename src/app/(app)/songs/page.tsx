@@ -32,7 +32,7 @@ async function SongsContent({ searchParams }: PageProps) {
     const library = parseSongQuery(raw, LIBRARY_DEFAULTS);
     if (user) {
         const canManage = can(user.role, 'song:create') || can(user.role, 'song:update');
-        const allowed = library.view === 'saved' || (library.view === 'all' && canManage);
+        const allowed = library.view === 'saved' || library.view === 'mine' || (library.view === 'all' && canManage);
         if (allowed) return <LibraryView query={library} user={user} />;
     }
     return <CatalogView query={parseSongQuery(raw, CATALOG_DEFAULTS)} user={user} />;

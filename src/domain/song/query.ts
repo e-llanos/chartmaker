@@ -23,7 +23,7 @@ export const CATALOG_TAB_LABELS: Record<CatalogTab, string> = {
     albums: 'Álbumes',
 };
 
-export const LIBRARY_VIEWS = ['home', 'all', 'saved'] as const;
+export const LIBRARY_VIEWS = ['home', 'all', 'saved', 'mine'] as const;
 export type LibraryView = (typeof LIBRARY_VIEWS)[number];
 
 export const PAGE_SIZE = 20;

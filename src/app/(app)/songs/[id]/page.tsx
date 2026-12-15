@@ -8,6 +8,7 @@ import { parseView } from '@/config/routes';
 import { canSong } from '@/domain/auth/song-access';
 import { getCurrentUser } from '@/server/auth/session';
 import { getActor, getSongOwner } from '@/server/auth/song-access';
+import { forkSongAction } from '../actions';
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -49,6 +50,8 @@ async function SongLoader({ params, searchParams }: PageProps) {
                     canEdit={canSong('edit', actor, owner)}
                     canDelete={canSong('delete', actor, owner)}
                     canExportFile={canSong('export', actor, owner)}
+                    canFork={canSong('fork', actor, owner)}
+                    forkAction={forkSongAction}
                 />
             </main>
         </>

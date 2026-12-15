@@ -4,6 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { toSongInput } from '@/domain/song/constants';
 import type { Song } from '@/domain/song/types';
+import type { ForkResult } from '@/domain/song/fork';
 import { songEditPath, type SongView } from '@/config/routes';
 import DeleteSongButton from '@/features/songs/components/DeleteSongButton';
 import SongInfoButton from '@/features/songs/components/SongInfoButton';
@@ -17,6 +18,7 @@ import { SongMenuContext, type SongMenu } from '@/shared/viewer/SongMenuContext'
 import { ToolbarSlotContext } from '@/shared/viewer/ToolbarSlot';
 import { useViewerSettings } from '@/shared/viewer/useViewerSettings';
 import ChartmakerFileRow from '@/shared/export/ChartmakerFileRow';
+import ForkSongButton from '@/features/songs/components/ForkSongButton';
 
 interface SongWorkspaceProps {
     song: Song;
@@ -24,6 +26,9 @@ interface SongWorkspaceProps {
     canEdit: boolean;
     canDelete: boolean;
     canExportFile: boolean;
+    /** ¿Puede copiar la canción a su biblioteca personal? */
+    canFork: boolean;
+    forkAction: (id: string) => Promise<ForkResult>;
 }
 
 /**
@@ -36,7 +41,7 @@ const noopSubscribe = () => () => { };
 const getBarHost = (): HTMLElement | null => document.getElementById(SONG_BAR_SLOT_ID);
 const getServerBarHost = (): undefined => undefined;
 
-export default function SongWorkspace({ song, initialView, canEdit, canDelete, canExportFile }: SongWorkspaceProps) {
+export default function SongWorkspace({ song, initialView, canEdit, canDelete, canExportFile, canFork, forkAction }: SongWorkspaceProps) {
     const [view, setView] = useState<SongView>(initialView);
     const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
     const settings = useViewerSettings(); // compartido por todas las vistas
@@ -47,14 +52,14 @@ export default function SongWorkspace({ song, initialView, canEdit, canDelete, c
         getServerBarHost,
     );
 
-    // Editar y Eliminar aparecen dentro de las preferencias de cada visor
     const menu = useMemo<SongMenu>(
         () => ({
             edit: canEdit ? <EditSongLink id={song.id} view={view} variant="row" /> : null,
+            fork: canFork ? <ForkSongButton id={song.id} action={forkAction} /> : null,
             remove: canDelete ? <DeleteSongButton id={song.id} title={input.title} /> : null,
             file: canExportFile ? <ChartmakerFileRow song={input} /> : null,
         }),
-        [canEdit, canDelete, canExportFile, song.id, view, input],
+        [canEdit, canFork, forkAction, canDelete, canExportFile, song.id, view, input],
     );
 
     const available = Object.fromEntries(

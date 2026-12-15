@@ -26,6 +26,9 @@ const FUZZY_THRESHOLD = 0.45;
 /** Las canciones de la biblioteca general: sin dueño personal ni de equipo. */
 const generalSongs = and(isNull(songs.ownerUserId), isNull(songs.ownerTeamId));
 
+/** Las canciones personales de un usuario (no las de sus equipos). */
+const ownSongs = (userId: string) => and(eq(songs.ownerUserId, userId), isNull(songs.ownerTeamId));
+
 /** Une cada canción con su versión por defecto: de ahí salen la tonalidad, el tempo y la letra. */
 const defaultVersion = and(eq(songVersions.songId, songs.id), eq(songVersions.isDefault, true));
 
@@ -69,7 +72,7 @@ const SORT_COLUMNS = {
 const sectionCount = sql<number>`coalesce(jsonb_array_length(${songVersions.chart} -> 'sections'), 0)`;
 
 export interface SearchOptions {
-    /** Usuario que consulta: activa las canciones guardadas. */
+    /** Usuario que consulta: activa las canciones guardadas y las personales. */
     userId?: string;
     includeLyrics?: boolean;
     pageSize?: number;
@@ -82,9 +85,17 @@ export async function searchSongs(query: SongQuery, options: SearchOptions = {})
     // Se une la tabla de guardadas solo para el usuario actual; sin usuario nunca coincide.
     const joinOn = and(eq(songFavorites.songId, songs.id), userId ? eq(songFavorites.userId, userId) : sql`false`);
 
+    // Mis canciones: las del usuario. Guardadas: generales más las propias. El resto: solo la biblioteca general.
+    const visible =
+        query.view === 'mine'
+            ? userId ? ownSongs(userId) : sql`false`
+            : query.view === 'saved' && userId
+                ? or(generalSongs, ownSongs(userId))
+                : generalSongs;
+
     const where = and(
         matchText(query.q, [songs.title, songs.artist, songs.album], includeLyrics ? songVersions.body : undefined),
-        generalSongs,
+        visible,
         query.artist ? eq(songs.artistId, query.artist) : undefined,
         query.album ? eq(songs.albumId, query.album) : undefined,
         query.key ? eq(songVersions.key, query.key) : undefined,
@@ -217,17 +228,24 @@ export async function getAlbumInfo(id: string): Promise<{ title: string; artistN
     return row ?? null;
 }
 
+/** Canciones de la biblioteca general. */
 export async function countSongs(): Promise<number> {
     const [row] = await getDb().select({ total: count() }).from(songs).where(generalSongs);
     return row?.total ?? 0;
 }
 
-/** Cuenta las guardadas que se ven en la biblioteca: así coincide con el listado "Guardadas". */
+/** Canciones personales de un usuario. */
+export async function countMine(userId: string): Promise<number> {
+    const [row] = await getDb().select({ total: count() }).from(songs).where(ownSongs(userId));
+    return row?.total ?? 0;
+}
+
+/** Cuenta las guardadas que se ven en "Guardadas" (generales y propias): así coincide con el listado. */
 export async function countSaved(userId: string): Promise<number> {
     const [row] = await getDb()
         .select({ total: count() })
         .from(songFavorites)
         .innerJoin(songs, eq(songs.id, songFavorites.songId))
-        .where(and(eq(songFavorites.userId, userId), generalSongs));
+        .where(and(eq(songFavorites.userId, userId), or(generalSongs, ownSongs(userId))));
     return row?.total ?? 0;
 }
