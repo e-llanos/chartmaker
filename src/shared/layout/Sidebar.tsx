@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { APP_NAME } from '@/config/app';
-import { NAV_FOOTER, NAV_MAIN, isActivePath, type NavItem } from '@/config/nav';
+import { NAV_ADMIN, NAV_FOOTER, NAV_MAIN, isActivePath, type NavItem } from '@/config/nav';
 import BrandMark from '@/shared/ui/BrandMark';
 import BottomNav from './BottomNav';
 import { NAV_ICONS } from './nav-icons';
@@ -26,6 +26,8 @@ function RailLink({ item, pathname }: { item: NavItem; pathname: string }) {
 
 export default function Sidebar({ user }: { user: RailUser }) {
     const pathname = usePathname();
+    // La administración va en la barra lateral; en móvil, en el menú del perfil (la barra inferior ya está llena).
+    const railItems = user.isAdmin ? [...NAV_MAIN, NAV_ADMIN] : NAV_MAIN;
 
     return (
         <>
@@ -36,7 +38,7 @@ export default function Sidebar({ user }: { user: RailUser }) {
                 </Link>
 
                 <nav className="rail-group" aria-label="Secciones">
-                    {NAV_MAIN.map((item) => (
+                    {railItems.map((item) => (
                         <RailLink key={item.href} item={item} pathname={pathname} />
                     ))}
                 </nav>
