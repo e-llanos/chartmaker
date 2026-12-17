@@ -27,55 +27,57 @@ export default function LibrarySidebar({ total, saved, mine, canManage }: Librar
 
     return (
         <aside id="lib-side" className="lib-side" aria-label="Biblioteca">
-            <h2>Canciones</h2>
+            <div className="lib-side-inner">
+                <h2>Canciones</h2>
 
-            <Link
-                href="/songs"
-                className="lib-side-link"
-                aria-current={onList && current === 'home' ? 'page' : undefined}
-                onClick={close}
-            >
-                <LuLibrary size={16} aria-hidden="true" />
-                <span>Biblioteca</span>
-            </Link>
-            {canManage && (
                 <Link
-                    href="/songs?view=all"
+                    href="/songs"
                     className="lib-side-link"
-                    aria-current={onList && current === 'all' ? 'page' : undefined}
+                    aria-current={onList && current === 'home' ? 'page' : undefined}
                     onClick={close}
                 >
-                    <LuListMusic size={16} aria-hidden="true" />
-                    <span>Todas las canciones</span>
-                    <span className="count">{total}</span>
+                    <LuLibrary size={16} aria-hidden="true" />
+                    <span>Biblioteca</span>
                 </Link>
-            )}
-            <Link
-                href="/songs?view=mine"
-                className="lib-side-link"
-                aria-current={onList && current === 'mine' ? 'page' : undefined}
-                onClick={close}
-            >
-                <LuMusic size={16} aria-hidden="true" />
-                <span>Mis canciones</span>
-                <span className="count">{mine}</span>
-            </Link>
-            <Link
-                href="/songs?view=saved"
-                className="lib-side-link"
-                aria-current={onList && current === 'saved' ? 'page' : undefined}
-                onClick={close}
-            >
-                <LuHeart size={16} aria-hidden="true" />
-                <span>Canciones guardadas</span>
-                <span className="count">{saved}</span>
-            </Link>
+                {canManage && (
+                    <Link
+                        href="/songs?view=all"
+                        className="lib-side-link"
+                        aria-current={onList && current === 'all' ? 'page' : undefined}
+                        onClick={close}
+                    >
+                        <LuListMusic size={16} aria-hidden="true" />
+                        <span>Todas las canciones</span>
+                        <span className="count">{total}</span>
+                    </Link>
+                )}
+                <Link
+                    href="/songs?view=mine"
+                    className="lib-side-link"
+                    aria-current={onList && current === 'mine' ? 'page' : undefined}
+                    onClick={close}
+                >
+                    <LuMusic size={16} aria-hidden="true" />
+                    <span>Mis canciones</span>
+                    <span className="count">{mine}</span>
+                </Link>
+                <Link
+                    href="/songs?view=saved"
+                    className="lib-side-link"
+                    aria-current={onList && current === 'saved' ? 'page' : undefined}
+                    onClick={close}
+                >
+                    <LuHeart size={16} aria-hidden="true" />
+                    <span>Canciones guardadas</span>
+                    <span className="count">{saved}</span>
+                </Link>
 
-            <p className="lib-side-label">Carpetas</p>
-            <span className="lib-side-link is-soon" title="Próximamente">
-                <LuPlus size={16} aria-hidden="true" />
-                <span>Nueva carpeta</span>
-            </span>
+                <p className="lib-side-label">Carpetas</p>
+                <span className="lib-side-link is-soon" title="Próximamente">
+                    <LuPlus size={16} aria-hidden="true" />
+                    <span>Nueva carpeta</span>
+                </span>
+            </div>
         </aside>
     );
 }

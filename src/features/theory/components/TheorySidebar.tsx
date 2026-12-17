@@ -50,28 +50,30 @@ interface TheorySidebarProps {
 export default function TheorySidebar({ view, onSelect }: TheorySidebarProps) {
     return (
         <nav id="th-side" className="th-side" aria-label="Secciones de teoría">
-            <h2>Teoría</h2>
+            <div className="th-side-inner">
+                <h2>Teoría</h2>
 
-            {THEORY_GROUPS.map((g) => (
-                <div key={g.id} className="th-side-group">
-                    <p className="th-side-label">{g.label}</p>
-                    {THEORY_VIEWS.filter((v) => v.group === g.id).map((v) => {
-                        const Icon = VIEW_ICONS[v.id];
-                        return (
-                            <button
-                                key={v.id}
-                                type="button"
-                                className="th-side-link"
-                                aria-current={view === v.id ? 'page' : undefined}
-                                onClick={() => onSelect(v.id)}
-                            >
-                                <Icon size={16} aria-hidden="true" />
-                                <span>{v.label}</span>
-                            </button>
-                        );
-                    })}
-                </div>
-            ))}
+                {THEORY_GROUPS.map((g) => (
+                    <div key={g.id} className="th-side-group">
+                        <p className="th-side-label">{g.label}</p>
+                        {THEORY_VIEWS.filter((v) => v.group === g.id).map((v) => {
+                            const Icon = VIEW_ICONS[v.id];
+                            return (
+                                <button
+                                    key={v.id}
+                                    type="button"
+                                    className="th-side-link"
+                                    aria-current={view === v.id ? 'page' : undefined}
+                                    onClick={() => onSelect(v.id)}
+                                >
+                                    <Icon size={16} aria-hidden="true" />
+                                    <span>{v.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                ))}
+            </div>
         </nav>
     );
 }
