@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LuListFilter } from 'react-icons/lu';
-import { songsHref, songsParams, type SongQuery, type SortDefaults } from '@/domain/song/query';
+import { libraryPath, songsHref, songsParams, type SongQuery, type SortDefaults } from '@/domain/song/query';
 import FilterFields from './FilterFields';
 import PopMenu from './PopMenu';
 
@@ -11,7 +11,7 @@ interface FilterMenuProps {
 
 export default function FilterMenu({ query, defaults }: FilterMenuProps) {
     const active = (query.key ? 1 : 0) + (query.withChart ? 1 : 0);
-    // Lo demás (búsqueda, vista, orden, artista, álbum) viaja como campos ocultos.
+    // Lo demás (búsqueda, orden, artista, álbum) viaja como campos ocultos; la vista va en la ruta.
     const keep = Object.fromEntries(songsParams({ ...query, key: '', withChart: false }, {}, defaults));
 
     return (
@@ -24,7 +24,7 @@ export default function FilterMenu({ query, defaults }: FilterMenuProps) {
                 </>
             }
         >
-            <form className="lib-pop-form" action="/songs" method="get">
+            <form className="lib-pop-form" action={libraryPath(query.view)} method="get">
                 {Object.entries(keep).map(([name, value]) => (
                     <input key={name} type="hidden" name={name} value={value} />
                 ))}

@@ -3,14 +3,22 @@ import { LuSearch } from 'react-icons/lu';
 interface SearchBarProps {
     defaultValue?: string;
     placeholder: string;
-    /** Parámetros que se conservan al buscar (pestaña, vista, orden…). */
+    /** Parámetros que se conservan al buscar (pestaña, orden…). */
     keep?: Record<string, string>;
+    /** Ruta a la que se envía la búsqueda: la de la vista actual. */
+    action?: string;
     variant?: 'pill' | 'compact';
 }
 
-export default function SearchBar({ defaultValue = '', placeholder, keep = {}, variant = 'pill' }: SearchBarProps) {
+export default function SearchBar({
+    defaultValue = '',
+    placeholder,
+    keep = {},
+    action = '/songs',
+    variant = 'pill',
+}: SearchBarProps) {
     return (
-        <form className={`search-bar is-${variant}`} action="/songs" method="get" role="search">
+        <form className={`search-bar is-${variant}`} action={action} method="get" role="search">
             {Object.entries(keep).map(([name, value]) => (
                 <input key={name} type="hidden" name={name} value={value} />
             ))}

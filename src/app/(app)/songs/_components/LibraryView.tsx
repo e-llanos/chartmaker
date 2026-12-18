@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LuPlus, LuX } from 'react-icons/lu';
 import { can } from '@/domain/auth/roles';
-import { songsHref, songsParams, type SongQuery, type SortDefaults, type SongSort } from '@/domain/song/query';
+import { libraryPath, songsHref, songsParams, type SongQuery, type SortDefaults, type SongSort } from '@/domain/song/query';
 import FilterMenu from '@/features/songs/components/FilterMenu';
 import ImportSongButton from '@/features/songs/components/ImportSongButton';
 import Pagination from '@/features/songs/components/Pagination';
@@ -55,7 +55,7 @@ export default async function LibraryView({ query, user }: { query: SongQuery; u
             <div className="lib-panel">
                 <div className="lib-toolbar">
                     <div className="lib-search-row">
-                        <SearchBar variant="compact" placeholder="Buscar por título o artista" defaultValue={query.q} keep={keep} />
+                        <SearchBar variant="compact" placeholder="Buscar por título o artista" defaultValue={query.q} keep={keep} action={libraryPath(query.view)} />
                         <FilterMenu query={query} defaults={LIBRARY_DEFAULTS} />
                     </div>
                     <div className="lib-tools">

@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useContext } from 'react';
 import { LuHeart, LuLibrary, LuListMusic, LuMusic, LuPlus } from 'react-icons/lu';
+import { libraryPath } from '@/domain/song/query';
 import { LibraryShellContext } from './LibraryShell';
 
 interface LibrarySidebarProps {
@@ -17,56 +18,33 @@ interface LibrarySidebarProps {
 
 export default function LibrarySidebar({ total, saved, mine, canManage }: LibrarySidebarProps) {
     const pathname = usePathname();
-    const view = useSearchParams().get('view');
     const shell = useContext(LibraryShellContext);
     const close = () => shell?.closeDrawer();
-    // Solo se marca en la lista; dentro de una canción no hay sección activa.
-    const onList = pathname === '/songs';
-    const current =
-        view === 'saved' ? 'saved' : view === 'mine' ? 'mine' : view === 'all' && canManage ? 'all' : 'home';
+    // Solo se marca en la propia lista; dentro de una canción no hay sección activa.
+    const current = (path: string) => (pathname === path ? 'page' : undefined);
 
     return (
         <aside id="lib-side" className="lib-side" aria-label="Biblioteca">
             <div className="lib-side-inner">
                 <h2>Canciones</h2>
 
-                <Link
-                    href="/songs"
-                    className="lib-side-link"
-                    aria-current={onList && current === 'home' ? 'page' : undefined}
-                    onClick={close}
-                >
+                <Link href={libraryPath('home')} className="lib-side-link" aria-current={current(libraryPath('home'))} onClick={close}>
                     <LuLibrary size={16} aria-hidden="true" />
                     <span>Biblioteca</span>
                 </Link>
                 {canManage && (
-                    <Link
-                        href="/songs?view=all"
-                        className="lib-side-link"
-                        aria-current={onList && current === 'all' ? 'page' : undefined}
-                        onClick={close}
-                    >
+                    <Link href={libraryPath('all')} className="lib-side-link" aria-current={current(libraryPath('all'))} onClick={close}>
                         <LuListMusic size={16} aria-hidden="true" />
                         <span>Todas las canciones</span>
                         <span className="count">{total}</span>
                     </Link>
                 )}
-                <Link
-                    href="/songs?view=mine"
-                    className="lib-side-link"
-                    aria-current={onList && current === 'mine' ? 'page' : undefined}
-                    onClick={close}
-                >
+                <Link href={libraryPath('mine')} className="lib-side-link" aria-current={current(libraryPath('mine'))} onClick={close}>
                     <LuMusic size={16} aria-hidden="true" />
                     <span>Mis canciones</span>
                     <span className="count">{mine}</span>
                 </Link>
-                <Link
-                    href="/songs?view=saved"
-                    className="lib-side-link"
-                    aria-current={onList && current === 'saved' ? 'page' : undefined}
-                    onClick={close}
-                >
+                <Link href={libraryPath('saved')} className="lib-side-link" aria-current={current(libraryPath('saved'))} onClick={close}>
                     <LuHeart size={16} aria-hidden="true" />
                     <span>Canciones guardadas</span>
                     <span className="count">{saved}</span>

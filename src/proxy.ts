@@ -18,6 +18,9 @@ export function proxy(request: NextRequest) {
 export const config = {
     matcher: [
         '/songs/new',
+        '/songs/saved',
+        '/songs/mine',
+        '/songs/all',
         '/songs/:id/edit',
         '/songs/:id/:format/edit',
         '/songs/mine/:id/edit',

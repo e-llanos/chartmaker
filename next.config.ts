@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
       { source: '/charts/:id/advanced/edit', destination: '/songs/:id/chart/edit', permanent: false },
       { source: '/songs/:id/advanced', destination: '/songs/:id/chart', permanent: false },
       { source: '/songs/:id/advanced/edit', destination: '/songs/:id/chart/edit', permanent: false },
+      // Antiguas vistas de la biblioteca (?view=)
+      { source: '/songs', has: [{ type: 'query', key: 'view', value: 'mine' }], destination: '/songs/mine', permanent: false },
+      { source: '/songs', has: [{ type: 'query', key: 'view', value: 'saved' }], destination: '/songs/saved', permanent: false },
+      { source: '/songs', has: [{ type: 'query', key: 'view', value: 'all' }], destination: '/songs/all', permanent: false },
+      // Antiguo /songs/:id?view=chart
       {
         source: '/songs/:id',
         has: [{ type: 'query', key: 'view', value: '(chart|advanced)' }],
@@ -36,7 +41,6 @@ const nextConfig: NextConfig = {
         destination: '/songs/mine/:id/chart',
         permanent: false,
       },
-      { source: '/songs/mine', destination: '/songs?view=mine', permanent: false },
     ];
   },
 };
