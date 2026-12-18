@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { LuChevronRight, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu';
-import { DEFAULT_VIEW, groupLabel, viewDef, type TheoryView } from '../tabs';
+import { groupLabel, theoryPath, viewDef, type TheoryView } from '../tabs';
 import ChordBasics from './ChordBasics';
 import ChordBuilder from './ChordBuilder';
 import ChordInversions from './ChordInversions';
@@ -26,14 +26,9 @@ interface TheoryWorkspaceProps {
     initialOpen: boolean;
 }
 
-/** Refleja la vista en la URL sin navegar y limpia los parámetros antiguos. */
+/** Refleja la vista en la URL (/theory o /theory/:vista) sin navegar ni recargar. */
 function syncUrl(view: TheoryView) {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('tab');
-    url.searchParams.delete('section');
-    if (view === DEFAULT_VIEW) url.searchParams.delete('v');
-    else url.searchParams.set('v', view);
-    window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    window.history.replaceState(null, '', theoryPath(view));
 }
 
 /** Los paneles quedan montados y solo se oculta el que no toca: cada uno conserva lo elegido. */
