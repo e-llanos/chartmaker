@@ -23,8 +23,18 @@ export const CATALOG_TAB_LABELS: Record<CatalogTab, string> = {
     albums: 'Álbumes',
 };
 
-export const LIBRARY_VIEWS = ['home', 'all', 'saved'] as const;
+export const LIBRARY_VIEWS = ['home', 'all', 'saved', 'mine'] as const;
 export type LibraryView = (typeof LIBRARY_VIEWS)[number];
+
+/** Dónde vive cada vista: el catálogo en /songs y las de la biblioteca en su propia ruta. */
+export const LIBRARY_PATHS: Record<LibraryView, string> = {
+    home: '/songs',
+    all: '/songs/all',
+    saved: '/songs/saved',
+    mine: '/songs/mine',
+};
+
+export const libraryPath = (view: LibraryView): string => LIBRARY_PATHS[view];
 
 export const PAGE_SIZE = 20;
 
@@ -40,6 +50,7 @@ export interface SongQuery {
     key: string;
     withChart: boolean;
     tab: CatalogTab;
+    /** La vista la fija la página (la ruta), no la query string. */
     view: LibraryView;
 }
 
@@ -68,8 +79,8 @@ const first = (value: string | string[] | undefined): string => (Array.isArray(v
 const oneOf = <T extends string>(list: readonly T[], value: string, fallback: T): T =>
     (list as readonly string[]).includes(value) ? (value as T) : fallback;
 
-/** Lee la URL con tolerancia: cualquier valor raro vuelve al valor por defecto. */
-export function parseSongQuery(raw: RawParams, defaults: SortDefaults): SongQuery {
+/** Lee la URL con tolerancia: cualquier valor raro vuelve al valor por defecto. La vista viene de la ruta. */
+export function parseSongQuery(raw: RawParams, defaults: SortDefaults, view: LibraryView = 'home'): SongQuery {
     const q = first(raw.q).trim().slice(0, 100);
     const asked = oneOf(SONG_SORTS, first(raw.sort), defaultSortFor(q, defaults));
     // Sin búsqueda no hay relevancia que ordenar.
@@ -85,7 +96,7 @@ export function parseSongQuery(raw: RawParams, defaults: SortDefaults): SongQuer
         key: first(raw.key).slice(0, 4),
         withChart: first(raw.chart) === '1',
         tab: oneOf(CATALOG_TABS, first(raw.tab), 'all'),
-        view: oneOf(LIBRARY_VIEWS, first(raw.view), 'home'),
+        view,
     };
 }
 
@@ -101,7 +112,6 @@ export function songsParams(current: SongQuery, patch: Partial<SongQuery>, defau
     const params = new URLSearchParams();
     if (next.q) params.set('q', next.q);
     if (next.tab !== 'all') params.set('tab', next.tab);
-    if (next.view !== 'home') params.set('view', next.view);
     if (next.artist) params.set('artist', next.artist);
     if (next.album) params.set('album', next.album);
     if (next.key) params.set('key', next.key);
@@ -113,8 +123,9 @@ export function songsParams(current: SongQuery, patch: Partial<SongQuery>, defau
 }
 
 export function songsHref(current: SongQuery, patch: Partial<SongQuery>, defaults: SortDefaults): string {
+    const base = libraryPath(patch.view ?? current.view);
     const qs = songsParams(current, patch, defaults).toString();
-    return qs ? `/songs?${qs}` : '/songs';
+    return qs ? `${base}?${qs}` : base;
 }
 
 export function directionLabel(sort: SongSort, dir: SortDir): string {
@@ -143,6 +154,8 @@ export interface SongListItem {
     chartStyle?: ChartStyle;
     /** ¿La guardó el usuario que consulta? (siempre falso sin sesión). */
     isFavorite: boolean;
+    /** ¿Es una canción personal de quien consulta? */
+    isPersonal: boolean;
 }
 
 export interface SongPage {

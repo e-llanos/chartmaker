@@ -192,3 +192,59 @@
     color: var(--cm-dim);
     font-size: 0.85rem;
 }
+
+
+/* ---------- Panel de administración: resumen ---------- */
+.admin-sections {
+    display: grid;
+    gap: 28px;
+}
+
+.admin-sections h2 {
+    margin: 0 0 12px;
+    color: var(--cm-text-strong);
+    font-size: 1.05rem;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.admin-card {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 18px;
+    border: 1px solid var(--cm-border);
+    border-radius: 14px;
+    background: var(--cm-card);
+    color: inherit;
+    text-decoration: none;
+}
+
+.admin-card:hover {
+    border-color: var(--cm-accent);
+}
+
+.admin-card:focus-visible {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 2px;
+}
+
+.admin-card-value {
+    color: var(--cm-text-strong);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.admin-card strong {
+    color: var(--cm-text-strong);
+}
+
+.admin-card-text {
+    color: var(--cm-dim);
+    font-size: 0.85rem;
+}

@@ -45,7 +45,14 @@ export const THEORY_VIEWS: ReadonlyArray<TheoryViewDef> = [
     { id: 'notes-instrument', label: 'Notas en el instrumento', group: 'tools' },
 ];
 
+/** Vista principal: vive en /theory, sin sufijo. */
 export const DEFAULT_VIEW: TheoryView = 'notes-basics';
+
+export const isTheoryView = (value: unknown): value is TheoryView =>
+    typeof value === 'string' && THEORY_VIEWS.some((v) => v.id === value);
+
+/** Ruta de cada vista: /theory para la principal y /theory/:vista para el resto. */
+export const theoryPath = (view: TheoryView): string => (view === DEFAULT_VIEW ? '/theory' : `/theory/${view}`);
 
 export const viewDef = (id: TheoryView): TheoryViewDef =>
     THEORY_VIEWS.find((v) => v.id === id) ?? THEORY_VIEWS[0];
@@ -74,15 +81,18 @@ const LEGACY_TAB_DEFAULT: Record<string, TheoryView> = {
     symbols: 'symbols',
 };
 
-/** Lee `?v=` (o los parámetros antiguos) con tolerancia: lo desconocido abre la vista por defecto. */
-export function parseTheoryView(params: { v?: Param; tab?: Param; section?: Param }): TheoryView {
+/**
+ * Enlaces antiguos (`?v=`, `?tab=`, `?section=`) → la vista equivalente, para redirigir a su ruta.
+ * Devuelve null si la URL no trae ninguno de esos parámetros.
+ */
+export function legacyTheoryView(params: { v?: Param; tab?: Param; section?: Param }): TheoryView | null {
     const v = first(params.v);
-    if (THEORY_VIEWS.some((x) => x.id === v)) return v as TheoryView;
+    if (isTheoryView(v)) return v;
 
     const tab = first(params.tab);
     if (tab && LEGACY_TAB_DEFAULT[tab]) {
         const section = first(params.section);
         return (section && LEGACY[tab]?.[section]) || LEGACY_TAB_DEFAULT[tab];
     }
-    return DEFAULT_VIEW;
+    return v !== undefined || tab !== undefined ? DEFAULT_VIEW : null;
 }

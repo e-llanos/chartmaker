@@ -1,0 +1,1 @@
+export type ForkResult = { ok: true; id: string; existing: boolean } | { ok: false; error: string };

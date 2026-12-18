@@ -73,3 +73,16 @@ export const canEditSong = (actor: Actor | null, owner: SongOwner) => canSong('e
 export const canDeleteSong = (actor: Actor | null, owner: SongOwner) => canSong('delete', actor, owner);
 export const canExportSong = (actor: Actor | null, owner: SongOwner) => canSong('export', actor, owner);
 export const canForkSong = (actor: Actor | null, owner: SongOwner) => canSong('fork', actor, owner);
+
+/** Tope de canciones personales por usuario (cuida el espacio de la base de datos). */
+export const MAX_PERSONAL_SONGS = 300;
+
+export type CreateScope = 'general' | 'mine';
+
+/**
+ * Dónde queda una canción nueva. Solo quien puede crear en la biblioteca general (el administrador)
+ * lo hace allí, y solo si no pidió expresamente la suya. Los demás siempre crean en la suya.
+ */
+export function createScopeFor(role: Role, requested: unknown): CreateScope {
+    return can(role, 'song:create') && requested !== 'mine' ? 'general' : 'mine';
+}

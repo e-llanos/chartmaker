@@ -5,7 +5,15 @@ import type { ChartStyle } from '@/domain/chart/types';
 import { SCHEMA_VERSION } from '@/domain/song/migrate';
 import type { Song, SongSummary } from '@/domain/song/types';
 import { getDb, type Database } from '@/server/db/client';
-import { resolveAlbum, resolveArtist, resolveGenre } from '@/server/db/entities';
+import {
+    findGenre,
+    GENERAL,
+    isGeneralScope,
+    resolveAlbum,
+    resolveArtist,
+    resolveGenre,
+    type Scope,
+} from '@/server/db/entities';
 import {
     genres,
     songGenres,
@@ -57,11 +65,11 @@ async function genreNames(db: Database, songId: string): Promise<string[]> {
     return rows.map((r) => r.name);
 }
 
-/** Los estilos que no existen se crean; los repetidos se descartan. */
-async function resolveGenres(db: Database, names: string[]): Promise<string[]> {
+/** Los repetidos se descartan. Los estilos que no existen solo se crean si `createMissing` (canciones generales). */
+async function resolveGenres(db: Database, names: string[], createMissing: boolean): Promise<string[]> {
     const ids = new Set<string>();
     for (const name of names) {
-        const id = await resolveGenre(db, name);
+        const id = createMissing ? await resolveGenre(db, name) : await findGenre(db, name);
         if (id) ids.add(id);
     }
     return [...ids];
@@ -126,12 +134,11 @@ export function createPostgresSongRepository(): SongRepository {
             return loadSong(getDb(), id);
         },
 
-        async create(input, createdBy) {
+        async create(input, createdBy, scope: Scope = GENERAL) {
             const db = getDb();
-            // Hoy todo lo que se crea es de la biblioteca general; el dueño personal o de equipo llegará con sus pantallas.
-            const artistId = await resolveArtist(db, input.artist);
-            const albumId = await resolveAlbum(db, input.album, artistId);
-            const genreIds = await resolveGenres(db, input.genres ?? []);
+            const artistId = await resolveArtist(db, input.artist, scope);
+            const albumId = await resolveAlbum(db, input.album, artistId, scope);
+            const genreIds = await resolveGenres(db, input.genres ?? [], isGeneralScope(scope));
 
             const id = await db.transaction(async (tx) => {
                 const [song] = await tx
@@ -143,6 +150,7 @@ export function createPostgresSongRepository(): SongRepository {
                         artistId,
                         albumId,
                         imageUrl: input.imageUrl || null,
+                        ...scope,
                         createdBy: createdBy ?? null,
                     })
                     .returning({ id: songs.id });
@@ -172,23 +180,32 @@ export function createPostgresSongRepository(): SongRepository {
             const db = getDb();
             const { chart, imageUrl, genres: genreList, key, tempo, compas, body, ...info } = changes;
 
+            // El dueño decide dónde se crean los grupos, álbumes y estilos nuevos.
+            const [current] = await db
+                .select({
+                    artist: songs.artist,
+                    album: songs.album,
+                    ownerUserId: songs.ownerUserId,
+                    ownerTeamId: songs.ownerTeamId,
+                })
+                .from(songs)
+                .where(eq(songs.id, id))
+                .limit(1);
+            if (!current) return null;
+            const scope: Scope = { ownerUserId: current.ownerUserId, ownerTeamId: current.ownerTeamId };
+
             const songValues: Partial<NewSongRow> = { ...info, updatedAt: new Date() };
             if (imageUrl !== undefined) songValues.imageUrl = imageUrl || null; // '' = quitar la imagen
 
             // Si cambia el grupo o el álbum, se vuelven a vincular (con el valor actual del que no cambie).
             if (changes.artist !== undefined || changes.album !== undefined) {
-                const [current] = await db
-                    .select({ artist: songs.artist, album: songs.album })
-                    .from(songs)
-                    .where(eq(songs.id, id))
-                    .limit(1);
-                if (!current) return null;
-                const artistId = await resolveArtist(db, changes.artist ?? current.artist);
+                const artistId = await resolveArtist(db, changes.artist ?? current.artist, scope);
                 songValues.artistId = artistId;
-                songValues.albumId = await resolveAlbum(db, changes.album ?? current.album, artistId);
+                songValues.albumId = await resolveAlbum(db, changes.album ?? current.album, artistId, scope);
             }
 
-            const genreIds = genreList !== undefined ? await resolveGenres(db, genreList) : undefined;
+            const genreIds =
+                genreList !== undefined ? await resolveGenres(db, genreList, isGeneralScope(scope)) : undefined;
 
             // Los datos musicales viven en la versión por defecto.
             const versionValues: Partial<NewSongVersionRow> = { updatedAt: new Date() };

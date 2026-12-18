@@ -686,17 +686,17 @@ img.artist-avatar {
 
 /* Estructura: panel lateral + contenido */
 .lib-page {
+    /* Ancho del panel abierto: el contenido interior conserva siempre este ancho (igual que en teoría) */
+    --lib-side-w: 260px;
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: var(--lib-side-w) minmax(0, 1fr);
     min-height: calc(100dvh - 60px);
+    transition: grid-template-columns 0.2s ease;
 }
 
+/* Cerrado: el panel se pliega a ancho 0 y el contenido ocupa todo el ancho */
 .lib-page[data-sidebar='closed'] {
-    grid-template-columns: minmax(0, 1fr);
-}
-
-.lib-page[data-sidebar='closed'] .lib-side {
-    display: none;
+    grid-template-columns: 0px minmax(0, 1fr);
 }
 
 /* Fondo oscuro del cajón: solo en móvil */
@@ -704,12 +704,32 @@ img.artist-avatar {
     display: none;
 }
 
+/* La columna se pliega y el panel solo recorta: el contenido no cambia de ancho ni se reacomoda. */
 .lib-side {
+    min-width: 0;
+    overflow: hidden;
+    border-right: 1px solid var(--cm-border);
+    transition: border-width 0.2s ease;
+}
+
+.lib-side-inner {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 2px;
+    /* menos el borde del panel */
+    width: calc(var(--lib-side-w) - 1px);
     padding: 20px 12px;
-    border-right: 1px solid var(--cm-border);
+}
+
+/* Escritorio y tablet: el panel cerrado no ocupa espacio ni se puede enfocar */
+@media (min-width: 721px) {
+    .lib-page[data-sidebar='closed'] .lib-side {
+        border-right-width: 0;
+        visibility: hidden;
+        /* oculto al terminar de plegarse: sale del orden de tabulación */
+        transition: border-width 0.2s ease, visibility 0s linear 0.2s;
+    }
 }
 
 .lib-side h2 {
@@ -1124,22 +1144,22 @@ a.lib-side-link:hover {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .lib-page[data-sidebar='closed'] .lib-side {
-        display: flex;
-    }
-
     .lib-side {
         position: fixed;
         inset: 0 auto 0 0;
         z-index: 65;
         width: min(300px, 82vw);
-        padding-top: 20px;
         background: var(--cm-bg);
-        border-right: 1px solid var(--cm-border);
         transform: translateX(-100%);
         visibility: hidden;
         /* cerrado: fuera del orden de tabulación y de los lectores de pantalla */
         transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .lib-side-inner {
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
     }
 
     .lib-page[data-drawer='open'] .lib-side {
@@ -1230,5 +1250,16 @@ a.lib-side-link:hover {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+}
+
+/* Sin animaciones si el sistema lo pide. Va al final para ganarle a los bloques anteriores. */
+@media (prefers-reduced-motion: reduce) {
+
+    .lib-page,
+    .lib-side,
+    .lib-page[data-sidebar='closed'] .lib-side,
+    .lib-page[data-drawer='open'] .lib-side {
+        transition: none;
     }
 }

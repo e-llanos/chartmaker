@@ -4,7 +4,8 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { toSongInput } from '@/domain/song/constants';
 import type { Song } from '@/domain/song/types';
-import { songEditPath, type SongView } from '@/config/routes';
+import type { ForkResult } from '@/domain/song/fork';
+import { songEditPath, songPath, type SongScope, type SongView } from '@/config/routes';
 import DeleteSongButton from '@/features/songs/components/DeleteSongButton';
 import SongInfoButton from '@/features/songs/components/SongInfoButton';
 import EditSongLink from '@/features/songs/components/EditSongLink';
@@ -17,13 +18,19 @@ import { SongMenuContext, type SongMenu } from '@/shared/viewer/SongMenuContext'
 import { ToolbarSlotContext } from '@/shared/viewer/ToolbarSlot';
 import { useViewerSettings } from '@/shared/viewer/useViewerSettings';
 import ChartmakerFileRow from '@/shared/export/ChartmakerFileRow';
+import ForkSongButton from '@/features/songs/components/ForkSongButton';
 
 interface SongWorkspaceProps {
     song: Song;
+    /** Ruta desde la que se abre: /songs/:id (general) o /songs/mine/:id (propia). */
+    scope: SongScope;
     initialView: SongView;
     canEdit: boolean;
     canDelete: boolean;
     canExportFile: boolean;
+    /** ¿Puede copiar la canción a su biblioteca personal? */
+    canFork: boolean;
+    forkAction: (id: string) => Promise<ForkResult>;
 }
 
 /**
@@ -36,7 +43,16 @@ const noopSubscribe = () => () => { };
 const getBarHost = (): HTMLElement | null => document.getElementById(SONG_BAR_SLOT_ID);
 const getServerBarHost = (): undefined => undefined;
 
-export default function SongWorkspace({ song, initialView, canEdit, canDelete, canExportFile }: SongWorkspaceProps) {
+export default function SongWorkspace({
+    song,
+    scope,
+    initialView,
+    canEdit,
+    canDelete,
+    canExportFile,
+    canFork,
+    forkAction,
+}: SongWorkspaceProps) {
     const [view, setView] = useState<SongView>(initialView);
     const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
     const settings = useViewerSettings(); // compartido por todas las vistas
@@ -47,14 +63,14 @@ export default function SongWorkspace({ song, initialView, canEdit, canDelete, c
         getServerBarHost,
     );
 
-    // Editar y Eliminar aparecen dentro de las preferencias de cada visor
     const menu = useMemo<SongMenu>(
         () => ({
-            edit: canEdit ? <EditSongLink id={song.id} view={view} variant="row" /> : null,
+            edit: canEdit ? <EditSongLink id={song.id} view={view} scope={scope} variant="row" /> : null,
+            fork: canFork ? <ForkSongButton id={song.id} action={forkAction} /> : null,
             remove: canDelete ? <DeleteSongButton id={song.id} title={input.title} /> : null,
             file: canExportFile ? <ChartmakerFileRow song={input} /> : null,
         }),
-        [canEdit, canDelete, canExportFile, song.id, view, input],
+        [canEdit, canFork, forkAction, canDelete, canExportFile, song.id, scope, view, input],
     );
 
     const available = Object.fromEntries(
@@ -63,11 +79,8 @@ export default function SongWorkspace({ song, initialView, canEdit, canDelete, c
 
     function selectView(next: SongView) {
         setView(next);
-        // Refleja la vista en la URL sin navegar ni recargar datos
-        const url = new URL(window.location.href);
-        if (next === 'cifrado') url.searchParams.delete('view');
-        else url.searchParams.set('view', next);
-        window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+        // Refleja el formato en la URL (/songs/:id o /songs/:id/chart) sin navegar ni recargar datos
+        window.history.replaceState(null, '', songPath(song.id, next, scope));
     }
 
     // Barra de opciones: selector de vista | tonalidad y preferencias | editar
@@ -104,7 +117,7 @@ export default function SongWorkspace({ song, initialView, canEdit, canDelete, c
                                     <EmptyState
                                         title={format.empty.title}
                                         description={format.empty.description}
-                                        href={canEdit ? songEditPath(song.id, format.id) : undefined}
+                                        href={canEdit ? songEditPath(song.id, format.id, scope) : undefined}
                                         cta={canEdit ? format.empty.cta : undefined}
                                     />
                                 )

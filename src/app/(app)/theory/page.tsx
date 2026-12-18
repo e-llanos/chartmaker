@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
-import { Suspense } from 'react';
-import TheoryWorkspace from '@/features/theory/components/TheoryWorkspace';
-import { parseTheoryView } from '@/features/theory/tabs';
-import ViewSkeleton from '@/shared/ui/ViewSkeleton';
+import { redirect } from 'next/navigation';
+import { DEFAULT_VIEW, legacyTheoryView, theoryPath } from '@/features/theory/tabs';
+import TheoryPageContent from './_components/TheoryPageContent';
 
 export const metadata: Metadata = { title: 'Teoría musical' };
 
@@ -13,20 +11,13 @@ interface TheoryPageProps {
 
 export default function TheoryPage({ searchParams }: TheoryPageProps) {
     return (
-        <main className="theory-page">
-            <Suspense fallback={<div className="page-container"><ViewSkeleton /></div>}>
-                <TheoryTabs searchParams={searchParams} />
-            </Suspense>
-        </main>
-    );
-}
-
-async function TheoryTabs({ searchParams }: TheoryPageProps) {
-    const [params, store] = await Promise.all([searchParams, cookies()]);
-    return (
-        <TheoryWorkspace
-            initialView={parseTheoryView(params)}
-            initialOpen={store.get('th-side')?.value !== 'closed'}
+        <TheoryPageContent
+            resolveView={async () => {
+                // Enlaces antiguos (?v=, ?tab=, ?section=): pasan a su ruta.
+                const legacy = legacyTheoryView(await searchParams);
+                if (legacy) redirect(theoryPath(legacy));
+                return DEFAULT_VIEW;
+            }}
         />
     );
 }

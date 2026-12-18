@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LuFileText, LuLayoutGrid } from 'react-icons/lu';
+import { songBasePath, songScope } from '@/config/routes';
 import { albumHref, artistHref, type SongListItem } from '@/domain/song/query';
 import { timeAgo } from '@/shared/ui/relative-time';
 import FavoriteButton from './FavoriteButton';
@@ -29,7 +30,7 @@ export default function SongsTable({ songs, favoriteAction }: SongsTableProps) {
                     {songs.map((song) => (
                         <tr key={song.id}>
                             <td>
-                                <Link href={`/songs/${song.id}`} className="lib-title">
+                                <Link href={songBasePath(song.id, songScope(song.isPersonal))} className="lib-title">
                                     <SongCover src={song.imageUrl} size={36} />
                                     <span className="lib-title-text">
                                         <span className="lib-title-name">{song.title}</span>

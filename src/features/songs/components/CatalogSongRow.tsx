@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LuFileText, LuLayoutGrid } from 'react-icons/lu';
 import { albumHref, artistHref, type SongListItem } from '@/domain/song/query';
+import { songBasePath, songScope } from '@/config/routes';
 import SongCover from './SongCover';
 import FavoriteButton from './FavoriteButton';
 
@@ -27,7 +28,7 @@ export default function CatalogSongRow({ song, showMeta = true, favoriteAction }
         <div className="cat-row">
             <SongCover src={song.imageUrl} size={46} />
             <span className="cat-row-main">
-                <Link href={`/songs/${song.id}`} className="cat-row-title">{song.title}</Link>
+                <Link href={songBasePath(song.id, songScope(song.isPersonal))} className="cat-row-title">{song.title}</Link>
                 <span className="cat-row-sub">
                     <MetaLink href={artistLink}>{song.artist || 'Artista desconocido'}</MetaLink>
                     {!showMeta && song.album && (

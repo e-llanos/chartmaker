@@ -16,5 +16,17 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/songs/new', '/songs/:id/edit', '/songs/:id/:format/edit', '/admin/:path*', '/profile', '/settings'],
+    matcher: [
+        '/songs/new',
+        '/songs/saved',
+        '/songs/mine',
+        '/songs/all',
+        '/songs/:id/edit',
+        '/songs/:id/:format/edit',
+        '/songs/mine/:id/edit',
+        '/songs/mine/:id/:format/edit',
+        '/admin/:path*',
+        '/profile',
+        '/settings',
+    ],
 };

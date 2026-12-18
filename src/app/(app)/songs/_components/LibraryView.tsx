@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LuPlus, LuX } from 'react-icons/lu';
 import { can } from '@/domain/auth/roles';
-import { songsHref, songsParams, type SongQuery, type SortDefaults, type SongSort } from '@/domain/song/query';
+import { libraryPath, songsHref, songsParams, type SongQuery, type SortDefaults, type SongSort } from '@/domain/song/query';
 import FilterMenu from '@/features/songs/components/FilterMenu';
 import ImportSongButton from '@/features/songs/components/ImportSongButton';
 import Pagination from '@/features/songs/components/Pagination';
@@ -23,10 +23,12 @@ export default async function LibraryView({ query, user }: { query: SongQuery; u
         query.album ? getAlbumInfo(query.album) : Promise.resolve(null),
     ]);
 
-    const canCreate = can(user.role, 'song:create');
-    const canEdit = can(user.role, 'song:update');
+    const isMine = query.view === 'mine';
     const isSaved = query.view === 'saved';
-    const title = isSaved ? 'Canciones guardadas' : 'Todas las canciones';
+    // En Mis canciones cualquier usuario crea e importa; en las demás vistas, solo quien gestiona la biblioteca.
+    const canCreate = isMine || can(user.role, 'song:create');
+    const newHref = isMine ? '/songs/new?scope=mine' : '/songs/new';
+    const title = isMine ? 'Mis canciones' : isSaved ? 'Canciones guardadas' : 'Todas las canciones';
     const filtered = Boolean(query.q || query.key || query.withChart || query.artist || query.album);
     const keep = Object.fromEntries(songsParams({ ...query, q: '' }, {}, LIBRARY_DEFAULTS));
     // "Relevancia" solo tiene sentido cuando hay una búsqueda.
@@ -42,8 +44,8 @@ export default async function LibraryView({ query, user }: { query: SongQuery; u
                 </h1>
                 {canCreate && (
                     <div className="lib-actions">
-                        <ImportSongButton />
-                        <Link href="/songs/new" className="primary-btn">
+                        <ImportSongButton scope={isMine ? 'mine' : undefined} />
+                        <Link href={newHref} className="primary-btn">
                             <LuPlus size={16} aria-hidden="true" /> Nueva canción
                         </Link>
                     </div>
@@ -53,7 +55,7 @@ export default async function LibraryView({ query, user }: { query: SongQuery; u
             <div className="lib-panel">
                 <div className="lib-toolbar">
                     <div className="lib-search-row">
-                        <SearchBar variant="compact" placeholder="Buscar por título o artista" defaultValue={query.q} keep={keep} />
+                        <SearchBar variant="compact" placeholder="Buscar por título o artista" defaultValue={query.q} keep={keep} action={libraryPath(query.view)} />
                         <FilterMenu query={query} defaults={LIBRARY_DEFAULTS} />
                     </div>
                     <div className="lib-tools">
@@ -89,6 +91,15 @@ export default async function LibraryView({ query, user }: { query: SongQuery; u
                                     Quitar filtros
                                 </Link>
                             </>
+                        ) : isMine ? (
+                            <>
+                                <h2>Aún no tienes canciones</h2>
+                                <p>
+                                    Crea una desde cero, importa un archivo .chartmaker o abre una canción de la biblioteca y
+                                    pulsa «Crear mi versión».
+                                </p>
+                                <Link href="/songs/new?scope=mine" className="primary-btn">Nueva canción</Link>
+                            </>
                         ) : isSaved ? (
                             <>
                                 <h2>Aún no guardaste canciones</h2>
@@ -98,7 +109,7 @@ export default async function LibraryView({ query, user }: { query: SongQuery; u
                             <>
                                 <h2>Todavía no hay canciones</h2>
                                 <p>{canCreate ? 'Crea la primera o importa un archivo .chartmaker.' : 'Cuando se añadan, aparecerán aquí.'}</p>
-                                {canCreate && <Link href="/songs/new" className="primary-btn">Nueva canción</Link>}
+                                {canCreate && <Link href={newHref} className="primary-btn">Nueva canción</Link>}
                             </>
                         )}
                     </div>

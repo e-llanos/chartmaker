@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { LuCircleHelp, LuLogOut, LuUser } from 'react-icons/lu';
+import { LuCircleHelp, LuLogOut, LuShieldCheck, LuUser } from 'react-icons/lu';
 import { authClient } from '@/shared/auth/auth-client';
 
 export interface RailUser {
@@ -10,6 +10,8 @@ export interface RailUser {
     email: string;
     initials: string;
     roleLabel: string;
+    /** Puede entrar al panel de administración. */
+    isAdmin: boolean;
 }
 
 interface ProfileMenuProps {
@@ -88,10 +90,10 @@ export default function ProfileMenu({ user, variant = 'rail', onNavigate }: Prof
                         <LuUser size={16} aria-hidden="true" />
                         Perfil
                     </Link>
-                    {isTab && (
-                        <Link href="/help" role="menuitem" className="profile-menu-item" onClick={goTo}>
-                            <LuCircleHelp size={16} aria-hidden="true" />
-                            Ayuda
+                    {isTab && user.isAdmin && (
+                        <Link href="/admin" role="menuitem" className="profile-menu-item" onClick={goTo}>
+                            <LuShieldCheck size={16} aria-hidden="true" />
+                            Administración
                         </Link>
                     )}
                     <button

@@ -74,7 +74,12 @@ export default function SettingsDialog({
                 </header>
 
                 <div className="settings-body">
-                    {songMenu?.edit && <div className="pref-card">{songMenu.edit}</div>}
+                    {songMenu && (songMenu.edit || songMenu.fork) && (
+                        <div className="pref-card">
+                            {songMenu.edit}
+                            {songMenu.fork}
+                        </div>
+                    )}
                     {mode !== undefined && (
                         <section>
                             <h3 className="pref-title">Vista de canción</h3>

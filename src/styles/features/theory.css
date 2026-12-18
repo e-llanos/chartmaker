@@ -1350,8 +1350,10 @@
 .th-layout {
     /* Distancia a la que se fija el panel: 0 con sesión; con la barra superior (sin sesión), su alto */
     --th-top: 0px;
+    /* Ancho del panel abierto: el contenido interior conserva siempre este ancho */
+    --th-side-w: 260px;
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: var(--th-side-w) minmax(0, 1fr);
     min-height: calc(100dvh - var(--th-top));
     transition: grid-template-columns 0.2s ease;
 }
@@ -1366,21 +1368,34 @@ body:has(.navbar) .th-layout {
 }
 
 /* ---------- Panel ---------- */
+/* La columna se pliega y el panel solo recorta: el contenido no cambia de ancho ni se reacomoda. */
 .th-side {
     position: sticky;
     top: var(--th-top);
     align-self: start;
+    min-width: 0;
+    height: calc(100dvh - var(--th-top));
+    overflow: hidden;
+    border-right: 1px solid var(--cm-border);
+    transition: border-width 0.2s ease;
+}
+
+.th-side-inner {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 0;
-    height: calc(100dvh - var(--th-top));
+    /* menos el borde del panel */
+    width: calc(var(--th-side-w) - 1px);
+    height: 100%;
     padding: 20px 12px;
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: none;
-    border-right: 1px solid var(--cm-border);
-    transition: padding 0.2s ease, border-width 0.2s ease;
+}
+
+.th-side-inner::-webkit-scrollbar {
+    display: none;
 }
 
 .th-side::-webkit-scrollbar {
@@ -1542,11 +1557,10 @@ body:has(.navbar) .th-layout {
 /* Escritorio y tablet: el panel cerrado no ocupa espacio ni se puede enfocar */
 @media (min-width: 721px) {
     .th-layout[data-sidebar='closed'] .th-side {
-        padding-inline: 0;
         border-right-width: 0;
         visibility: hidden;
         /* oculto al terminar de plegarse: sale del orden de tabulación */
-        transition: padding 0.2s ease, border-width 0.2s ease, visibility 0s linear 0.2s;
+        transition: border-width 0.2s ease, visibility 0s linear 0.2s;
     }
 }
 
@@ -1573,15 +1587,19 @@ body:has(.navbar) .th-layout {
         width: min(300px, 82vw);
         height: 100dvh;
         align-self: stretch;
-        /* arriba: sin barra superior; abajo: sitio para la barra inferior y la del navegador */
-        padding-top: calc(env(safe-area-inset-top) + 16px);
-        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 24px);
         overscroll-behavior: contain;
         background: var(--cm-bg);
         transform: translateX(-100%);
         visibility: hidden;
         /* cerrado: fuera del orden de tabulación y de los lectores de pantalla */
         transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .th-side-inner {
+        width: 100%;
+        /* arriba: sin barra superior; abajo: sitio para la barra inferior y la del navegador */
+        padding-top: calc(env(safe-area-inset-top) + 16px);
+        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 24px);
     }
 
     .th-layout[data-drawer='open'] .th-side {

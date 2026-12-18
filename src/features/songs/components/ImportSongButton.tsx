@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CHARTMAKER_EXT, CHARTMAKER_MAX_BYTES } from '@/domain/song/chartmaker';
 import { parseChartmaker } from '@/validation/chartmaker';
 
-export default function ImportSongButton() {
+export default function ImportSongButton({ scope }: { scope?: 'mine' }) {
     const router = useRouter();
     const inputRef = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState<boolean>(false);
@@ -23,7 +23,7 @@ export default function ImportSongButton() {
             const parsed = parseChartmaker(await file.text());
             if (!parsed.ok) throw new Error(parsed.error);
 
-            const res = await fetch('/api/songs', {
+            const res = await fetch(scope === 'mine' ? '/api/songs?scope=mine' : '/api/songs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(parsed.value),

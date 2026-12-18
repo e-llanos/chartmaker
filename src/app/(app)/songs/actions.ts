@@ -1,13 +1,16 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { can } from '@/domain/auth/roles';
 import type { CatalogKind } from '@/domain/song/names';
+import type { ForkResult } from '@/domain/song/fork';
+import { MAX_PERSONAL_SONGS } from '@/domain/auth/song-access';
 import { listGenreNames, searchCatalogNames } from '@/server/catalog/search';
 import { getCurrentUser } from '@/server/auth/session';
 import { authorizeSong, canViewSongById } from '@/server/auth/song-access';
 import { updateSong } from '@/server/songs';
+import { countMine } from '@/server/songs/catalog';
 import { toggleFavorite } from '@/server/songs/favorites';
+import { forkSong } from '@/server/songs/fork';
 import { parseSongInfo } from '@/validation/song';
 import type { ActionResult } from '@/validation/result';
 
@@ -38,11 +41,26 @@ export async function updateSongInfoAction(id: string, data: unknown): Promise<A
     return { ok: true };
 }
 
+/** "Crear mi versión": copia la canción a la biblioteca personal de quien la pide. */
+export async function forkSongAction(id: string): Promise<ForkResult> {
+    const access = await authorizeSong('fork', id);
+    if (!access.ok) return { ok: false, error: access.error };
 
-/** Sugerencias para los selectores del formulario de canción (solo para quien puede crearlas o editarlas). */
+    if ((await countMine(access.user.id)) >= MAX_PERSONAL_SONGS) {
+        return { ok: false, error: `Llegaste al límite de ${MAX_PERSONAL_SONGS} canciones personales` };
+    }
+
+    const result = await forkSong(id, access.user.id);
+    if (!result) return { ok: false, error: 'Canción no encontrada' };
+
+    revalidatePath('/songs', 'layout');
+    return { ok: true, ...result };
+}
+
+/** Sugerencias para los selectores del formulario de canción (cualquier usuario con sesión). */
 export async function searchCatalogAction(kind: CatalogKind, q: string, artistName = ''): Promise<string[]> {
     const user = await getCurrentUser();
-    if (!user || !(can(user.role, 'song:create') || can(user.role, 'song:update'))) return [];
+    if (!user) return [];
     if (kind !== 'artist' && kind !== 'album' && kind !== 'genre') return [];
     return searchCatalogNames(kind, String(q).slice(0, 100), String(artistName).slice(0, 200));
 }
@@ -50,6 +68,6 @@ export async function searchCatalogAction(kind: CatalogKind, q: string, artistNa
 /** Estilos disponibles para el selector del formulario de canción. */
 export async function listGenresAction(): Promise<string[]> {
     const user = await getCurrentUser();
-    if (!user || !(can(user.role, 'song:create') || can(user.role, 'song:update'))) return [];
+    if (!user) return [];
     return listGenreNames();
 }

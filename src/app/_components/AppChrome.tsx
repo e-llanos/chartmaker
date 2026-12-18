@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LuLogIn } from 'react-icons/lu';
-import { ROLE_LABELS } from '@/domain/auth/roles';
+import { can, ROLE_LABELS } from '@/domain/auth/roles';
 import { getCurrentUser } from '@/server/auth/session';
 import Navbar from '@/shared/layout/Navbar';
 import Sidebar from '@/shared/layout/Sidebar';
@@ -35,6 +35,7 @@ export default async function AppChrome() {
                 email: user.email,
                 initials: initialsOf(user.name),
                 roleLabel: ROLE_LABELS[user.role],
+                isAdmin: can(user.role, 'admin:access'),
             }}
         />
     );
