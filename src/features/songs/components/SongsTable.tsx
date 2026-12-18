@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LuFileText, LuLayoutGrid } from 'react-icons/lu';
+import { songBasePath, songEditPath, type SongScope } from '@/config/routes';
 import { albumHref, artistHref, type SongListItem } from '@/domain/song/query';
 import { timeAgo } from '@/shared/ui/relative-time';
 import FavoriteButton from './FavoriteButton';
@@ -8,9 +9,11 @@ import SongCover from './SongCover';
 interface SongsTableProps {
     songs: SongListItem[];
     favoriteAction: (formData: FormData) => void | Promise<void>;
+    /** Ruta a la que apuntan las filas. En "Mis canciones" es `mine`. */
+    scope?: SongScope;
 }
 
-export default function SongsTable({ songs, favoriteAction }: SongsTableProps) {
+export default function SongsTable({ songs, favoriteAction, scope = 'general' }: SongsTableProps) {
     return (
         <div className="lib-table-wrap">
             <table className="lib-table">
@@ -29,7 +32,7 @@ export default function SongsTable({ songs, favoriteAction }: SongsTableProps) {
                     {songs.map((song) => (
                         <tr key={song.id}>
                             <td>
-                                <Link href={`/songs/${song.id}`} className="lib-title">
+                                <Link href={songBasePath(song.id, scope)} className="lib-title">
                                     <SongCover src={song.imageUrl} size={36} />
                                     <span className="lib-title-text">
                                         <span className="lib-title-name">{song.title}</span>

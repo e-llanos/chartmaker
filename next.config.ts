@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       { source: '/songs/:id/chart', destination: '/songs/:id?view=chart', permanent: false },
       { source: '/songs/:id/advanced', destination: '/songs/:id?view=chart', permanent: false },
       { source: '/songs/:id/advanced/edit', destination: '/songs/:id/chart/edit', permanent: false },
+      { source: '/songs/mine', destination: '/songs?view=mine', permanent: false },
     ];
   },
 };

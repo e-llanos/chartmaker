@@ -22,12 +22,21 @@ export function parseView(value: unknown): SongView {
     return (typeof v === 'string' && LEGACY_VIEWS[v]) || DEFAULT_VIEW;
 }
 
-export const songPath = (id: string, view: SongView): string =>
-    view === DEFAULT_VIEW ? `/songs/${id}` : `/songs/${id}?view=${view}`;
+/**
+ * Dónde vive una canción en las URLs:
+ * - general: /songs/:id (biblioteca general)
+ * - mine: /songs/mine/:id (canciones propias de la persona)
+ */
+export type SongScope = 'general' | 'mine';
 
-export const songEditPath = (id: string, view: SongView): string =>
-    view === DEFAULT_VIEW ? `/songs/${id}/edit` : `/songs/${id}/${view}/edit`;
+export const songBasePath = (id: string, scope: SongScope = 'general'): string =>
+    scope === 'mine' ? `/songs/mine/${id}` : `/songs/${id}`;
 
+export const songPath = (id: string, view: SongView, scope: SongScope = 'general'): string =>
+    view === DEFAULT_VIEW ? songBasePath(id, scope) : `${songBasePath(id, scope)}?view=${view}`;
+
+export const songEditPath = (id: string, view: SongView, scope: SongScope = 'general'): string =>
+    view === DEFAULT_VIEW ? `${songBasePath(id, scope)}/edit` : `${songBasePath(id, scope)}/${view}/edit`;
 
 export const LOGIN_PATH = '/login';
 
