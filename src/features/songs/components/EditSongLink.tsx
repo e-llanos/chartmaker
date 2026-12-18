@@ -2,19 +2,20 @@
 
 import Link from 'next/link';
 import { LuPencil } from 'react-icons/lu';
-import { songEditPath, type SongView } from '@/config/routes';
+import { songEditPath, type SongScope, type SongView } from '@/config/routes';
 import { SONG_FORMATS } from '@/features/songs/formats';
 
 interface EditSongLinkProps {
     id: string;
     view: SongView;
+    scope?: SongScope;
     /** button: botón con texto en la cabecera. row: fila de las preferencias. */
     variant?: 'button' | 'row';
 }
 
-export default function EditSongLink({ id, view, variant = 'button' }: EditSongLinkProps) {
+export default function EditSongLink({ id, view, scope = 'general', variant = 'button' }: EditSongLinkProps) {
     const label = SONG_FORMATS[view].editLabel;
-    const href = songEditPath(id, view);
+    const href = songEditPath(id, view, scope);
 
     if (variant === 'row') {
         return (

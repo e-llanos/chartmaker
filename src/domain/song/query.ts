@@ -143,6 +143,8 @@ export interface SongListItem {
     chartStyle?: ChartStyle;
     /** ¿La guardó el usuario que consulta? (siempre falso sin sesión). */
     isFavorite: boolean;
+    /** ¿Es una canción personal de quien consulta? */
+    isPersonal: boolean;
 }
 
 export interface SongPage {

@@ -29,11 +29,14 @@ export function parseView(value: unknown): SongView {
  */
 export type SongScope = 'general' | 'mine';
 
+/** Ámbito de URL de una canción según si es personal. */
+export const songScope = (personal: boolean): SongScope => (personal ? 'mine' : 'general');
+
 export const songBasePath = (id: string, scope: SongScope = 'general'): string =>
     scope === 'mine' ? `/songs/mine/${id}` : `/songs/${id}`;
 
 export const songPath = (id: string, view: SongView, scope: SongScope = 'general'): string =>
-    view === DEFAULT_VIEW ? songBasePath(id, scope) : `${songBasePath(id, scope)}?view=${view}`;
+    view === DEFAULT_VIEW ? songBasePath(id, scope) : `${songBasePath(id, scope)}/${view}`;
 
 export const songEditPath = (id: string, view: SongView, scope: SongScope = 'general'): string =>
     view === DEFAULT_VIEW ? `${songBasePath(id, scope)}/edit` : `${songBasePath(id, scope)}/${view}/edit`;

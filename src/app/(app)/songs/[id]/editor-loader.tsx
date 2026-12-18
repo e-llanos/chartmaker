@@ -4,6 +4,7 @@ import {
     songEditPath,
     songPath,
     VIEW_LABELS,
+    songScope,
     type SongScope,
     type SongView,
 } from '@/config/routes';
@@ -13,7 +14,7 @@ import { requireUser } from '@/server/auth/guard';
 import { canSong } from '@/domain/auth/song-access';
 import { getActor, getSongOwner } from '@/server/auth/song-access';
 import { getSongById } from '@/server/songs';
-import { songScopeOf } from '@/server/songs/scope';
+import { isPersonalSong } from '@/domain/song/ownership';
 import Forbidden from '@/shared/ui/Forbidden';
 
 export interface EditorParams {
@@ -40,7 +41,7 @@ export default async function EditorLoader({ params, format, scope = 'general' }
     if (!canSong('edit', actor, owner)) return <Forbidden />;
 
     // Una sola URL por canción, también al editar.
-    const actual = songScopeOf(owner);
+    const actual = songScope(isPersonalSong(owner));
     if (actual !== scope) redirect(songEditPath(id, view, actual));
 
     const parent =

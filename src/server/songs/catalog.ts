@@ -10,6 +10,7 @@ import {
     type SongPage,
     type SongQuery,
 } from '@/domain/song/query';
+import { isPersonalSong } from '@/domain/song/ownership';
 import { getDb } from '@/server/db/client';
 import { albums, artists, songFavorites, songs, songVersions } from '@/server/db/schema';
 
@@ -133,6 +134,8 @@ export async function searchSongs(query: SongQuery, options: SearchOptions = {})
             sections: sectionCount,
             chartStyle: sql<string | null>`${songVersions.chart} ->> 'style'`,
             isFavorite: sql<boolean>`${songFavorites.songId} is not null`,
+            ownerUserId: songs.ownerUserId,
+            ownerTeamId: songs.ownerTeamId,
         })
         .from(songs)
         .innerJoin(songVersions, defaultVersion)
@@ -158,6 +161,7 @@ export async function searchSongs(query: SongQuery, options: SearchOptions = {})
         hasChart: r.sections > 0,
         ...(r.sections > 0 && r.chartStyle ? { chartStyle: r.chartStyle as ChartStyle } : {}),
         isFavorite: Boolean(r.isFavorite),
+        isPersonal: isPersonalSong(r),
     }));
 
     return { items, total, page, pageCount };

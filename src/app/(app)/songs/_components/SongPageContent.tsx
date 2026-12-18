@@ -4,16 +4,19 @@ import SongWorkspace from '@/features/songs/components/SongWorkspace';
 import SongsBreadcrumbs from '@/features/songs/components/SongsBreadcrumbs';
 import ViewSkeleton from '@/shared/ui/ViewSkeleton';
 import { getSongById } from '@/server/songs';
-import { parseView, songPath, type SongScope } from '@/config/routes';
+import { DEFAULT_VIEW, isSongView, songPath, songScope, type SongScope, type SongView } from '@/config/routes';
 import { canSong } from '@/domain/auth/song-access';
+import { isPersonalSong } from '@/domain/song/ownership';
 import { getCurrentUser } from '@/server/auth/session';
 import { getActor, getSongOwner } from '@/server/auth/song-access';
-import { songScopeOf } from '@/server/songs/scope';
 import { forkSongAction } from '../actions';
 
-export interface SongPageProps {
-    params: Promise<{ id: string }>;
-    searchParams: Promise<{ view?: string | string[] }>;
+/** Parámetros de ruta: `format` solo existe en /songs/:id/:format (el formato principal no lleva sufijo). */
+export interface SongRouteProps {
+    params: Promise<{ id: string; format?: string }>;
+}
+
+interface SongPageProps extends SongRouteProps {
     scope: SongScope;
 }
 
@@ -31,9 +34,17 @@ export default function SongPageContent(props: SongPageProps) {
     );
 }
 
-async function SongLoader({ params, searchParams, scope }: SongPageProps) {
-    const { id } = await params;
-    const { view } = await searchParams;
+async function SongLoader({ params, scope }: SongPageProps) {
+    const { id, format } = await params;
+
+    let view: SongView = DEFAULT_VIEW;
+    if (format !== undefined) {
+        if (!isSongView(format)) notFound();
+        // El formato principal vive en /songs/:id, sin sufijo.
+        if (format === DEFAULT_VIEW) redirect(songPath(id, DEFAULT_VIEW, scope));
+        view = format;
+    }
+
     const [song, owner, user] = await Promise.all([getSongById(id), getSongOwner(id), getCurrentUser()]);
     if (!song || !owner) notFound();
 
@@ -41,9 +52,9 @@ async function SongLoader({ params, searchParams, scope }: SongPageProps) {
     // Una canción privada de otra persona se comporta como si no existiera.
     if (!canSong('view', actor, owner)) notFound();
 
-    // Una sola URL por canción: las propias viven en /songs/mine/:id y el resto en /songs/:id.
-    const actual = songScopeOf(owner);
-    if (actual !== scope) redirect(songPath(id, parseView(view), actual));
+    // Respaldo para enlaces viejos: una sola URL por canción.
+    const actual = songScope(isPersonalSong(owner));
+    if (actual !== scope) redirect(songPath(id, view, actual));
 
     const crumbs =
         scope === 'mine'
@@ -61,7 +72,8 @@ async function SongLoader({ params, searchParams, scope }: SongPageProps) {
             <main className="page-song">
                 <SongWorkspace
                     song={song}
-                    initialView={parseView(view)}
+                    scope={scope}
+                    initialView={view}
                     canEdit={canSong('edit', actor, owner)}
                     canDelete={canSong('delete', actor, owner)}
                     canExportFile={canSong('export', actor, owner)}
